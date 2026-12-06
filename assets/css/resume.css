@@ -429,5 +429,9 @@ html[data-print="1"] .resume-doc {
     justify-self: start;
     margin-top: 1px;
   }
-  .resume-contact li { white-space: normal; }
+  /* 窄屏：地点与邮箱压成一行，站点地址在浏览器地址栏已有，省一行 */
+  .resume-contact { flex-wrap: nowrap; }
+  .resume-contact li { white-space: nowrap; }
+  .resume-contact li + li::before { content: "·"; margin: 0 6px; }
+  .resume-contact li:last-child { display: none; }
 }
