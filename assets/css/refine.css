@@ -1,42 +1,9 @@
 /* ==========================================================================
    refine.css — 视觉优化层
    加载顺序在 supabase-content.css 之后，只做“覆盖式”调整：
-   不改主题变量，不依赖具体明暗主题，全部基于 CSS 变量推导表面色与描边色。
+   设计 token（--rf-*）统一定义在 tokens.css，配色方案在 palettes.css，
+   这里不出现任何写死的颜色值，明暗与配色切换全部由变量自动推导。
    ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   1. 设计 token
-   -------------------------------------------------------------------------- */
-:root {
-  --rf-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
-    "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-
-  --rf-radius-xs: 8px;
-  --rf-radius-sm: 12px;
-  --rf-radius: 16px;
-  --rf-radius-lg: 22px;
-
-  --rf-max-width: 1200px;
-  --rf-sidebar-width: 264px;
-
-  --rf-gap: clamp(16px, 2.2vw, 28px);
-  --rf-section-gap: clamp(24px, 3vw, 40px);
-
-  --rf-surface: color-mix(in srgb, var(--global-text-color) 6%, var(--global-bg-color));
-  --rf-surface-strong: color-mix(in srgb, var(--global-text-color) 11%, var(--global-bg-color));
-  --rf-surface-hover: color-mix(in srgb, var(--global-text-color) 9%, var(--global-bg-color));
-  --rf-border: color-mix(in srgb, var(--global-text-color) 16%, var(--global-bg-color));
-  --rf-border-strong: color-mix(in srgb, var(--global-text-color) 26%, var(--global-bg-color));
-  --rf-muted: color-mix(in srgb, var(--global-text-color) 68%, var(--global-bg-color));
-  --rf-subtle: color-mix(in srgb, var(--global-text-color) 55%, var(--global-bg-color));
-  --rf-accent: var(--global-base-color);
-  --rf-accent-ink: color-mix(in srgb, var(--global-base-color) 18%, var(--global-bg-color));
-  --rf-on-accent: color-mix(in srgb, var(--global-bg-color) 88%, #000);
-
-  --rf-shadow-sm: 0 1px 2px rgba(15, 30, 28, 0.05);
-  --rf-shadow: 0 2px 6px rgba(15, 30, 28, 0.06), 0 18px 40px -28px rgba(15, 30, 28, 0.45);
-  --rf-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-}
 
 /* --------------------------------------------------------------------------
    2. 基础排版
@@ -44,13 +11,28 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  /* 锚点跳转时给固定导航栏让出位置 */
+  scroll-padding-top: calc(var(--rf-masthead-height) + 16px);
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 [hidden] {
   display: none !important;
 }
 
+/* 页面骨架用纵向 flex：内容不足一屏时页脚吸底，内容超长时页脚跟在内容后面。
+   主题原本用 JS 测量页脚高度再给 body 加 padding-bottom，这里改成纯 CSS。 */
 body {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100vh;
+  margin: 0;
+  padding: var(--rf-masthead-height) 0 0;
   font-family: var(--rf-font) !important;
   font-size: 16px;
   line-height: 1.7;
@@ -66,6 +48,8 @@ h1, h2, h3, h4 {
   font-family: var(--rf-font) !important;
   letter-spacing: -0.01em;
   color: var(--global-text-color);
+  /* 多行标题各行长度更均衡，避免末行只剩一两个字 */
+  text-wrap: balance;
 }
 
 a {
@@ -75,6 +59,12 @@ a {
 
 a:hover {
   text-decoration: none;
+}
+
+/* 段落与列表项避免末行孤字（浏览器不支持时自动忽略） */
+p,
+li {
+  text-wrap: pretty;
 }
 
 ::selection {
@@ -88,9 +78,11 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   3. 顶部导航
+   3. 顶部导航（左侧站点导航可横向滚动，右侧是语言 / 配色 / 明暗快捷区）
    -------------------------------------------------------------------------- */
 .masthead {
+  height: var(--rf-masthead-height);
+  overflow: visible;
   border-bottom: 1px solid var(--rf-border);
   background-color: color-mix(in srgb, var(--global-bg-color) 82%, transparent);
   -webkit-backdrop-filter: saturate(1.4) blur(14px);
@@ -98,30 +90,63 @@ a:hover {
 }
 
 .masthead__inner-wrap {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
   max-width: var(--rf-max-width);
-  padding: 0 clamp(16px, 3vw, 32px);
+  height: 100%;
+  padding: 0 clamp(12px, 3vw, 32px);
+}
+
+.masthead__menu {
+  width: 100%;
+}
+
+/* 主题给每个导航项铺了不透明底色，改为透明以保留毛玻璃效果 */
+.masthead__menu-item {
+  background-color: transparent;
 }
 
 .masthead__menu-item a,
-.greedy-nav a {
-  color: var(--rf-muted) !important;
+.greedy-nav .visible-links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border-bottom: 0 !important;
+  border-radius: 8px;
+  color: var(--global-masthead-link-color) !important;
   font-size: 0.94rem;
   font-weight: 500;
   letter-spacing: 0.01em;
-  padding: 0.35em 0.15em;
-  transition: color 0.18s var(--rf-ease);
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: color 0.18s var(--rf-ease), background-color 0.18s var(--rf-ease);
 }
 
-.greedy-nav a:hover,
-.masthead__menu-item a:hover {
-  color: var(--global-text-color) !important;
+.masthead__menu-item a:hover,
+.greedy-nav .visible-links a:hover {
+  color: var(--global-masthead-link-color-hover) !important;
+  background-color: var(--rf-surface-hover);
+}
+
+.masthead__menu-item.selected a {
+  pointer-events: auto;
+}
+
+/* 关闭主题自带的 4px 悬停下划线，统一用下面 2px 的强调色下划线 */
+.greedy-nav .visible-links a::before {
+  content: none;
 }
 
 .greedy-nav .visible-links a::after {
   content: "";
-  display: block;
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  bottom: 3px;
   height: 2px;
-  margin-top: 6px;
   border-radius: 2px;
   background: var(--rf-accent);
   transform: scaleX(0);
@@ -129,21 +154,33 @@ a:hover {
   transition: transform 0.22s var(--rf-ease);
 }
 
-.greedy-nav .visible-links a.is-active::after,
+.greedy-nav .visible-links a:hover::after {
+  transform: scaleX(0.55);
+}
+
+.greedy-nav .visible-links a[aria-current="page"] {
+  color: var(--global-text-color) !important;
+  font-weight: 700;
+}
+
 .greedy-nav .visible-links a[aria-current="page"]::after {
   transform: scaleX(1);
 }
 
 .masthead__menu-item--lg a {
+  padding-left: 0.1rem;
+  font-size: 1.02rem;
   font-weight: 700;
-  color: var(--global-text-color) !important;
   letter-spacing: 0.02em;
+  color: var(--global-text-color) !important;
 }
 
-.db-language-toggle,
-.db-theme-menu > button,
-.db-theme-menu button {
-  color: var(--rf-muted) !important;
+.masthead__menu-item--lg a::after {
+  left: 0.1rem;
+}
+
+.masthead__menu-item--lg a:hover {
+  background-color: transparent;
 }
 
 /* --------------------------------------------------------------------------
@@ -155,7 +192,7 @@ a:hover {
   gap: clamp(28px, 4vw, 56px);
   max-width: var(--rf-max-width);
   margin: 0 auto;
-  padding: clamp(28px, 4vw, 48px) clamp(16px, 3vw, 32px) clamp(48px, 6vw, 80px);
+  padding: clamp(28px, 4vw, 48px) clamp(16px, 3vw, 32px) clamp(28px, 4vw, 48px);
   box-sizing: border-box;
   align-items: start;
 }
@@ -182,7 +219,7 @@ a:hover {
 
 .sidebar {
   position: sticky;
-  top: calc(70px + 24px);
+  top: calc(var(--rf-masthead-height) + 20px);
   align-self: start;
   min-width: 0;
 }
@@ -243,7 +280,7 @@ a:hover {
    -------------------------------------------------------------------------- */
 .sidebar {
   position: sticky;
-  top: 86px;
+  top: calc(var(--rf-masthead-height) + 20px);
   align-self: start;
   padding: 22px 20px 18px;
   border: 1px solid var(--rf-border);
@@ -264,8 +301,8 @@ a:hover {
   height: 132px !important;
   border-radius: 50%;
   padding: 3px;
-  background: linear-gradient(135deg, var(--rf-accent), color-mix(in srgb, var(--rf-accent) 25%, transparent));
-  box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--rf-accent) 60%, var(--rf-surface)), var(--rf-surface));
+  box-shadow: 0 10px 30px -14px color-mix(in srgb, var(--rf-black) 55%, transparent);
   object-fit: cover;
 }
 
@@ -291,7 +328,14 @@ a:hover {
   margin-top: 14px;
 }
 
+/* 联系方式直接展示，不再需要主题的“Follow”展开按钮和脚本 */
+.author__urls-wrapper button {
+  display: none !important;
+}
+
 .author__urls {
+  display: grid !important;
+  position: static !important;
   margin: 0 !important;
   padding: 14px 0 0 !important;
   border-top: 1px solid var(--rf-border);
@@ -300,6 +344,9 @@ a:hover {
 
 .author__urls li,
 .author__urls .author__urls li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 8px !important;
   padding: 0 !important;
   color: var(--rf-muted);
@@ -309,7 +356,11 @@ a:hover {
 
 .author__urls a,
 .author__urls li a {
-  color: color-mix(in srgb, var(--global-text-color) 80%, var(--global-bg-color)) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--rf-muted) !important;
   font-size: 0.85rem;
 }
 
@@ -319,7 +370,8 @@ a:hover {
 
 .author__urls .author__desktop i,
 .author__urls .author__desktop svg {
-  color: var(--rf-subtle);
+  flex: 0 0 auto;
+  color: var(--rf-accent);
 }
 
 /* --------------------------------------------------------------------------
@@ -336,8 +388,9 @@ a:hover {
   padding: 0 20px;
   border-radius: 999px;
   border: 1px solid var(--rf-border-strong);
-  background: var(--rf-surface);
-  color: var(--global-text-color);
+  /* 主题的 .btn 带 color:#fff !important，次级按钮必须同样用 !important 才能显示深色文字 */
+  background: var(--rf-surface) !important;
+  color: var(--global-text-color) !important;
   font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -349,10 +402,10 @@ a:hover {
 
 .btn:hover {
   transform: translateY(-1px);
-  background: var(--rf-surface-strong);
+  background: var(--rf-surface-strong) !important;
   border-color: var(--rf-border-strong);
   box-shadow: var(--rf-shadow-sm);
-  color: var(--global-text-color);
+  color: var(--global-text-color) !important;
 }
 
 .btn--primary {
@@ -363,7 +416,7 @@ a:hover {
 }
 
 .btn--primary:hover {
-  background: color-mix(in srgb, var(--rf-accent) 88%, #fff) !important;
+  background: color-mix(in srgb, var(--rf-accent) 88%, var(--rf-white)) !important;
   color: var(--rf-on-accent) !important;
 }
 
@@ -432,6 +485,12 @@ a:hover {
   margin: 0 0 6px !important;
 }
 
+.db-overview-meta span + span::before {
+  margin: 0 .4rem;
+  color: var(--rf-subtle);
+  content: "·";
+}
+
 .db-overview-tagline {
   color: var(--rf-accent) !important;
   font-size: 0.98rem !important;
@@ -446,13 +505,13 @@ a:hover {
   aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: var(--rf-radius) !important;
-  box-shadow: 0 18px 38px -22px rgba(0, 0, 0, 0.55) !important;
+  box-shadow: 0 18px 38px -22px color-mix(in srgb, var(--rf-black) 55%, transparent) !important;
   transition: transform 0.3s var(--rf-ease), box-shadow 0.3s var(--rf-ease) !important;
 }
 
 .db-overview-feature-image:hover {
   transform: scale(1.015);
-  box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: 0 22px 44px -22px color-mix(in srgb, var(--rf-black) 60%, transparent) !important;
 }
 
 .db-section-heading {
@@ -471,6 +530,7 @@ a:hover {
   margin: 0;
   position: relative;
   padding-left: 14px;
+  white-space: nowrap;
 }
 
 .db-section-heading h2::before {
@@ -538,6 +598,17 @@ a:hover {
   overflow: hidden;
 }
 
+/* 卡片顶边的分类色细条（对应后台“颜色”选项：金 / 蓝 / 绿 / 紫 / 灰） */
+.db-feature-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--db-accent, var(--rf-accent));
+}
+
 .db-feature-card::after {
   content: "";
   position: absolute;
@@ -579,6 +650,8 @@ a:hover {
   line-height: 1.45 !important;
   font-weight: 650;
   color: var(--global-text-color);
+  /* 标题折成两行时两行长度接近，避免“研学”的“学”字单独留在第二行 */
+  text-wrap: balance;
 }
 
 .db-feature-card p {
@@ -678,6 +751,11 @@ a:hover {
   position: relative;
 }
 
+/* 只保留 h2 自身的一条强调色竖条，去掉组件层里重复的分类色竖条 */
+.db-category-heading::before {
+  content: none;
+}
+
 .db-category-heading h2::before {
   content: "";
   position: absolute;
@@ -742,7 +820,7 @@ table.awards-table thead th {
   top: 0;
   z-index: 2;
   background: var(--rf-surface-strong) !important;
-  color: color-mix(in srgb, var(--global-text-color) 76%, var(--global-bg-color)) !important;
+  color: var(--rf-muted) !important;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -754,7 +832,7 @@ table.awards-table thead th {
 
 .db-awards-table tbody td,
 table.awards-table tbody td {
-  padding: 12px 16px;
+  padding: 10px 16px;
   vertical-align: top;
   border-bottom: 1px solid color-mix(in srgb, var(--rf-border) 70%, transparent);
   color: var(--global-text-color);
@@ -816,33 +894,30 @@ table.awards-table td:nth-child(2) {
   color: var(--rf-muted);
 }
 
+/* 等级徽章的文字 / 底色 / 描边都来自 tokens.css（浅色深字、深色亮字，均 ≥ 4.5:1） */
 .db-level.is-national,
 .db-level.is-international {
-  color: #a9721a;
-  background: color-mix(in srgb, #e0a83a 16%, transparent);
-  border-color: color-mix(in srgb, #e0a83a 34%, transparent);
+  color: var(--rf-level-national);
+  background: color-mix(in srgb, var(--rf-level-national-base) 16%, transparent);
+  border-color: color-mix(in srgb, var(--rf-level-national-base) 40%, transparent);
 }
 
 .db-level.is-city {
-  color: #0f7f78;
-  background: color-mix(in srgb, #2fb3a6 14%, transparent);
-  border-color: color-mix(in srgb, #2fb3a6 32%, transparent);
+  color: var(--rf-level-city);
+  background: color-mix(in srgb, var(--rf-level-city-base) 14%, transparent);
+  border-color: color-mix(in srgb, var(--rf-level-city-base) 36%, transparent);
 }
 
 .db-level.is-district {
-  color: #3c6fb5;
-  background: color-mix(in srgb, #4f8fd6 14%, transparent);
-  border-color: color-mix(in srgb, #4f8fd6 32%, transparent);
+  color: var(--rf-level-district);
+  background: color-mix(in srgb, var(--rf-level-district-base) 14%, transparent);
+  border-color: color-mix(in srgb, var(--rf-level-district-base) 36%, transparent);
 }
 
 .db-level.is-school {
-  color: #7a6aa8;
-  background: color-mix(in srgb, #9a86d0 14%, transparent);
-  border-color: color-mix(in srgb, #9a86d0 30%, transparent);
-}
-
-@media (prefers-color-scheme: dark) {
-  /* 暗色下提高 chip 文字亮度由主题变量决定，无需额外处理 */
+  color: var(--rf-level-school);
+  background: color-mix(in srgb, var(--rf-level-school-base) 14%, transparent);
+  border-color: color-mix(in srgb, var(--rf-level-school-base) 34%, transparent);
 }
 
 .db-award-description {
@@ -852,15 +927,19 @@ table.awards-table td:nth-child(2) {
   margin-top: 4px;
 }
 
+/* “线下”徽章始终跟随标题尾部（JS 用 .db-keep 把标题最后几个字和徽章绑在一起） */
 .db-offline-label {
   display: inline-block;
   margin-left: 8px;
   padding: 1px 8px;
+  border: 1px solid var(--rf-accent-line);
   border-radius: 999px;
-  background: var(--rf-surface-strong);
-  color: var(--rf-subtle);
+  background: color-mix(in srgb, var(--rf-accent) 10%, transparent);
+  color: var(--rf-accent);
   font-size: 0.7rem;
-  font-weight: 500;
+  font-weight: 700;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 
 .db-award-proofs {
@@ -979,11 +1058,12 @@ table.awards-table {
   border: 0;
   background: none;
   box-shadow: none;
-  color: color-mix(in srgb, var(--rf-accent) 78%, var(--global-text-color)) !important;
+  color: var(--rf-accent);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   margin-bottom: 10px;
 }
 
@@ -992,6 +1072,7 @@ table.awards-table {
   font-weight: 650;
   line-height: 1.5;
   color: var(--global-text-color);
+  text-wrap: balance;
 }
 
 .db-activity-description {
@@ -1038,6 +1119,10 @@ table.awards-table {
   counter-reset: profile-section;
 }
 
+[data-profile-sections] .db-profile-section:first-child {
+  margin-top: 18px;
+}
+
 [data-profile-sections] .db-profile-section {
   counter-increment: profile-section;
 }
@@ -1066,7 +1151,7 @@ table.awards-table {
   border-radius: 0;
   background: none;
   box-shadow: none;
-  color: color-mix(in srgb, var(--rf-accent) 72%, var(--global-text-color));
+  color: var(--rf-accent);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -1129,15 +1214,24 @@ table.awards-table {
   border-radius: var(--rf-radius-sm);
   font-size: 0.82rem;
   border: 1px solid var(--rf-border);
+  border-left: 3px solid var(--rf-accent);
   background: var(--rf-surface);
   color: var(--rf-muted);
   margin-bottom: 18px;
 }
 
 .db-content-status[data-status-type="error"] {
-  border-color: color-mix(in srgb, #e05d5d 35%, transparent);
-  background: color-mix(in srgb, #e05d5d 10%, transparent);
-  color: #e28686;
+  border-color: color-mix(in srgb, var(--rf-danger-base) 38%, transparent);
+  border-left-color: var(--rf-danger);
+  background: color-mix(in srgb, var(--rf-danger-base) 10%, transparent);
+  color: var(--rf-danger);
+}
+
+.db-content-status[data-status-type="success"] {
+  border-color: color-mix(in srgb, var(--rf-success-base) 38%, transparent);
+  border-left-color: var(--rf-success);
+  background: color-mix(in srgb, var(--rf-success-base) 11%, transparent);
+  color: var(--rf-success);
 }
 
 /* --------------------------------------------------------------------------
@@ -1163,18 +1257,12 @@ table.awards-table {
   box-shadow: var(--rf-shadow);
 }
 
-.db-admin-login::before {
-  content: "登录后即可新增或修改荣誉、研学与个人简介。";
-  display: block;
+/* 登录页标题下方的一句说明（文字写在 admin.md 里，不放进 CSS 伪元素） */
+.db-admin-hint {
+  margin: 0 0 18px;
   font-size: 0.86rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  margin-bottom: 6px;
-  color: var(--global-text-color);
-}
-
-.db-admin-login::after {
-  content: none;
+  line-height: 1.6;
+  color: var(--rf-muted);
 }
 
 .db-admin-login .db-form-grid {
@@ -1232,6 +1320,19 @@ select {
   transition: border-color 0.18s var(--rf-ease), box-shadow 0.18s var(--rf-ease);
   -webkit-appearance: none;
   appearance: none;
+}
+
+/* 去掉原生外观后给下拉框补一个箭头（用 currentColor 画，明暗与配色自动跟随） */
+select {
+  padding-right: 36px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 19px) calc(50% - 2px),
+    calc(100% - 14px) calc(50% - 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
 }
 
 input:focus,
@@ -1343,29 +1444,30 @@ textarea {
 /* --------------------------------------------------------------------------
    15. 页脚
    -------------------------------------------------------------------------- */
+/* 页脚在文档流内吸底（body 是纵向 flex）：内容不足一屏时贴底，内容超长时紧跟内容 */
 .page__footer {
-  border-top: 1px solid var(--rf-border);
-  background: var(--global-footer-bg-color);
-  margin-top: 40px;
+  position: relative;
+  bottom: auto;
+  flex: 0 0 auto;
+  width: 100%;
+  margin-top: auto;
+  padding: 28px 0 0;
+  border-top: 0;
+  background: transparent;
 }
 
 .page__footer footer {
+  box-sizing: border-box;
   max-width: var(--rf-max-width);
   margin: 0 auto;
-  padding: 28px clamp(16px, 3vw, 32px) 32px;
+  padding: 24px clamp(16px, 3vw, 32px) 28px;
+  border-top: 1px solid var(--rf-border);
   font-size: 0.78rem;
   color: var(--rf-subtle);
 }
 
-.page__footer {
-  background: var(--rf-surface) !important;
-  border-top: 1px solid var(--rf-border);
-  color: var(--rf-muted) !important;
-}
-
 .page__footer a,
-.page__footer .fas,
-.page__footer .fab {
+.page__footer svg {
   color: var(--rf-muted) !important;
 }
 
@@ -1493,24 +1595,28 @@ textarea {
     padding-right: 16px;
   }
 
+  /* 手机端身份区：名字在左、照片在右，比“整张大图在上”更省一屏 */
   .db-overview-identity {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) 88px;
+    gap: 12px;
+    padding: 16px;
+    align-items: center;
   }
 
   .db-overview-feature-image {
-    order: -1;
-    width: 100% !important;
-    height: 188px !important;
-    max-height: 188px !important;
+    order: 0;
+    width: 88px !important;
+    height: 88px !important;
+    max-height: 88px !important;
     aspect-ratio: auto;
+    margin: 0;
+    border-radius: 12px;
     object-fit: cover;
   }
 
-  .db-overview-identity {
-    padding: 16px;
-    gap: 12px;
-  }
+  .db-overview-identity h1 { font-size: 1.6rem; }
+  .db-overview-tagline { margin-top: .45rem !important; font-size: .95rem; }
+
 
   .db-feature-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1582,31 +1688,52 @@ textarea {
     font-size: 0.85rem;
   }
 
-  .db-awards-table td:first-child {
+  /* 卡片内用两列网格：第一行“日期 … 等级徽章”，下面依次是标题、奖项、补充说明。
+     徽章不再绝对定位到右上角，长标题不会钻到徽章下面。 */
+  .db-awards-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    align-items: center;
+  }
+
+  .db-awards-table td:nth-child(1) {
+    grid-row: 1;
+    grid-column: 1;
     width: auto;
+    margin: 0 0 6px;
     font-size: 0.72rem;
     letter-spacing: 0.1em;
-    margin-bottom: 4px;
   }
 
   .db-awards-table td:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1 / -1;
     font-weight: 600;
     line-height: 1.55;
   }
 
   .db-awards-table td:nth-child(3) {
-    color: color-mix(in srgb, var(--rf-accent) 72%, var(--global-text-color)) !important;
+    grid-row: 3;
+    grid-column: 1 / -1;
+    color: var(--rf-accent);
     font-size: 0.8rem;
     margin-top: 4px;
   }
 
   .db-awards-table td:nth-child(4) {
-    display: block !important;
-    position: absolute;
-    top: 12px;
-    right: 14px;
+    display: flex !important;
+    position: static;
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
     width: auto !important;
-    margin: 0;
+    margin: 0 0 6px;
+  }
+
+  .db-awards-table td:nth-child(n + 5) {
+    grid-column: 1 / -1;
+    margin-top: 6px;
   }
 
   .db-awards-table td:nth-child(4) .db-level {
@@ -1713,43 +1840,102 @@ html[data-theme="dark"] .db-award-pinned {
   max-width: 680px;
 }
 
-/* 分级徽章在暗色下提亮字色 */
-html[data-theme="dark"] .db-level.is-national,
-html[data-theme="dark"] .db-level.is-international { color: #f0c46a; }
-html[data-theme="dark"] .db-level.is-city { color: #5fd7c9; }
-html[data-theme="dark"] .db-level.is-district { color: #8ab6f2; }
-html[data-theme="dark"] .db-level.is-school { color: #c3b2ea; }
-
 /* --------------------------------------------------------------------------
-   18. 演示页封面数据条
+   20. 手机端精修（覆盖前文的移动端规则，统一放在最后）
    -------------------------------------------------------------------------- */
-.db-presentation-cover {
-  display: flex;
-  flex-direction: column;
-}
+@media (max-width: 640px) {
+  /* 身份区：标题不换行，照片缩成方形缩略图 */
+  .db-overview-eyebrow {
+    font-size: .62rem;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+  .db-overview-meta span:nth-child(3) { display: none; }
+  .db-overview-identity h1 { font-size: 1.62rem; line-height: 1.2; }
+  .db-overview-english { font-size: .9rem; }
+  .db-overview-meta { font-size: .95rem; }
+  .db-overview-tagline { margin-top: .4rem !important; font-size: .95rem; }
 
-.db-presentation-cover-stats {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: auto;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-}
+  /* 分类 chip：单行横向滑动 */
+  .db-category-nav {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin: 12px 0 18px;
+    padding: 0 0 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .db-category-nav::-webkit-scrollbar { display: none; }
+  .db-category-link { flex: 0 0 auto; padding: 6px 12px; font-size: .8rem; }
 
-.db-presentation-cover-stats strong {
-  display: block;
-  color: #f2c15b;
-  font-size: clamp(1.3rem, 2.4vw, 1.9rem);
-  line-height: 1.1;
-}
+  /* 荣誉卡片：压到约 78px 一张，66 项也不会滚到天边 */
+  .db-awards-table tr {
+    margin-bottom: 8px;
+    padding: 10px 13px;
+    border-radius: 12px;
+  }
+  .db-awards-table tbody td { font-size: .82rem; }
+  .db-awards-table td:nth-child(1) {
+    margin-bottom: 3px;
+    font-size: .7rem;
+  }
+  .db-awards-table td:nth-child(2) {
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .db-awards-table td:nth-child(3) {
+    margin-top: 2px;
+    font-size: .78rem;
+  }
+  .db-awards-table td:nth-child(4) { margin-bottom: 3px; }
+  .db-awards-table td:nth-child(4) .db-level {
+    height: 19px;
+    padding: 0 7px;
+    font-size: .66rem;
+  }
 
-.db-presentation-cover-stats span {
-  display: block;
-  margin-top: 4px;
-  color: rgba(255, 255, 255, 0.62);
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
+  /* 侧栏：头像与名字一行，链接行更紧凑 */
+  .sidebar { padding: 12px 14px; }
+  .sidebar [data-sidebar-profile] { grid-template-columns: 52px minmax(0, 1fr); gap: 8px 12px; }
+  .author__avatar, .author__avatar img { width: 52px !important; height: 52px !important; }
+  .author__name { font-size: 0.98rem !important; }
+  .author__urls-wrapper { padding-top: 8px; }
+  .author__urls { gap: 4px 14px; font-size: .84rem; }
+  .author__urls li { font-size: .84rem; }
+
+  /* 页面标题与正文间留白收一点 */
+  .page__title { margin-bottom: 10px; }
+  #main { gap: 16px; }
+
+  /* 顶部导航：5 个入口 + 3 个快捷按钮在 390 下必须放得下，品牌名让位给“概览” */
+  .greedy-nav .visible-links > li.masthead__menu-item--lg { display: none; }
+  /* 品牌名隐藏后，由“概览”承担首页选中态 */
+  .greedy-nav .visible-links > li.home-link a {
+    color: var(--global-text-color) !important;
+    font-weight: 700;
+  }
+  .greedy-nav .visible-links > li.home-link a::after {
+    transform: scaleX(0.55);
+  }
+  .greedy-nav .visible-links { gap: 0; }
+  .greedy-nav .visible-links a {
+    padding: 6px 7px;
+    font-size: .92rem;
+    letter-spacing: 0;
+  }
+  .greedy-nav .db-quick { gap: 0; margin-left: 4px; }
+  /* 配色菜单在手机上收窄，避免贴到屏幕边缘 */
+  .db-quick .db-qmenu-panel {
+    right: -2px;
+    width: 10.6rem;
+    min-width: 0;
+    padding: 5px;
+  }
+  .db-quick .db-qmenu-option {
+    height: 38px;
+    padding: 0 6px;
+    font-size: .9rem;
+    gap: 8px;
+  }
+  .greedy-nav .db-quick > * { margin-left: 0; }
 }

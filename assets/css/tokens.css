@@ -1,0 +1,125 @@
+/* ==========================================================================
+   tokens.css — 设计 token
+   全部由主题变量（palettes.css 里的 --global-* / --palette-*）推导而来：
+   切换配色或明暗模式时无需写任何针对具体配色的覆盖规则。
+   加载顺序：main.css → palettes.css → tokens.css → supabase-content.css → refine.css
+   ========================================================================== */
+
+:root {
+  /* 字体与尺寸 ------------------------------------------------------------- */
+  --rf-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --rf-masthead-height: 56px;
+
+  --rf-radius-xs: 8px;
+  --rf-radius-sm: 12px;
+  --rf-radius: 16px;
+  --rf-radius-lg: 22px;
+
+  --rf-max-width: 1200px;
+  --rf-sidebar-width: 264px;
+
+  --rf-gap: clamp(16px, 2.2vw, 28px);
+  --rf-section-gap: clamp(24px, 3vw, 40px);
+
+  /* 中性色（随配色与明暗自动变化） ----------------------------------------- */
+  --rf-white: #fff;
+  --rf-black: #000;
+  --rf-surface: color-mix(in srgb, var(--global-text-color) 5%, var(--global-bg-color));
+  --rf-surface-strong: color-mix(in srgb, var(--global-text-color) 10%, var(--global-bg-color));
+  --rf-surface-hover: color-mix(in srgb, var(--global-text-color) 8%, var(--global-bg-color));
+  --rf-card: color-mix(in srgb, var(--rf-white) 62%, var(--global-bg-color));
+  --rf-border: color-mix(in srgb, var(--global-text-color) 16%, var(--global-bg-color));
+  --rf-border-strong: color-mix(in srgb, var(--global-text-color) 30%, var(--global-bg-color));
+  /* 次级 / 三级文字：三种背景（页面、表面、卡片）上均 ≥ 4.5:1（见 scripts/build-palettes.py 的校验） */
+  --rf-muted: color-mix(in srgb, var(--global-text-color) 80%, var(--global-bg-color));
+  --rf-subtle: color-mix(in srgb, var(--global-text-color) 68%, var(--global-bg-color));
+
+  /* 强调色 ----------------------------------------------------------------- */
+  --rf-accent: var(--global-base-color);
+  --rf-accent-soft: color-mix(in srgb, var(--rf-accent) 10%, transparent);
+  --rf-accent-line: color-mix(in srgb, var(--rf-accent) 32%, transparent);
+  --rf-on-accent: var(--rf-white);
+
+  /* 阴影与动效 ------------------------------------------------------------- */
+  --rf-shadow-sm: 0 1px 2px color-mix(in srgb, var(--rf-black) 5%, transparent);
+  --rf-shadow: 0 2px 6px color-mix(in srgb, var(--rf-black) 6%, transparent),
+    0 18px 40px -28px color-mix(in srgb, var(--rf-black) 45%, transparent);
+  --rf-shadow-pop: 0 10px 24px color-mix(in srgb, var(--rf-black) 16%, transparent);
+  --rf-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* 状态色（文字 / 柔和底 / 描边） ------------------------------------------ */
+  --rf-success: #14663d;
+  --rf-success-base: #2e9e60;
+  --rf-warning: #865500;
+  --rf-warning-base: #e0a83a;
+  --rf-danger: #b3261e;
+  --rf-danger-base: #e05d5d;
+  --rf-info: var(--rf-accent);
+  --rf-info-base: var(--rf-accent);
+
+  /* 荣誉等级徽章（国际/全国 · 市级 · 区级 · 校级） ----------------------------- */
+  --rf-level-national: #865500;
+  --rf-level-national-base: #e0a83a;
+  --rf-level-city: #0d6b66;
+  --rf-level-city-base: #2fb3a6;
+  --rf-level-district: #27579a;
+  --rf-level-district-base: #4f8fd6;
+  --rf-level-school: #5b4a91;
+  --rf-level-school-base: #9a86d0;
+
+  /* 分类色点（后台可选的五种分类强调色） -------------------------------------- */
+  --rf-cat-gold: #9a6100;
+  --rf-cat-blue: #1d4fbf;
+  --rf-cat-green: #0f6f4d;
+  --rf-cat-purple: #5f3fb0;
+  --rf-cat-gray: #56637a;
+
+  /* 演示页（PPT 风格）：封面/封底用配色的深色墨色，内页是浅色纸面 ------------- */
+  --ppt-navy: var(--palette-ink);
+  --ppt-navy-2: color-mix(in srgb, var(--palette-ink) 80%, #86b4ff);
+  --ppt-navy-deep: color-mix(in srgb, var(--palette-ink) 82%, var(--rf-black));
+  --ppt-blue: color-mix(in srgb, var(--palette-ink) 48%, #58a4f5);
+  --ppt-gold: color-mix(in srgb, var(--palette-hi) 70%, #f2c15b);
+  --ppt-gold-deep: color-mix(in srgb, var(--palette-hi) 78%, var(--rf-black));
+  --ppt-gold-soft: color-mix(in srgb, #f2c15b 22%, var(--rf-white));
+  --ppt-paper: var(--rf-white);
+  --ppt-ink: color-mix(in srgb, var(--palette-ink) 52%, #10151c);
+  --ppt-heading: var(--ppt-navy);
+  --ppt-muted: color-mix(in srgb, var(--ppt-ink) 60%, var(--ppt-paper));
+  --ppt-line: color-mix(in srgb, var(--ppt-ink) 14%, var(--ppt-paper));
+  --ppt-on-ink: color-mix(in srgb, var(--ppt-paper) 96%, #fffaf0);
+  --ppt-on-ink-muted: color-mix(in srgb, var(--ppt-paper) 78%, var(--ppt-navy-2));
+  --ppt-on-ink-line: color-mix(in srgb, var(--ppt-paper) 22%, transparent);
+  --ppt-stage: color-mix(in srgb, var(--palette-ink) 6%, var(--global-bg-color));
+}
+
+html[data-theme="dark"] {
+  --rf-card: color-mix(in srgb, var(--global-text-color) 7%, var(--global-bg-color));
+  --rf-on-accent: color-mix(in srgb, var(--global-bg-color) 88%, var(--rf-black));
+
+  --rf-success: #8ae2ad;
+  --rf-warning: #f6d58a;
+  --rf-danger: #ffa39b;
+
+  --rf-level-national: #f6d58a;
+  --rf-level-city: #7fe3d7;
+  --rf-level-district: #a3c6f5;
+  --rf-level-school: #d0c2f0;
+
+  --rf-cat-gold: #f0c46a;
+  --rf-cat-blue: #8ab6f2;
+  --rf-cat-green: #6fd598;
+  --rf-cat-purple: #c3b2ea;
+  --rf-cat-gray: #a8b3c4;
+
+  /* 深色模式下内页改为深色纸面，封面仍是配色的深色 */
+  --ppt-paper: var(--rf-card);
+  --ppt-ink: var(--global-text-color);
+  --ppt-heading: var(--global-text-color);
+  --ppt-muted: var(--rf-muted);
+  --ppt-line: var(--rf-border);
+  --ppt-gold-deep: var(--ppt-gold);
+  --ppt-gold-soft: color-mix(in srgb, var(--ppt-gold) 18%, var(--ppt-paper));
+  --ppt-blue: color-mix(in srgb, var(--global-base-color) 82%, var(--ppt-paper));
+}

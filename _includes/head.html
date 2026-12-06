@@ -9,6 +9,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <script>
+  /* 在样式表加载前写好主题与配色，避免刷新时先亮后暗的闪烁 */
+  (function () {
+    var d = document.documentElement, theme, palette;
+    try {
+      theme = localStorage.getItem("theme");
+      palette = localStorage.getItem("site-palette");
+    } catch (e) {}
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    d.setAttribute("data-theme", theme === "light" || theme === "dark" ? theme : (prefersDark ? "dark" : "light"));
+    d.setAttribute("data-palette", /^[a-z]{2,20}$/.test(palette || "") ? palette : "navy");
+  })();
+</script>
+
+<script>
   document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
 </script>
 

@@ -1,0 +1,433 @@
+/* ==========================================================================
+   resume.css — /resume/ 简历页与 PDF 导出
+   只在简历页加载。屏幕上是“一张 A4 纸”，打印时自动去掉站点导航与页脚，
+   用 A4 纵向、无页边距输出（页边距由 .resume-doc 的内边距提供）。
+   所有颜色由 --palette-ink（配色的深色墨色）与 --palette-hi（点缀色）推导，
+   因此七套配色下纸张都保持白底深字，打印结果稳定可读。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 页面与工具条
+   -------------------------------------------------------------------------- */
+.resume-page {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 8px 0 48px;
+}
+
+.resume-toolbar {
+  margin: 0 0 18px;
+}
+.resume-toolbar .db-pdf-card {
+  margin-bottom: 8px;
+}
+.db-pdf-meta {
+  color: var(--rf-muted);
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+.resume-tip {
+  margin: 0;
+  color: var(--rf-subtle);
+  font-size: .78rem;
+  line-height: 1.6;
+}
+.resume-loading {
+  margin: 0;
+  padding: 40px 0;
+  color: var(--rf-muted);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   2. 纸张与排版
+   -------------------------------------------------------------------------- */
+.resume-doc {
+  --paper: var(--rf-white);
+  --paper-ink: color-mix(in srgb, var(--palette-ink) 86%, var(--rf-black));
+  --paper-muted: color-mix(in srgb, var(--palette-ink) 58%, var(--rf-white));
+  --paper-faint: color-mix(in srgb, var(--palette-ink) 42%, var(--rf-white));
+  --paper-line: color-mix(in srgb, var(--palette-ink) 13%, var(--rf-white));
+  --paper-wash: color-mix(in srgb, var(--palette-ink) 4.5%, var(--rf-white));
+  --paper-accent: color-mix(in srgb, var(--palette-ink) 82%, var(--rf-black));
+  --paper-gold: color-mix(in srgb, var(--palette-hi) 86%, var(--rf-black));
+
+  box-sizing: border-box;
+  width: 210mm;
+  max-width: 100%;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 15mm 16mm 13mm;
+  border: 1px solid var(--paper-line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  box-shadow: 0 18px 46px -30px color-mix(in srgb, var(--rf-black) 55%, transparent);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* --------------------------------------------------------------------------
+   3. 抬头
+   -------------------------------------------------------------------------- */
+.resume-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--paper-ink);
+}
+.resume-eyebrow {
+  margin: 0 0 3px;
+  color: var(--paper-gold);
+  font-size: 9.5pt;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.resume-name {
+  margin: 0;
+  color: var(--paper-ink);
+  font-size: 26pt;
+  font-weight: 800;
+  letter-spacing: .02em;
+  line-height: 1.15;
+}
+.resume-name span {
+  margin-left: 8px;
+  color: var(--paper-muted);
+  font-size: 10.5pt;
+  font-weight: 600;
+  letter-spacing: .14em;
+  vertical-align: 6px;
+}
+.resume-role {
+  margin: 4px 0 0;
+  color: var(--paper-accent);
+  font-size: 10.5pt;
+  font-weight: 700;
+}
+.resume-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin: 7px 0 0;
+  padding: 0;
+  color: var(--paper-muted);
+  font-size: 9pt;
+  list-style: none;
+}
+.resume-contact li {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.resume-contact li + li::before {
+  margin: 0 7px;
+  color: var(--paper-faint);
+  content: "·";
+}
+.resume-contact a { color: inherit; text-decoration: none; }
+
+.resume-avatar {
+  width: 84px;
+  height: 84px;
+  border: 1px solid var(--paper-line);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 18%;
+  background: var(--paper-wash);
+}
+
+/* --------------------------------------------------------------------------
+   4. 分区
+   -------------------------------------------------------------------------- */
+.resume-section {
+  margin: 0;
+  padding: 12px 0 0;
+}
+.resume-section + .resume-section {
+  margin-top: 4px;
+}
+.resume-section h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 7px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--paper-line);
+  color: var(--paper-ink);
+  font-size: 12pt;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.resume-section h2 small {
+  margin-left: auto;
+  color: var(--paper-faint);
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.resume-section h2::before {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  background: var(--paper-gold);
+  content: "";
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.resume-section p {
+  margin: 0 0 6px;
+  font-size: 10pt;
+  line-height: 1.72;
+}
+.resume-section p:last-child { margin-bottom: 0; }
+.resume-section strong { color: var(--paper-ink); font-weight: 700; }
+.resume-section .text-blue { color: var(--paper-accent); font-weight: 600; }
+.resume-section a { color: var(--paper-accent); text-decoration: none; }
+
+/* 学业：排名 + 成绩表 */
+.resume-rank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.resume-rank span {
+  padding: 3px 9px;
+  border: 1px solid var(--paper-line);
+  border-radius: 999px;
+  background: var(--paper-wash);
+  color: var(--paper-accent);
+  font-size: 8.6pt;
+  font-weight: 700;
+}
+.resume-table,
+.resume-table th,
+.resume-table td {
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
+
+.resume-table {
+  border: 0 !important;
+  width: 100%;
+  margin: 2px 0 8px;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+.resume-table th,
+.resume-table td {
+  padding: 4px 8px;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--palette-ink) 10%, var(--rf-white));
+  text-align: left;
+}
+.resume-table th {
+  background: var(--paper-wash);
+  color: var(--paper-muted);
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+.resume-table td { font-variant-numeric: tabular-nums; }
+
+/* 荣誉：日期 / 奖项 / 结果 */
+.resume-honor-group {
+  margin: 0 0 7px;
+}
+.resume-honor-group:last-child { margin-bottom: 0; }
+.resume-honor-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 2px;
+  color: var(--paper-accent);
+  font-size: 9pt;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.resume-honor-title em {
+  color: var(--paper-faint);
+  font-size: 7.5pt;
+  font-style: normal;
+  font-weight: 600;
+}
+.resume-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: baseline;
+  padding: 3px 0;
+  border-bottom: 1px dotted var(--paper-line);
+  break-inside: avoid;
+}
+.resume-row:last-child { border-bottom: 0; }
+.resume-row-date {
+  color: var(--paper-faint);
+  font-size: 8.4pt;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.resume-row-main {
+  min-width: 0;
+  color: var(--paper-ink);
+  font-size: 9.6pt;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.resume-row-main small {
+  display: block;
+  color: var(--paper-muted);
+  font-size: 8.4pt;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.resume-row-tag {
+  color: var(--paper-accent);
+  font-size: 8.6pt;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.resume-row-tag[data-level="national"] { color: var(--paper-gold); }
+
+.resume-note {
+  margin: 6px 0 0;
+  color: var(--paper-muted);
+  font-size: 8.2pt;
+}
+
+/* 页脚：选择器带上 .resume-doc，压过主题的 html[data-theme="dark"] footer 规则 */
+.resume-doc .resume-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 6px;
+  border-top: 1px solid var(--paper-line);
+  color: color-mix(in srgb, var(--palette-ink) 68%, var(--rf-white));
+  font-size: 8.4pt;
+}
+.resume-doc .resume-foot a { color: inherit; text-decoration: none; }
+
+/* --------------------------------------------------------------------------
+   5. 打印 / PDF
+   -------------------------------------------------------------------------- */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: var(--rf-white) !important;
+  }
+  .masthead,
+  .page__footer,
+  .page__title,
+  .resume-toolbar,
+  .db-content-status,
+  .resume-page > .sidebar,
+  .sidebar {
+    display: none !important;
+  }
+  #main,
+  .page,
+  .page__inner-wrap,
+  .page__content {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .resume-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .resume-doc {
+    width: 210mm;
+    min-height: 0;
+    margin: 0;
+    padding: 14mm 15mm 12mm;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .resume-head,
+  .resume-honor-group,
+  .resume-row,
+  .resume-foot {
+    break-inside: avoid;
+  }
+  .resume-foot {
+    break-before: avoid;
+  }
+  .resume-section h2 {
+    break-after: avoid;
+  }
+  a[href]::after { content: none !important; }
+}
+
+/* 生成 PDF 时用 ?print=1 打开：页面上只留纸张 */
+html[data-print="1"] body {
+  padding-top: 0 !important;
+  background: var(--rf-white);
+}
+html[data-print="1"] .masthead,
+html[data-print="1"] .page__footer,
+html[data-print="1"] .page__title,
+html[data-print="1"] .resume-toolbar {
+  display: none !important;
+}
+html[data-print="1"] #main,
+html[data-print="1"] .page,
+html[data-print="1"] .page__inner-wrap,
+html[data-print="1"] .page__content {
+  display: block !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[data-print="1"] .resume-page { max-width: none; padding: 0; }
+html[data-print="1"] .resume-doc {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   6. 窄屏
+   -------------------------------------------------------------------------- */
+@media screen and (max-width: 700px) {
+  .resume-page { padding: 4px 0 32px; }
+  .resume-doc {
+    width: auto;
+    min-height: 0;
+    padding: 20px 16px;
+    border-radius: 10px;
+  }
+  .resume-head { gap: 12px; }
+  .resume-avatar { width: 64px; height: 64px; }
+  .resume-name { font-size: 20pt; }
+  .resume-row {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+  .resume-row-tag {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 1px;
+  }
+  .resume-contact li { white-space: normal; }
+}

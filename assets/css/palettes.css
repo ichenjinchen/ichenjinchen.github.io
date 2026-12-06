@@ -1,0 +1,406 @@
+/* 由 scripts/build-palettes.py 生成，请勿手改；新增配色请修改脚本后重新生成。
+   每套配色覆盖主题的 --global-* 变量，浅色写在 :root，深色写在 html[data-theme="dark"]。
+   选择器特异性高于主题 _sass/theme/*.scss，因此加载顺序无关紧要。 */
+
+/* 默认配色：海军蓝（脚本未执行时同样生效） */
+
+:root {
+  --global-base-color: #1e3a8a;
+  --global-bg-color: #f3f5fa;
+  --global-footer-bg-color: #e8ecf5;
+  --global-border-color: #d9dfea;
+  --global-dark-border-color: #b7c1d6;
+  --global-code-background-color: #e8ecf5;
+  --global-code-text-color: #1e3a8a;
+  --global-fig-caption-color: #56627e;
+  --global-link-color: #1e3a8a;
+  --global-link-color-hover: #172f75;
+  --global-link-color-visited: #6d28d9;
+  --global-masthead-link-color: #3d4b6c;
+  --global-masthead-link-color-hover: #15203a;
+  --global-text-color: #15203a;
+  --global-text-color-light: #56627e;
+  --global-thead-color: #e6ebf7;
+  --palette-ink: #0e2742;
+  --palette-hi: #b9770a;
+  --palette-name: "navy";
+}
+
+html[data-theme="dark"] {
+  --global-base-color: #93b4ff;
+  --global-bg-color: #0e1524;
+  --global-footer-bg-color: #0a101c;
+  --global-border-color: #26314b;
+  --global-dark-border-color: #38466a;
+  --global-code-background-color: #141d33;
+  --global-code-text-color: #93b4ff;
+  --global-fig-caption-color: #a0acca;
+  --global-link-color: #93b4ff;
+  --global-link-color-hover: #bccfff;
+  --global-link-color-visited: #d2bcff;
+  --global-masthead-link-color: #a0acca;
+  --global-masthead-link-color-hover: #e6ebf7;
+  --global-text-color: #e6ebf7;
+  --global-text-color-light: #a0acca;
+  --global-thead-color: #1a2540;
+  --palette-ink: #0a1e3c;
+  --palette-hi: #e2b04a;
+  --palette-name: "navy";
+}
+
+/* 海军蓝 Navy */
+
+:root[data-palette="navy"] {
+  --global-base-color: #1e3a8a;
+  --global-bg-color: #f3f5fa;
+  --global-footer-bg-color: #e8ecf5;
+  --global-border-color: #d9dfea;
+  --global-dark-border-color: #b7c1d6;
+  --global-code-background-color: #e8ecf5;
+  --global-code-text-color: #1e3a8a;
+  --global-fig-caption-color: #56627e;
+  --global-link-color: #1e3a8a;
+  --global-link-color-hover: #172f75;
+  --global-link-color-visited: #6d28d9;
+  --global-masthead-link-color: #3d4b6c;
+  --global-masthead-link-color-hover: #15203a;
+  --global-text-color: #15203a;
+  --global-text-color-light: #56627e;
+  --global-thead-color: #e6ebf7;
+  --palette-ink: #0e2742;
+  --palette-hi: #b9770a;
+  --palette-name: "navy";
+}
+
+html[data-theme="dark"][data-palette="navy"] {
+  --global-base-color: #93b4ff;
+  --global-bg-color: #0e1524;
+  --global-footer-bg-color: #0a101c;
+  --global-border-color: #26314b;
+  --global-dark-border-color: #38466a;
+  --global-code-background-color: #141d33;
+  --global-code-text-color: #93b4ff;
+  --global-fig-caption-color: #a0acca;
+  --global-link-color: #93b4ff;
+  --global-link-color-hover: #bccfff;
+  --global-link-color-visited: #d2bcff;
+  --global-masthead-link-color: #a0acca;
+  --global-masthead-link-color-hover: #e6ebf7;
+  --global-text-color: #e6ebf7;
+  --global-text-color-light: #a0acca;
+  --global-thead-color: #1a2540;
+  --palette-ink: #0a1e3c;
+  --palette-hi: #e2b04a;
+  --palette-name: "navy";
+}
+
+[data-palette-choice="navy"] {
+  --sw-accent: #1e3a8a;
+  --sw-ink: #0e2742;
+}
+
+/* 森林绿 Forest */
+
+:root[data-palette="forest"] {
+  --global-base-color: #166534;
+  --global-bg-color: #f2f7f3;
+  --global-footer-bg-color: #e5f0e8;
+  --global-border-color: #d4e3d8;
+  --global-dark-border-color: #b1c8b8;
+  --global-code-background-color: #e5f0e8;
+  --global-code-text-color: #166534;
+  --global-fig-caption-color: #52665a;
+  --global-link-color: #166534;
+  --global-link-color-hover: #134e2a;
+  --global-link-color-visited: #0f766e;
+  --global-masthead-link-color: #3a5443;
+  --global-masthead-link-color-hover: #13261c;
+  --global-text-color: #13261c;
+  --global-text-color-light: #52665a;
+  --global-thead-color: #e2efe6;
+  --palette-ink: #0d3a26;
+  --palette-hi: #c27a0c;
+  --palette-name: "forest";
+}
+
+html[data-theme="dark"][data-palette="forest"] {
+  --global-base-color: #74e9ab;
+  --global-bg-color: #0e1a13;
+  --global-footer-bg-color: #09130d;
+  --global-border-color: #233a2c;
+  --global-dark-border-color: #34533f;
+  --global-code-background-color: #13251a;
+  --global-code-text-color: #74e9ab;
+  --global-fig-caption-color: #9db6a5;
+  --global-link-color: #74e9ab;
+  --global-link-color-hover: #adf5cf;
+  --global-link-color-visited: #86efac;
+  --global-masthead-link-color: #9db6a5;
+  --global-masthead-link-color-hover: #e6f2ea;
+  --global-text-color: #e6f2ea;
+  --global-text-color-light: #9db6a5;
+  --global-thead-color: #1a2f22;
+  --palette-ink: #082a1a;
+  --palette-hi: #e6b04a;
+  --palette-name: "forest";
+}
+
+[data-palette-choice="forest"] {
+  --sw-accent: #166534;
+  --sw-ink: #0d3a26;
+}
+
+/* 樱花粉 Sakura */
+
+:root[data-palette="sakura"] {
+  --global-base-color: #be185d;
+  --global-bg-color: #fdf4f7;
+  --global-footer-bg-color: #f9e6ee;
+  --global-border-color: #f0d4dd;
+  --global-dark-border-color: #dcb3c1;
+  --global-code-background-color: #f9e6ee;
+  --global-code-text-color: #be185d;
+  --global-fig-caption-color: #704f5d;
+  --global-link-color: #be185d;
+  --global-link-color-hover: #9d174d;
+  --global-link-color-visited: #a21caf;
+  --global-masthead-link-color: #6a4555;
+  --global-masthead-link-color-hover: #2a1620;
+  --global-text-color: #2a1620;
+  --global-text-color-light: #704f5d;
+  --global-thead-color: #fbe6ee;
+  --palette-ink: #4a1330;
+  --palette-hi: #a8690f;
+  --palette-name: "sakura";
+}
+
+html[data-theme="dark"][data-palette="sakura"] {
+  --global-base-color: #ff9fc8;
+  --global-bg-color: #1c1118;
+  --global-footer-bg-color: #140a0f;
+  --global-border-color: #3b2431;
+  --global-dark-border-color: #563647;
+  --global-code-background-color: #2b1722;
+  --global-code-text-color: #ff9fc8;
+  --global-fig-caption-color: #c19fae;
+  --global-link-color: #ff9fc8;
+  --global-link-color-hover: #ffc6dd;
+  --global-link-color-visited: #d8b4fe;
+  --global-masthead-link-color: #c19fae;
+  --global-masthead-link-color-hover: #f8e9ef;
+  --global-text-color: #f8e9ef;
+  --global-text-color-light: #c19fae;
+  --global-thead-color: #2c1a25;
+  --palette-ink: #3c0c25;
+  --palette-hi: #e8b55a;
+  --palette-name: "sakura";
+}
+
+[data-palette-choice="sakura"] {
+  --sw-accent: #be185d;
+  --sw-ink: #4a1330;
+}
+
+/* 中国红 Crimson */
+
+:root[data-palette="crimson"] {
+  --global-base-color: #b91c1c;
+  --global-bg-color: #fbf4f3;
+  --global-footer-bg-color: #f6e6e3;
+  --global-border-color: #eed7d3;
+  --global-dark-border-color: #dab5b0;
+  --global-code-background-color: #f6e6e3;
+  --global-code-text-color: #b91c1c;
+  --global-fig-caption-color: #725654;
+  --global-link-color: #b91c1c;
+  --global-link-color-hover: #991b1b;
+  --global-link-color-visited: #9a3412;
+  --global-masthead-link-color: #6c4643;
+  --global-masthead-link-color-hover: #2a1615;
+  --global-text-color: #2a1615;
+  --global-text-color-light: #725654;
+  --global-thead-color: #f8e4e1;
+  --palette-ink: #4a0f12;
+  --palette-hi: #b9770a;
+  --palette-name: "crimson";
+}
+
+html[data-theme="dark"][data-palette="crimson"] {
+  --global-base-color: #ff8f86;
+  --global-bg-color: #1b0f0f;
+  --global-footer-bg-color: #120808;
+  --global-border-color: #3e2221;
+  --global-dark-border-color: #5b3230;
+  --global-code-background-color: #2c1615;
+  --global-code-text-color: #ff8f86;
+  --global-fig-caption-color: #c4a3a0;
+  --global-link-color: #ff8f86;
+  --global-link-color-hover: #ffb5ad;
+  --global-link-color-visited: #fdba74;
+  --global-masthead-link-color: #c4a3a0;
+  --global-masthead-link-color-hover: #f8ebea;
+  --global-text-color: #f8ebea;
+  --global-text-color-light: #c4a3a0;
+  --global-thead-color: #2e1918;
+  --palette-ink: #3d0a0c;
+  --palette-hi: #e6b04a;
+  --palette-name: "crimson";
+}
+
+[data-palette-choice="crimson"] {
+  --sw-accent: #b91c1c;
+  --sw-ink: #4a0f12;
+}
+
+/* 紫罗兰 Violet */
+
+:root[data-palette="violet"] {
+  --global-base-color: #6d28d9;
+  --global-bg-color: #f5f3fb;
+  --global-footer-bg-color: #ebe6f6;
+  --global-border-color: #dfd9ee;
+  --global-dark-border-color: #c6bbdd;
+  --global-code-background-color: #ebe6f6;
+  --global-code-text-color: #6d28d9;
+  --global-fig-caption-color: #5c5575;
+  --global-link-color: #6d28d9;
+  --global-link-color-hover: #5b21b6;
+  --global-link-color-visited: #a21caf;
+  --global-masthead-link-color: #4a4268;
+  --global-masthead-link-color-hover: #1d1630;
+  --global-text-color: #1d1630;
+  --global-text-color-light: #5c5575;
+  --global-thead-color: #ebe5f9;
+  --palette-ink: #251046;
+  --palette-hi: #b9770a;
+  --palette-name: "violet";
+}
+
+html[data-theme="dark"][data-palette="violet"] {
+  --global-base-color: #c6b2ff;
+  --global-bg-color: #130f20;
+  --global-footer-bg-color: #0d0917;
+  --global-border-color: #2b2443;
+  --global-dark-border-color: #3f3660;
+  --global-code-background-color: #1d1834;
+  --global-code-text-color: #c6b2ff;
+  --global-fig-caption-color: #aca4c6;
+  --global-link-color: #c6b2ff;
+  --global-link-color-hover: #ded2ff;
+  --global-link-color-visited: #f0abfc;
+  --global-masthead-link-color: #aca4c6;
+  --global-masthead-link-color-hover: #ede9f8;
+  --global-text-color: #ede9f8;
+  --global-text-color-light: #aca4c6;
+  --global-thead-color: #211b3a;
+  --palette-ink: #1a0a38;
+  --palette-hi: #e6b04a;
+  --palette-name: "violet";
+}
+
+[data-palette-choice="violet"] {
+  --sw-accent: #6d28d9;
+  --sw-ink: #251046;
+}
+
+/* 琥珀橙 Amber */
+
+:root[data-palette="amber"] {
+  --global-base-color: #9a3412;
+  --global-bg-color: #fbf6f1;
+  --global-footer-bg-color: #f6eadd;
+  --global-border-color: #eeddd0;
+  --global-dark-border-color: #d9c3ae;
+  --global-code-background-color: #f6eadd;
+  --global-code-text-color: #9a3412;
+  --global-fig-caption-color: #71604f;
+  --global-link-color: #9a3412;
+  --global-link-color-hover: #7c2d12;
+  --global-link-color-visited: #854d0e;
+  --global-masthead-link-color: #6c5140;
+  --global-masthead-link-color-hover: #2a1d12;
+  --global-text-color: #2a1d12;
+  --global-text-color-light: #71604f;
+  --global-thead-color: #f9ecdd;
+  --palette-ink: #3d2406;
+  --palette-hi: #0f766e;
+  --palette-name: "amber";
+}
+
+html[data-theme="dark"][data-palette="amber"] {
+  --global-base-color: #ffb75d;
+  --global-bg-color: #1a120b;
+  --global-footer-bg-color: #110b06;
+  --global-border-color: #3f2e1f;
+  --global-dark-border-color: #5d4532;
+  --global-code-background-color: #2b1d12;
+  --global-code-text-color: #ffb75d;
+  --global-fig-caption-color: #c6b09a;
+  --global-link-color: #ffb75d;
+  --global-link-color-hover: #ffd39e;
+  --global-link-color-visited: #fcd34d;
+  --global-masthead-link-color: #c6b09a;
+  --global-masthead-link-color-hover: #f9efe4;
+  --global-text-color: #f9efe4;
+  --global-text-color-light: #c6b09a;
+  --global-thead-color: #2f2013;
+  --palette-ink: #331b03;
+  --palette-hi: #5eead4;
+  --palette-name: "amber";
+}
+
+[data-palette-choice="amber"] {
+  --sw-accent: #9a3412;
+  --sw-ink: #3d2406;
+}
+
+/* 薄荷青 Mint */
+
+:root[data-palette="mint"] {
+  --global-base-color: #0a6f73;
+  --global-bg-color: #f3f6f6;
+  --global-footer-bg-color: #e4eeee;
+  --global-border-color: #dde5e4;
+  --global-dark-border-color: #c7d3d2;
+  --global-code-background-color: #ffffff;
+  --global-code-text-color: #074447;
+  --global-fig-caption-color: #46594f;
+  --global-link-color: #0a6f73;
+  --global-link-color-hover: #085a5e;
+  --global-link-color-visited: #0f5f5a;
+  --global-masthead-link-color: #3c504b;
+  --global-masthead-link-color-hover: #0a6f73;
+  --global-text-color: #15261f;
+  --global-text-color-light: #46594f;
+  --global-thead-color: #e7f2f2;
+  --palette-ink: #0b3b46;
+  --palette-hi: #b9770a;
+  --palette-name: "mint";
+}
+
+html[data-theme="dark"][data-palette="mint"] {
+  --global-base-color: #4effd9;
+  --global-bg-color: #1a2421;
+  --global-footer-bg-color: #0f1614;
+  --global-border-color: #2e443f;
+  --global-dark-border-color: #3d5950;
+  --global-code-background-color: #243430;
+  --global-code-text-color: #b8d5d1;
+  --global-fig-caption-color: #b8d5d1;
+  --global-link-color: #4effd9;
+  --global-link-color-hover: #7cffdf;
+  --global-link-color-visited: #2bd4bd;
+  --global-masthead-link-color: #e8f5f3;
+  --global-masthead-link-color-hover: #4effd9;
+  --global-text-color: #e8f5f3;
+  --global-text-color-light: #b8d5d1;
+  --global-thead-color: #2e443f;
+  --palette-ink: #0b3b46;
+  --palette-hi: #f2c15b;
+  --palette-name: "mint";
+}
+
+[data-palette-choice="mint"] {
+  --sw-accent: #0a6f73;
+  --sw-ink: #0b3b46;
+}

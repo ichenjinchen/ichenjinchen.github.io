@@ -35,6 +35,10 @@ main:
     url: /activities/
     i18n_key: navStudy
 
+  - title: "简历"
+    url: /resume/
+    i18n_key: navResume
+
   - title: "演示"
     url: /presentation/
     i18n_key: navPresentation

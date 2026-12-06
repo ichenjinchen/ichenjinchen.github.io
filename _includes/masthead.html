@@ -1,47 +1,97 @@
+{% comment %}
+顶部导航：左侧是站点导航（窄屏隐藏品牌名并横向滚动），右上角是三个快捷按钮——
+语言 / 配色（7 套预设，默认海军蓝）/ 明暗模式。样式见 supabase-content.css 第 2 节，
+交互见 assets/js/site.js。页面加载时由 _includes/head.html 里的内联脚本先写好
+data-theme 与 data-palette，避免首屏闪烁。
+{% endcomment %}
 {% include base_path %}
 <div class="masthead">
   <div class="masthead__inner-wrap">
-    <div class="masthead__menu">
-      <nav id="site-nav" class="greedy-nav db-static-nav">
-        <button class="nav-toggle hidden" type="button" aria-label="打开导航"><span class="navicon"></span></button>
-        <ul class="visible-links">
-          <li class="masthead__menu-item masthead__menu-item--lg persist {% if page.url == '/' or page.url == '/index.html' %}selected{% endif %}">
-            <a href="{{ base_path }}/" data-i18n-key="brand">{{ site.nav_title | default: "陈瑾辰" }}</a>
+    <nav id="primary-nav" class="greedy-nav db-static-nav" aria-label="{{ site.data.navigation.aria_label | default: '站点导航' }}">
+      <ul class="visible-links">
+        {% assign is_home = false %}
+        {% if page.url == '/' or page.url == '/index.html' %}{% assign is_home = true %}{% endif %}
+        <li class="masthead__menu-item masthead__menu-item--lg{% if is_home %} selected{% endif %}">
+          <a href="{{ base_path }}/"{% if is_home %} aria-current="page"{% endif %} data-i18n-key="brand">{{ site.nav_title | default: "陈瑾辰" }}</a>
+        </li>
+        {% for link in site.data.navigation.main %}
+          {% if link.url contains 'http' %}
+            {% assign domain = '' %}
+          {% else %}
+            {% assign domain = base_path %}
+          {% endif %}
+          {% comment %}导航不使用主题的 #site-nav 折叠脚本：它会把按钮和菜单项塞进隐藏列表，窄屏下“简历/演示”无处可点。{% endcomment %}
+          {% comment %}“概览”与品牌名都指向首页，当前页判断排除根路径，避免每个页面都高亮“概览”。{% endcomment %}
+          {% assign is_current = false %}
+          {% if link.url != '/' and page.url contains link.url %}{% assign is_current = true %}{% endif %}
+          <li class="masthead__menu-item{% if is_current %} selected{% endif %}{% if is_home and link.url == '/' %} home-link{% endif %}">
+            <a href="{{ domain }}{{ link.url }}"{% if link.i18n_key %} data-i18n-key="{{ link.i18n_key }}"{% endif %}{% if is_current %} aria-current="page"{% endif %}>{{ link.title }}</a>
           </li>
-          {% for link in site.data.navigation.main %}
-            {% if link.url contains 'http' %}
-              {% assign domain = '' %}
-            {% else %}
-              {% assign domain = base_path %}
-            {% endif %}
-            <li class="masthead__menu-item {% if page.url contains link.url and link.url != '/' %}selected{% endif %}">
-              <a href="{{ domain }}{{ link.url }}"{% if link.i18n_key %} data-i18n-key="{{ link.i18n_key }}"{% endif %}>{{ link.title }}</a>
-            </li>
-          {% endfor %}
-          <li class="masthead__menu-item persist tail db-language-menu-item">
-            <button class="db-language-toggle" type="button" data-language-toggle aria-label="切换到英文" title="切换到英文">
-              <svg class="db-language-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7" />
-                <path d="M3.5 12h17M12 3c2.4 2.4 3.6 5.4 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.4-3.6-9S9.6 5.4 12 3Z" fill="none" stroke="currentColor" stroke-width="1.5" />
-              </svg>
-              <span data-language-toggle-label>EN</span>
+        {% endfor %}
+      </ul>
+
+      <div class="db-quick">
+        <button class="db-lang-toggle" type="button" data-language-toggle aria-label="切换到英文" title="切换到英文">
+          <svg class="db-language-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7" />
+            <path d="M3.5 12h17M12 3c2.4 2.4 3.6 5.4 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.4-3.6-9S9.6 5.4 12 3Z" fill="none" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+          <span data-language-toggle-label>EN</span>
+        </button>
+
+        <details class="db-qmenu" data-palette-menu>
+          <summary data-i18n-aria-key="paletteSettings" aria-label="配色" title="配色">
+            <span class="db-swatch" aria-hidden="true"></span>
+          </summary>
+          <div class="db-qmenu-panel" role="menu" data-i18n-aria-key="paletteOptions" aria-label="配色方案">
+            {% comment %}色块颜色来自 palettes.css 的 --sw-accent / --sw-ink，由 scripts/build-palettes.py 生成。{% endcomment %}
+            <button type="button" class="db-qmenu-option" role="menuitemradio" data-palette-choice="navy">
+              <span class="db-swatch" aria-hidden="true"></span><span data-i18n-key="paletteNavy">海军蓝</span><span class="db-qmenu-check" aria-hidden="true">✓</span>
             </button>
-          </li>
-          <li id="theme-menu" class="masthead__menu-item persist tail">
-            <details class="db-theme-menu" data-theme-menu>
-              <summary id="theme-menu-button" data-i18n-aria-key="themeSettings" aria-label="主题设置" title="主题设置">
-                <i id="theme-icon" class="fa-solid fa-desktop" aria-hidden="true"></i>
-              </summary>
-              <div class="db-theme-menu-options" role="menu" data-i18n-aria-key="themeOptions" aria-label="主题选项">
-                <div role="menuitemradio" tabindex="0" data-theme-choice="system" data-i18n-key="themeSystem" aria-checked="true">跟随系统</div>
-                <div role="menuitemradio" tabindex="0" data-theme-choice="light" data-i18n-key="themeLight" aria-checked="false">浅色</div>
-                <div role="menuitemradio" tabindex="0" data-theme-choice="dark" data-i18n-key="themeDark" aria-checked="false">深色</div>
-              </div>
-            </details>
-          </li>
-        </ul>
-        <ul class="hidden-links hidden"></ul>
-      </nav>
-    </div>
+            <button type="button" class="db-qmenu-option" role="menuitemradio" data-palette-choice="forest">
+              <span class="db-swatch" aria-hidden="true"></span><span data-i18n-key="paletteForest">森林绿</span><span class="db-qmenu-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="db-qmenu-option" role="menuitemradio" data-palette-choice="sakura">
+              <span class="db-swatch" aria-hidden="true"></span><span data-i18n-key="paletteSakura">樱花粉</span><span class="db-qmenu-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="db-qmenu-option" role="menuitemradio" data-palette-choice="crimson">
+              <span class="db-swatch" aria-hidden="true"></span><span data-i18n-key="paletteCrimson">中国红</span><span class="db-qmenu-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="db-qmenu-option" role="menuitemradio" data-palette-choice="violet">
+              <span class="db-swatch" aria-hidden="true"></span><span data-i18n-key="paletteViolet">紫罗兰</span><span class="db-qmenu-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="db-qmenu-option" role="menuitemradio" data-palette-choice="amber">
+              <span class="db-swatch" aria-hidden="true"></span><span data-i18n-key="paletteAmber">琥珀橙</span><span class="db-qmenu-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="db-qmenu-option" role="menuitemradio" data-palette-choice="mint">
+              <span class="db-swatch" aria-hidden="true"></span><span data-i18n-key="paletteMint">薄荷青</span><span class="db-qmenu-check" aria-hidden="true">✓</span>
+            </button>
+          </div>
+        </details>
+
+        <details class="db-qmenu" data-theme-menu>
+          <summary data-i18n-aria-key="themeSettings" aria-label="明暗模式" title="明暗模式">
+            <svg class="db-qicon db-qicon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+            <svg class="db-qicon db-qicon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <div class="db-qmenu-panel" role="menu" data-i18n-aria-key="themeOptions" aria-label="明暗模式选项">
+            <button type="button" class="db-qmenu-option" role="menuitemradio" data-theme-choice="system">
+              <span data-i18n-key="themeSystem">跟随系统</span><span class="db-qmenu-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="db-qmenu-option" role="menuitemradio" data-theme-choice="light">
+              <span data-i18n-key="themeLight">浅色</span><span class="db-qmenu-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="db-qmenu-option" role="menuitemradio" data-theme-choice="dark">
+              <span data-i18n-key="themeDark">深色</span><span class="db-qmenu-check" aria-hidden="true">✓</span>
+            </button>
+          </div>
+        </details>
+      </div>
+    </nav>
   </div>
 </div>

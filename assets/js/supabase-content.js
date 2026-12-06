@@ -340,7 +340,7 @@ function renderProfileSummary(profile, sections = []) {
         <p class="db-overview-eyebrow">PERSONAL PROFILE · 2026</p>
         <h1>${escapeHtml(displayName || "陈瑾辰")}</h1>
         ${profile.english_name && currentLanguage() !== "en" ? `<p class="db-overview-english">${escapeHtml(profile.english_name)}</p>` : ""}
-        <p class="db-overview-meta">${escapeHtml([localized(profile, "school"), localized(profile, "grade"), localized(profile, "class_name")].filter(Boolean).join(" · "))}</p>
+        <p class="db-overview-meta">${[localized(profile, "school"), localized(profile, "grade"), localized(profile, "class_name")].filter(Boolean).map((item) => `<span>${escapeHtml(item)}</span>`).join("")}</p>
         ${localized(profile, "short_tagline") ? `<p class="db-overview-tagline">${escapeHtml(localized(profile, "short_tagline"))}</p>` : ""}
       </div>
       <img class="db-overview-feature-image" src="${escapeHtml(overviewImage)}" alt="${escapeHtml(text("guitarAlt", "弹吉他"))}">
