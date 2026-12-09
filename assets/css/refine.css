@@ -4091,3 +4091,12 @@ body > .db-content-status.db-admin-toast.is-visible { transform: translate(0, 0)
 .db-pdf-log-link:hover {
   border-bottom-color: var(--rf-accent);
 }
+
+/* 管理员视图下追加的维护条目：稍弱化，和公开条目区分 */
+.db-changelog .is-admin-item {
+  color: var(--rf-muted);
+}
+
+.db-changelog .is-admin-item::marker {
+  color: var(--rf-accent);
+}

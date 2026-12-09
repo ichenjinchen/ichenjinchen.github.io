@@ -104,7 +104,12 @@ body{
 .cover-inner{position:relative;z-index:2;height:100%;display:flex;align-items:center;padding:0 80px}
 .cover-left{flex:1;min-width:0}
 .cover-kicker{font-size:14px;font-weight:700;letter-spacing:.4em;color:var(--gold);margin-bottom:26px}
+.cover-name-row{display:flex;align-items:center;gap:24px}
 .cover-name{font-size:92px;font-weight:900;line-height:1.02;letter-spacing:.04em}
+.cover-avatar{width:88px;height:88px;flex:0 0 auto;border-radius:50%;object-fit:cover;object-position:center 18%;
+  background:linear-gradient(158deg,#2B4C6B 0%,#1A3450 100%);
+  border:2px solid rgba(255,255,255,.34);
+  box-shadow:0 10px 24px -10px rgba(0,0,0,.55)}
 .cover-en{font-size:22px;font-weight:700;letter-spacing:.42em;color:#AEC3DE;margin-top:12px}
 .cover-line{width:74px;height:5px;background:var(--gold);border-radius:3px;margin:22px 0 20px}
 .cover-school{font-size:21px;font-weight:500;color:#E6EDF6;letter-spacing:.04em}
@@ -127,10 +132,15 @@ body{
 .cover-qr img{width:80px;height:80px;border-radius:11px;background:#fff;padding:7px}
 .cover-qr span{font-size:14.5px;color:#C4D3E6;line-height:1.6}
 .cover-qr .qr-url{display:inline-block;margin-top:4px;font-size:12.5px;letter-spacing:.02em;color:#E8C27E;font-weight:600}
-.cover-right{position:relative;width:430px;height:620px;flex:0 0 auto;display:flex;align-items:flex-end;justify-content:center}
+.cover-right{position:relative;width:430px;height:620px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
 .cover-right .halo{position:absolute;bottom:70px;width:520px;height:520px;border-radius:50%;
   background:radial-gradient(circle,rgba(217,154,54,.20),rgba(217,154,54,0) 68%)}
-.cover-right img{position:relative;width:416px;height:416px;border-radius:50%;object-fit:cover;
+.cover-photo{position:relative;width:100%;height:540px;margin:0;border-radius:20px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.20);background:linear-gradient(158deg,#2B4C6B 0%,#1A3450 100%);
+  box-shadow:0 26px 54px -20px rgba(0,0,0,.62)}
+.cover-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;
+  border:0;border-radius:0;box-shadow:none;background:none}
+.cover-right img.cover-portrait{position:relative;width:416px;height:416px;border-radius:50%;object-fit:cover;
   object-position:center 16%;
   /* 透明底人像直接用圆形裁切，边缘不会出现硬切线；圆内铺一层同色系渐变当相纸底 */
   background:linear-gradient(158deg,#2B4C6B 0%,#1A3450 100%);
@@ -564,10 +574,30 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
 
   function sectionOf(sections) {
     var keys = Array.prototype.slice.call(arguments, 1);
+    // 先按 section_key 精确匹配，避免「简历概览」这类标题把 overview 抢走
+    var exact = sections.find(function (section) {
+      return keys.some(function (key) {
+        return String(section.section_key || "").toLowerCase() === String(key).toLowerCase();
+      });
+    });
+    if (exact) return exact;
     return sections.find(function (section) {
       var scope = (String(section.section_key) + " " + String(section.title)).toLowerCase();
       return keys.some(function (key) { return scope.indexOf(String(key).toLowerCase()) >= 0; });
     }) || null;
+  }
+
+  // 后台传到 Supabase 存储的图片是相对路径，这里翻成公网地址
+  function assetUrl(value) {
+    var path = String(value || "").trim();
+    if (!path) return "";
+    if (/^https?:\/\//i.test(path)) return path;
+    if (path.charAt(0) === "/" && path.charAt(1) !== "/") return path;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(path)) return "";
+    var bucket = "resume-assets";
+    var rel = path.indexOf(bucket + "/") === 0 ? path.slice(bucket.length + 1) : path;
+    return String(CFG.url).replace(/\/$/, "") + "/storage/v1/object/public/" + bucket + "/" +
+      rel.split("/").map(encodeURIComponent).join("/");
   }
 
   function resultOf(row) {
@@ -637,7 +667,8 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
     var academic = sectionOf(sections, "academic", "学业");
     var english = sectionOf(sections, "english", "英语");
     var wellRounded = sectionOf(sections, "well-rounded", "综合", "艺术");
-    var portrait = p.avatar_url || "/images/portrait.png";
+    var portrait = assetUrl(p.avatar_url) || "/images/portrait.png";
+    var coverPhoto = assetUrl(overview && overview.image_url) || "";
 
     var dutyMatch = plain(overview ? overview.body_markdown : "").match(/担任([^，。；、]+)/);
     var duty = dutyMatch ? dutyMatch[1].trim() : "";
@@ -671,7 +702,8 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
         '<div class="cover-inner">' +
         '<div class="cover-left">' +
         '<div class="cover-kicker">个人简历</div>' +
-        '<div class="cover-name">' + esc(name) + '</div>' +
+        '<div class="cover-name-row"><span class="cover-name">' + esc(name) + '</span>' +
+        '<img class="cover-avatar" src="' + esc(portrait) + '" alt="' + esc(name) + '"></div>' +
         (englishName ? '<div class="cover-en">' + esc(englishName) + '</div>' : "") +
         '<div class="cover-line"></div>' +
         '<div class="cover-school">' + coverMeta + '</div>' +
@@ -680,7 +712,9 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
         '<div class="cover-qr"><img src="/images/qr-home.png" alt="个人主页二维码">' +
         '<span>扫码访问个人主页<br><b class="qr-url">' + QR_URL + '</b></span></div>' +
         '</div>' +
-        '<div class="cover-right"><div class="halo"></div><img src="' + esc(portrait) + '" alt="' + esc(name) + '"></div>' +
+        (coverPhoto
+          ? '<div class="cover-right"><figure class="cover-photo"><img src="' + esc(coverPhoto) + '" alt="' + esc(name) + '"></figure></div>'
+          : '<div class="cover-right"><div class="halo"></div><img class="cover-portrait" src="' + esc(portrait) + '" alt="' + esc(name) + '"></div>') +
         '</div></section>'
     });
 
