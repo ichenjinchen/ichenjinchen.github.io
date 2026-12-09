@@ -4036,3 +4036,58 @@ body > .db-content-status.db-admin-toast.is-visible { transform: translate(0, 0)
   color: var(--rf-accent) !important;
   text-decoration: none;
 }
+
+/* --------------------------------------------------------------------------
+   41. 版本记录：维护类条目默认隐藏；页脚「管理」垂直居中
+   -------------------------------------------------------------------------- */
+.db-changelog li[data-admin] {
+  display: none;
+}
+
+.db-changelog.is-full li[data-admin] {
+  display: list-item;
+}
+
+.db-admin-note {
+  margin: -4px 0 14px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--rf-accent) 10%, transparent);
+  color: var(--rf-muted);
+  font-size: 0.72rem;
+}
+
+.db-footer-meta {
+  align-items: center;
+}
+
+.db-footer-meta-links {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* 换行时别让分隔点孤零零留在行首 */
+.db-footer-meta > .db-footer-meta-links::before {
+  content: none;
+}
+
+.db-footer-admin {
+  display: inline-block;
+  line-height: 1;
+  padding-left: 6px;
+  border-left: 1px solid color-mix(in srgb, var(--rf-muted) 22%, transparent);
+  border-bottom: 0 !important;
+}
+
+.db-pdf-log-link {
+  color: var(--rf-accent) !important;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--rf-accent) 45%, transparent);
+  white-space: nowrap;
+}
+
+.db-pdf-log-link:hover {
+  border-bottom-color: var(--rf-accent);
+}
