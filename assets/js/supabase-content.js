@@ -416,6 +416,9 @@ function mergeStudyTourCategories(categories, activities) {
   };
 }
 
+// 后台 Markdown 编辑器复用同一套渲染，保证预览和线上显示一致
+window.renderSiteMarkdown = renderMarkdown;
+
 function renderProfileSummary(profile, sections = []) {
   const target = document.querySelector("[data-profile-summary]");
   if (!target || !profile) return;

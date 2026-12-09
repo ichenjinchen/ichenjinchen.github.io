@@ -294,11 +294,11 @@ if (app) {
     const body = row?.body_markdown || "";
     return `
       <div class="db-admin-toolbar">
-        <h2>简历概览（A4 版 / PDF）</h2>
+        <h2>简历概览（只在 A4 简历 / PDF 用）</h2>
         <button type="button" class="btn btn--inverse" data-summary-draft>按现有内容生成草稿</button>
       </div>
       <form data-form="resume_summary">
-        <p class="db-form-hint">这段文字就是 A4 简历和下载版 PDF 里「个人概览」的原文。一行一条，写成「标题｜内容」，例：<code>数学与算法特长突出｜热爱数学与算法……</code>；不带竖线的行会被忽略（姓名、学校已在抬头）。留空保存 = 恢复自动压缩。</p>
+        <p class="db-form-hint">这条只影响 A4 简历和下载版 PDF，和首页的「个人概览」区块是两条独立内容，写法可以不一样（首页铺开讲、简历压缩成几条）。一行一条，写成「标题｜内容」，例：<code>数学与算法特长突出｜热爱数学与算法……</code>；不带竖线的行会被忽略（姓名、学校已在抬头）。留空保存 = 恢复自动压缩。</p>
         <textarea class="db-summary-input" name="body_markdown" rows="10" spellcheck="false" placeholder="以数学与编程为主线的五年级学生……&#10;学业全优｜校内成绩长期保持全优……">${escapeHtml(body)}</textarea>
         <div class="db-form-actions">
           <button class="btn btn--primary" type="submit">保存概览</button>
@@ -309,8 +309,63 @@ if (app) {
     `;
   }
 
+  // 带左右预览的 Markdown 编辑区：左边写，右边实时看效果
+  const markdownField = (label, name, value = "") => `
+    <div class="db-md db-field-full" data-md-editor data-md-mode="split">
+      <div class="db-md-head">
+        <span class="db-md-label">${label}</span>
+        <span class="db-md-tabs">
+          <button type="button" data-md-mode-set="edit">编辑</button>
+          <button type="button" class="is-active" data-md-mode-set="split">分栏</button>
+          <button type="button" data-md-mode-set="preview">预览</button>
+        </span>
+      </div>
+      <div class="db-md-body">
+        <textarea name="${name}" rows="10" spellcheck="false">${escapeHtml(value)}</textarea>
+        <div class="db-md-preview db-markdown" data-md-preview aria-live="polite"></div>
+      </div>
+    </div>
+  `;
+
+  const renderMd = (value) => (typeof window.renderSiteMarkdown === "function"
+    ? window.renderSiteMarkdown(value)
+    : `<p>${escapeHtml(value || "")}</p>`);
+
+  const mdTimers = new WeakMap();
+  function schedulePreview(editor) {
+    const textarea = editor.querySelector("textarea");
+    const preview = editor.querySelector("[data-md-preview]");
+    if (!textarea || !preview) return;
+    window.clearTimeout(mdTimers.get(editor));
+    mdTimers.set(editor, window.setTimeout(() => {
+      preview.innerHTML = renderMd(textarea.value);
+    }, 180));
+  }
+
+  function profileForm(record = {}) {
+    return `
+      <form data-form="profile">
+        <div class="db-form-grid">
+    <div class="db-form-grid">
+    ${field("区块 key", "section_key", record.section_key || "")}
+    ${field("标题", "title", record.title || "")}
+    ${field("标题（英文）", "title_en", record.title_en || "")}
+    ${field("副标题", "subtitle", record.subtitle || "")}
+    ${field("副标题（英文）", "subtitle_en", record.subtitle_en || "")}
+    ${field("排序", "sort_order", record.sort_order ?? 100, "number")}
+    ${field("图片地址", "image_url", record.image_url || "")}
+    ${checkbox("显示", "is_visible", record.is_visible !== false)}
+    ${hasResumeFlag("profile") ? checkbox("上简历（A4 / PDF）", "show_in_resume", record.show_in_resume !== false) : resumeFlagHint("profile")}
+    ${markdownField("Markdown 内容", "body_markdown", record.body_markdown || "")}
+    ${markdownField("Markdown 内容（英文）", "body_markdown_en", record.body_markdown_en || "")}
+    </div>
+        </div>
+        <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存</button><button class="btn btn--inverse" type="button" data-cancel="profile">取消</button></div>
+      </form>
+    `;
+  }
+
   function profilePanel() {
-    const record = state.editing.profile || {};
     const siteProfile = state.siteProfile || {};
     return `
       <div class="db-admin-toolbar"><h2>基本资料</h2></div>
@@ -346,25 +401,11 @@ if (app) {
         <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存基本资料</button></div>
       </form>
       ${resumeSummaryPanel()}
-      ${editorHeader("profile", "个人描述")}
-      <form data-form="profile" ${state.editing.profile ? "" : "hidden"}>
-        <div class="db-form-grid">
-          ${field("区块 key", "section_key", record.section_key || "")}
-          ${field("标题", "title", record.title || "")}
-          ${field("标题（英文）", "title_en", record.title_en || "")}
-          ${field("副标题", "subtitle", record.subtitle || "")}
-          ${field("副标题（英文）", "subtitle_en", record.subtitle_en || "")}
-          ${field("排序", "sort_order", record.sort_order ?? 100, "number")}
-          ${field("图片地址", "image_url", record.image_url || "")}
-          ${checkbox("显示", "is_visible", record.is_visible !== false)}
-          ${hasResumeFlag("profile") ? checkbox("上简历（A4 / PDF）", "show_in_resume", record.show_in_resume !== false) : resumeFlagHint("profile")}
-          ${textarea("Markdown 内容", "body_markdown", record.body_markdown || "", "required")}
-          ${textarea("Markdown 内容（英文）", "body_markdown_en", record.body_markdown_en || "")}
-        </div>
-        <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存</button><button class="btn btn--inverse" type="button" data-cancel="profile">取消</button></div>
-      </form>
+      <div class="db-admin-toolbar"><h2>个人描述（首页区块）</h2><button type="button" class="btn btn--inverse" data-new="profile">新增</button></div>
+      ${state.editing.profile && !state.editing.profile.id ? `<div class="db-inline-editor">${profileForm(state.editing.profile)}</div>` : ""}
+      <p class="db-form-hint">下表只列首页区块；点「编辑」后，表单会在该行下面展开，改完点保存。</p>
       <table class="db-admin-table"><thead><tr><th>排序</th><th>标题</th><th>key</th><th>状态</th><th>操作</th></tr></thead><tbody>
-        ${state.profileSections.map((row) => `<tr><td>${row.sort_order}</td><td>${escapeHtml(row.title)}</td><td>${escapeHtml(row.section_key)}</td><td><span class="db-mini-badge" data-state="${row.is_visible ? "on" : "off"}">${row.is_visible ? "显示" : "隐藏"}</span></td><td class="db-row-actions"><button class="btn btn--small" type="button" data-toggle-visible="profile" data-id="${escapeHtml(row.id)}" data-next="${row.is_visible ? "false" : "true"}">${row.is_visible ? "隐藏" : "显示"}</button> <button class="btn btn--small" type="button" data-edit="profile" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-delete="profile" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
+        ${state.profileSections.filter((row) => row.section_key !== "resume_summary").map((row) => `<tr data-row-type="profile" data-row-id="${escapeHtml(row.id)}" class="${state.editing.profile?.id === row.id ? "is-editing" : ""}"><td>${row.sort_order}</td><td>${escapeHtml(row.title)}</td><td>${escapeHtml(row.section_key)}</td><td><span class="db-mini-badge" data-state="${row.is_visible ? "on" : "off"}">${row.is_visible ? "显示" : "隐藏"}</span></td><td class="db-row-actions"><button class="btn btn--small" type="button" data-toggle-visible="profile" data-id="${escapeHtml(row.id)}" data-next="${row.is_visible ? "false" : "true"}">${row.is_visible ? "隐藏" : "显示"}</button> <button class="btn btn--small" type="button" data-edit="profile" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-delete="profile" data-id="${escapeHtml(row.id)}">删除</button></td></tr>${state.editing.profile?.id === row.id ? `<tr class="db-edit-row"><td colspan="5">${profileForm(row)}</td></tr>` : ""}`).join("")}
       </tbody></table>
     `;
   }
@@ -388,7 +429,7 @@ if (app) {
         <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存</button><button class="btn btn--inverse" type="button" data-cancel="category">取消</button></div>
       </form>
       <table class="db-admin-table"><thead><tr><th>类型</th><th>名称</th><th>slug</th><th>排序</th><th>操作</th></tr></thead><tbody>
-        ${state.categories.sort((a, b) => (a.content_type.localeCompare(b.content_type)) || (a.sort_order - b.sort_order)).map((row) => `<tr><td>${row.content_type === "award" ? "荣誉" : "活动"}</td><td>${escapeHtml(row.name)}</td><td>${escapeHtml(row.slug)}</td><td>${row.sort_order}</td><td class="db-row-actions"><button class="btn btn--small" type="button" data-edit="category" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-delete="category" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
+        ${state.categories.sort((a, b) => (a.content_type.localeCompare(b.content_type)) || (a.sort_order - b.sort_order)).map((row) => `<tr data-row-type="category" data-row-id="${escapeHtml(row.id)}"><td>${row.content_type === "award" ? "荣誉" : "活动"}</td><td>${escapeHtml(row.name)}</td><td>${escapeHtml(row.slug)}</td><td>${row.sort_order}</td><td class="db-row-actions"><button class="btn btn--small" type="button" data-edit="category" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-delete="category" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
       </tbody></table>
     `;
   }
@@ -435,7 +476,7 @@ if (app) {
         <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存</button><button class="btn btn--inverse" type="button" data-cancel="award">取消</button></div>
       </form>
       <table class="db-admin-table db-admin-table-cards"><thead><tr><th>日期</th><th>名称</th><th>分类</th><th>证明</th><th>置顶</th><th>线下</th><th>状态</th><th>操作</th></tr></thead><tbody>
-        ${state.awards.sort((a, b) => (b.is_pinned - a.is_pinned) || String(b.sort_date || "").localeCompare(String(a.sort_date || ""))).map((row) => `<tr><td data-label="日期">${escapeHtml(row.display_date)}</td><td data-label="名称">${escapeHtml(row.title)}<br><small>${escapeHtml(row.result)}</small>${hasResumeFlag("award") && row.show_in_resume !== false ? '<span class="db-mini-badge">简历</span>' : ""}${hasGoldFlag() && row.highlight ? '<span class="db-mini-badge db-mini-badge--gold">金</span>' : ""}</td><td data-label="分类">${escapeHtml(categoryName(row.category_id))}</td><td data-label="证明">${proofCount(row) || "—"}</td><td data-label="置顶">${row.is_pinned ? "是" : "否"}</td><td data-label="线下">${row.is_offline ? "是" : "否"}</td><td data-label="状态">${publishBadge(row)}</td><td class="db-row-actions" data-label="操作"><button class="btn btn--small" type="button" data-edit="award" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-toggle-pin="award" data-id="${escapeHtml(row.id)}">${row.is_pinned ? "取消置顶" : "置顶"}</button> <button class="btn btn--small" type="button" data-delete="award" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
+        ${state.awards.sort((a, b) => (b.is_pinned - a.is_pinned) || String(b.sort_date || "").localeCompare(String(a.sort_date || ""))).map((row) => `<tr data-row-type="award" data-row-id="${escapeHtml(row.id)}"><td data-label="日期">${escapeHtml(row.display_date)}</td><td data-label="名称">${escapeHtml(row.title)}<br><small>${escapeHtml(row.result)}</small>${hasResumeFlag("award") && row.show_in_resume !== false ? '<span class="db-mini-badge">简历</span>' : ""}${hasGoldFlag() && row.highlight ? '<span class="db-mini-badge db-mini-badge--gold">金</span>' : ""}</td><td data-label="分类">${escapeHtml(categoryName(row.category_id))}</td><td data-label="证明">${proofCount(row) || "—"}</td><td data-label="置顶">${row.is_pinned ? "是" : "否"}</td><td data-label="线下">${row.is_offline ? "是" : "否"}</td><td data-label="状态">${publishBadge(row)}</td><td class="db-row-actions" data-label="操作"><button class="btn btn--small" type="button" data-edit="award" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-toggle-pin="award" data-id="${escapeHtml(row.id)}">${row.is_pinned ? "取消置顶" : "置顶"}</button> <button class="btn btn--small" type="button" data-delete="award" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
       </tbody></table>
     `;
   }
@@ -472,7 +513,7 @@ if (app) {
         <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存</button><button class="btn btn--inverse" type="button" data-cancel="activity">取消</button></div>
       </form>
       <table class="db-admin-table db-admin-table-cards"><thead><tr><th>日期</th><th>活动</th><th>分类</th><th>照片</th><th>置顶</th><th>线下</th><th>状态</th><th>操作</th></tr></thead><tbody>
-        ${state.activities.sort((a, b) => (b.is_pinned - a.is_pinned) || String(b.sort_date || "").localeCompare(String(a.sort_date || ""))).map((row) => `<tr><td data-label="日期">${escapeHtml(row.display_date)}</td><td data-label="活动">${escapeHtml(row.title)}${hasResumeFlag("activity") && row.show_in_resume !== false ? '<span class="db-mini-badge">简历</span>' : ""}</td><td data-label="分类">${escapeHtml(categoryName(row.category_id))}</td><td data-label="照片">${(row.image_paths || []).length || "—"}</td><td data-label="置顶">${row.is_pinned ? "是" : "否"}</td><td data-label="线下">${row.is_offline ? "是" : "否"}</td><td data-label="状态">${publishBadge(row)}</td><td class="db-row-actions" data-label="操作"><button class="btn btn--small" type="button" data-edit="activity" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-toggle-pin="activity" data-id="${escapeHtml(row.id)}">${row.is_pinned ? "取消置顶" : "置顶"}</button> <button class="btn btn--small" type="button" data-delete="activity" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
+        ${state.activities.sort((a, b) => (b.is_pinned - a.is_pinned) || String(b.sort_date || "").localeCompare(String(a.sort_date || ""))).map((row) => `<tr data-row-type="activity" data-row-id="${escapeHtml(row.id)}"><td data-label="日期">${escapeHtml(row.display_date)}</td><td data-label="活动">${escapeHtml(row.title)}${hasResumeFlag("activity") && row.show_in_resume !== false ? '<span class="db-mini-badge">简历</span>' : ""}</td><td data-label="分类">${escapeHtml(categoryName(row.category_id))}</td><td data-label="照片">${(row.image_paths || []).length || "—"}</td><td data-label="置顶">${row.is_pinned ? "是" : "否"}</td><td data-label="线下">${row.is_offline ? "是" : "否"}</td><td data-label="状态">${publishBadge(row)}</td><td class="db-row-actions" data-label="操作"><button class="btn btn--small" type="button" data-edit="activity" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-toggle-pin="activity" data-id="${escapeHtml(row.id)}">${row.is_pinned ? "取消置顶" : "置顶"}</button> <button class="btn btn--small" type="button" data-delete="activity" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
       </tbody></table>
     `;
   }
@@ -604,6 +645,29 @@ if (app) {
     }
   }
 
+  // 把「编辑」表单从面板顶部挪到被编辑的那一行下面，省得忘了自己在改哪条
+  function placeInlineEditors() {
+    // profile 是渲染时就地展开的（见 profileForm），这里只处理另外三个
+    const types = [["category", "category"], ["award", "award"], ["activity", "activity"]];
+    types.forEach(([type, formName]) => {
+      const editing = state.editing[type];
+      if (!editing || !editing.id) return;
+      const form = app.querySelector(`form[data-form="${formName}"]`);
+      const row = app.querySelector(`tr[data-row-type="${type}"][data-row-id="${editing.id}"]`);
+      if (!form || !row) return;
+      const holder = document.createElement("tr");
+      holder.className = "db-edit-row";
+      const cell = document.createElement("td");
+      cell.colSpan = Math.max(1, row.children.length);
+      cell.append(form);
+      holder.append(cell);
+      row.after(holder);
+      row.classList.add("is-editing");
+      form.hidden = false;
+      holder.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+  }
+
   function renderDashboard(user) {
     app.innerHTML = `
       <div class="db-admin-toolbar"><strong>管理员：${escapeHtml(user.email || "")}</strong><button class="btn btn--inverse" type="button" data-signout>退出登录</button></div>
@@ -619,6 +683,8 @@ if (app) {
     `;
     refreshUploaders();
     loadPdfMeta();
+    placeInlineEditors();
+    app.querySelectorAll("[data-md-editor]").forEach(schedulePreview);
   }
 
   async function loadData() {
@@ -788,6 +854,11 @@ if (app) {
     status(row.is_pinned ? "已取消置顶。" : "已置顶。", "success");
   }
 
+  app.addEventListener("input", (event) => {
+    const editor = event.target.closest?.("[data-md-editor]");
+    if (editor && event.target.matches("textarea")) schedulePreview(editor);
+  });
+
   app.addEventListener("click", async (event) => {
     const target = event.target.closest("button");
     if (!target) {
@@ -795,7 +866,14 @@ if (app) {
       return;
     }
     try {
-      if (target.dataset.tab) {
+      if (target.dataset.mdModeSet) {
+        const editor = target.closest("[data-md-editor]");
+        if (editor) {
+          editor.dataset.mdMode = target.dataset.mdModeSet;
+          editor.querySelectorAll("[data-md-mode-set]").forEach((btn) => btn.classList.toggle("is-active", btn === target));
+          schedulePreview(editor);
+        }
+      } else if (target.dataset.tab) {
         state.tab = target.dataset.tab;
         renderDashboard((await supabase.auth.getUser()).data.user);
       } else if (target.dataset.new) {

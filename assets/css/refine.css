@@ -3779,3 +3779,110 @@ body > .db-content-status.db-admin-toast.is-visible { transform: translate(0, 0)
 @media (max-width: 900px) {
   [data-admin-app] .db-admin-table td .db-row-actions { flex-wrap: wrap; }
 }
+
+/* --------------------------------------------------------------------------
+   37. 行内编辑 + Markdown 分栏预览
+   -------------------------------------------------------------------------- */
+[data-admin-app] .db-admin-table tr.is-editing > td {
+  background: color-mix(in srgb, var(--rf-accent) 10%, transparent);
+  box-shadow: inset 3px 0 0 var(--rf-accent);
+}
+
+[data-admin-app] .db-edit-row > td {
+  padding: 14px 16px 16px;
+  background: color-mix(in srgb, var(--rf-accent) 6%, var(--global-bg-color));
+  border-bottom: 1px solid var(--rf-glass-border);
+}
+
+[data-admin-app] .db-edit-row form { margin: 0; }
+
+[data-admin-app] .db-inline-editor {
+  margin: 4px 0 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--rf-glass-border);
+  border-radius: var(--rf-radius-sm);
+  background: color-mix(in srgb, var(--rf-accent) 6%, var(--global-bg-color));
+}
+
+/* Markdown 编辑区 */
+[data-admin-app] .db-md {
+  border: 1px solid var(--rf-glass-border);
+  border-radius: var(--rf-radius-sm);
+  background: color-mix(in srgb, var(--global-text-color) 4%, transparent);
+  overflow: hidden;
+}
+
+[data-admin-app] .db-md-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--rf-glass-border);
+}
+
+[data-admin-app] .db-md-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--rf-muted);
+  text-transform: uppercase;
+}
+
+[data-admin-app] .db-md-tabs { display: inline-flex; gap: 2px; padding: 2px; border-radius: 7px; background: color-mix(in srgb, var(--global-text-color) 6%, transparent); }
+
+[data-admin-app] .db-md-tabs button {
+  border: 0;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--rf-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+[data-admin-app] .db-md-tabs button.is-active {
+  background: color-mix(in srgb, var(--global-bg-color) 92%, transparent);
+  color: var(--global-text-color);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--rf-black) 20%, transparent);
+}
+
+[data-admin-app] .db-md-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+
+[data-admin-app] .db-md-body textarea {
+  margin: 0;
+  border: 0 !important;
+  border-radius: 0;
+  min-height: 200px;
+  padding: 10px 12px;
+  background: transparent;
+  resize: vertical;
+}
+
+[data-admin-app] .db-md-preview {
+  min-height: 200px;
+  max-height: 420px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-left: 1px solid var(--rf-glass-border);
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+
+[data-admin-app] .db-md[data-md-mode="edit"] .db-md-body { grid-template-columns: 1fr; }
+[data-admin-app] .db-md[data-md-mode="edit"] .db-md-preview { display: none; }
+[data-admin-app] .db-md[data-md-mode="preview"] .db-md-body { grid-template-columns: 1fr; }
+[data-admin-app] .db-md[data-md-mode="preview"] textarea { display: none; }
+[data-admin-app] .db-md[data-md-mode="preview"] .db-md-preview { border-left: 0; }
+
+[data-admin-app] .db-md-preview h1,
+[data-admin-app] .db-md-preview h2,
+[data-admin-app] .db-md-preview h3 { font-size: 13.5px; margin: 6px 0; }
+
+[data-admin-app] .db-md-preview p { margin: 0 0 8px; }
+[data-admin-app] .db-md-preview ul { margin: 0 0 8px; padding-left: 18px; }
+
+@media (max-width: 900px) {
+  [data-admin-app] .db-md-body { grid-template-columns: 1fr; }
+  [data-admin-app] .db-md-preview { border-left: 0; border-top: 1px solid var(--rf-glass-border); }
+}
