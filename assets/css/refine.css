@@ -2312,9 +2312,6 @@ html[data-theme="dark"] {
   border-bottom: 1px solid var(--rf-border);
 }
 
-.db-admin-table thead th:first-child { border-radius: 10px 0 0 0; }
-.db-admin-table thead th:last-child { border-radius: 0 10px 0 0; }
-
 .db-admin-table tbody tr:last-child td { border-bottom: 0; }
 
 @media (max-width: 700px) {
@@ -2453,6 +2450,7 @@ html[data-theme="dark"] {
 
 .db-admin-table td.db-row-actions {
   background: transparent !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--rf-border) 70%, transparent) !important;
 }
 
 /* 荣誉表：没有等级时用淡色破折号占位，避免出现“空列” */
