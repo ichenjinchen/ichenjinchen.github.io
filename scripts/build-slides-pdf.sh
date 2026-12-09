@@ -128,4 +128,25 @@ except Exception:
 PY
 )"
 BYTES="$(wc -c <"$OUT" | tr -d ' ')"
+GENERATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+# 把幻灯片的页数/体积/生成时间并进 resume-pdf.json，页面上的「9 页 · 更新于 …」读的就是这里
+python3 - "$SITE_DIR/files/resume-pdf.json" "$(basename "$OUT")" "$PAGES" "$BYTES" "$GENERATED_AT" <<'PYMETA'
+import json, os, sys
+path, name, pages, size, generated = sys.argv[1:6]
+data = {}
+if os.path.exists(path):
+    try:
+        data = json.load(open(path, encoding="utf-8"))
+    except Exception:
+        data = {}
+data.update({
+    "slidesFile": name,
+    "slidesPages": int(pages),
+    "slidesBytes": int(size),
+    "slidesGeneratedAt": generated,
+})
+json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+PYMETA
+
 echo "==> 完成：${OUT}（${PAGES} 页，$((BYTES / 1024)) KB）"

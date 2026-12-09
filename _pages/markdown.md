@@ -1,7 +1,7 @@
 ---
 permalink: /activities/
 title: "研学实践"
-author_profile: true
+author_profile: false
 redirect_from:
   - /markdown/
 ---

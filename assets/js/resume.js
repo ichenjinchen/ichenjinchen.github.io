@@ -129,6 +129,13 @@ function levelKey(value) {
   return "";
 }
 
+// 简历里的“金标”：由后台 awards.highlight 决定，不再靠等级文字猜。
+// 字段还没在库里建好时（undefined），退回旧的“国际 / 全国”关键词判断，避免整页金标消失。
+function isGoldAward(row) {
+  if (typeof row.highlight === "boolean") return row.highlight;
+  return /国际|全国|international|national/i.test(String(localized(row, "level") || ""));
+}
+
 function formatDate(value, withTime = false) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
@@ -145,27 +152,43 @@ function formatDate(value, withTime = false) {
 
 /* -------------------------------------------------------------------------- */
 
-function renderHead(profile) {
+// 抬头里的“出生年月 / 学生职务”不写死在模板里：生日读 site_profile.birthday_label，
+// 职务从各区块正文里识别（中队长、班长……），在后台改文字抬头就会跟着变。
+function headTags(profile, sections) {
+  const birthday = String(profile.birthday_label || "").trim();
+  const corpus = (sections || []).map((row) => localized(row, "body_markdown")).join(" ");
+  const role = corpus.match(/(中队长|大队长|班长|学习委员|文艺委员|体育委员|课代表)/);
+  return [
+    birthday ? `${birthday}生` : "",
+    role ? role[1] : ""
+  ].filter(Boolean);
+}
+
+function renderHead(profile, sections) {
   const name = lang() === "en" ? (profile.english_name || profile.name) : profile.name;
   const english = lang() === "en" ? "陈瑾辰" : (profile.english_name || "");
-  const meta = [localized(profile, "school"), localized(profile, "grade"), localized(profile, "class_name")]
+  const meta = [localized(profile, "school"), localized(profile, "grade"), localized(profile, "class_name"), localized(profile, "location")]
     .filter(Boolean).join(" · ");
+  const tags = headTags(profile, sections);
   const avatar = profile.avatar_url || "/images/portrait.png";
   const contact = [
     `<a class="resume-contact-home" href="https://ichenjinchen.ai2x.site/">${lang() === "en" ? "Portfolio" : "个人主页"} · ichenjinchen.ai2x.site</a>`,
     profile.email ? `<a href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>` : "",
-    profile.phone ? `<a href="tel:${esc(profile.phone)}">${esc(profile.phone)}</a>` : "",
-    localized(profile, "location")
+    profile.phone ? `<a href="tel:${esc(profile.phone)}">${esc(profile.phone)}</a>` : ""
   ].filter(Boolean);
   return `
     <header class="resume-head">
+      <img class="resume-avatar" src="${esc(avatar)}" alt="${esc(name)}" decoding="async">
       <div>
         <p class="resume-eyebrow">2027 届小升初 · ${lang() === "en" ? "Résumé" : "个人简历"}</p>
         <h1 class="resume-name">${esc(name)}${english ? `<span>${esc(english)}</span>` : ""}</h1>
-        <p class="resume-role">${esc(meta)}</p>
+        <p class="resume-role">${esc(meta)}${tags.map((tag) => `<span class="resume-head-tag">${esc(tag)}</span>`).join("")}</p>
         <ul class="resume-contact">${contact.map((item) => `<li>${item}</li>`).join("")}</ul>
       </div>
-      <img class="resume-avatar" src="${esc(avatar)}" alt="${esc(name)}" decoding="async">
+      <div class="resume-head-qr">
+        <img src="/images/qr-home.png" alt="${lang() === "en" ? "Scan for online version" : "扫码看在线版"}" decoding="async">
+        <span>${lang() === "en" ? "Scan for online" : "扫码看在线版"}</span>
+      </div>
     </header>`;
 }
 
@@ -216,26 +239,18 @@ function summaryOverride(sections) {
   const row = sections.find((section) => section.section_key === "resume_summary");
   const raw = row ? localized(row, "body_markdown") : "";
   if (!raw.trim()) return null;
-  const lead = [];
   const items = [];
   String(raw).split(/\r?\n/).map((line) => line.trim()).filter(Boolean).forEach((line) => {
     const text = line.replace(/^[-*·]\s*/, "");
     const at = text.search(/[｜|]/);
-    if (at > 0 && at <= 20) {
-      items.push({ title: text.slice(0, at).trim(), body: text.slice(at + 1).trim() });
-    } else {
-      lead.push(text);
-    }
+    if (at > 0 && at <= 20) items.push({ title: text.slice(0, at).trim(), body: text.slice(at + 1).trim() });
   });
-  return items.length ? { lead: lead.join(" "), items } : null;
+  return items.length ? items : null;
 }
 
 function renderSummary(sections, profile) {
   const override = summaryOverride(sections);
-  const overview = sectionOf(sections, "overview", "概览", "介绍");
-  const leadRaw = overview ? localized(overview, "body_markdown") : localized(profile, "short_tagline");
-  const lead = override ? override.lead : digestText(leadRaw, 58);
-  const items = override ? override.items : SUMMARY_ORDER.map(([key, title]) => {
+  const items = override || SUMMARY_ORDER.map(([key, title]) => {
     const section = sections.find((row) => row.section_key === key);
     if (!section) return null;
     // 每条控制在单行：可用字数 ≈ 50 减去标题长度，尽量保留关键数字与奖项
@@ -257,13 +272,12 @@ function renderSummary(sections, profile) {
     }
     return body ? { title, body } : null;
   }).filter(Boolean);
-  if (!lead && !items.length) return "";
+  if (!items.length) return "";
   return `
     <section class="resume-section">
       <h2>个人概览<small>Profile</small></h2>
-      ${lead ? `<p class="resume-overview-lead">${esc(lead)}</p>` : ""}
-      ${items.length ? `<ol class="resume-overview-list">${items.map((item, index) => `
-        <li class="resume-overview-item"><span class="resume-overview-no">${index + 1}</span><p class="resume-overview-text"><strong>${esc(item.title)}</strong>${esc(item.body)}</p></li>`).join("")}</ol>` : ""}
+      <ol class="resume-overview-list">${items.map((item, index) => `
+        <li class="resume-overview-item"><span class="resume-overview-no">${index + 1}</span><p class="resume-overview-text"><strong>${esc(item.title)}</strong>${esc(item.body)}</p></li>`).join("")}</ol>
     </section>`;
 }
 
@@ -297,7 +311,7 @@ function renderHonors(categories, awards) {
           <div class="resume-row">
             <span class="resume-row-date">${esc(row.display_date || "")}</span>
             <span class="resume-row-main">${esc(localized(row, "title"))}${localized(row, "description") ? `<small>${esc(localized(row, "description"))}</small>` : ""}</span>
-            <span class="resume-row-tag" data-level="${levelKey(localized(row, "level"))}">${esc([localized(row, "result"), localized(row, "level")].filter(Boolean).join(" · "))}</span>
+            <span class="resume-row-tag" data-level="${levelKey(localized(row, "level"))}" data-gold="${isGoldAward(row) ? "true" : "false"}">${esc([localized(row, "result"), localized(row, "level")].filter(Boolean).join(" · "))}</span>
           </div>`).join("")}
       </div>`;
   }).join("");
@@ -371,30 +385,56 @@ async function loadPdfMeta() {
   }
 }
 
+function shortStamp(value) {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function stampText(pages, generatedAt, sizeBytes) {
+  return [
+    pages ? `${pages} 页` : "",
+    sizeBytes
+      ? (sizeBytes >= 1048576 ? `${(sizeBytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(sizeBytes / 1024))} KB`)
+      : "",
+    shortStamp(generatedAt) ? `更新于 ${shortStamp(generatedAt)}` : ""
+  ].filter(Boolean).join(" · ");
+}
+
 function renderPdfCard(meta) {
-  const card = document.querySelector("[data-resume-pdf-card]");
-  if (!card) return;
-  const state = card.querySelector("[data-resume-pdf-state]");
-  const metaNode = card.querySelector("[data-resume-pdf-meta]");
-  const download = card.querySelector("[data-resume-pdf-download]");
-  const pages = meta?.pages ? `${meta.pages} 页` : "";
-  const size = meta?.bytes ? `${(meta.bytes / 1024 / 1024).toFixed(1)} MB` : "";
+  const metaNode = document.querySelector("[data-resume-pdf-meta]");
+  const download = document.querySelector("[data-resume-pdf-download]");
+  const slidesMeta = document.querySelector("[data-resume-slides-meta]");
+  const slidesDownload = document.querySelector("[data-resume-slides-download]");
+
   if (meta?.file) {
-    state.textContent = "已生成";
-    state.className = "db-pdf-state is-ok";
-    metaNode.textContent = [pages, size, meta.generatedAt ? `更新于 ${formatDate(meta.generatedAt, true)}` : ""].filter(Boolean).join(" · ");
-    metaNode.hidden = false;
+    if (metaNode) {
+      metaNode.textContent = stampText(meta.pages, meta.generatedAt, meta.bytes) || "A4 PDF 已生成";
+      metaNode.hidden = false;
+    }
     if (download) {
       download.href = `/files/${meta.file}`;
       download.setAttribute("download", "陈瑾辰-简历.pdf");
-      download.hidden = false;
     }
-  } else {
-    state.textContent = "尚未生成";
-    state.className = "db-pdf-state is-stale";
-    metaNode.textContent = "可先用“打印 / 另存为 PDF”导出；下次部署会自动生成。";
+  } else if (metaNode) {
+    metaNode.textContent = "PDF 待下次部署生成";
     metaNode.hidden = false;
-    if (download) download.hidden = true;
+  }
+
+  // 幻灯片那一组：build-slides-pdf.sh 会把页数写进同一个 json
+  if (slidesMeta) {
+    if (meta?.slidesPages) {
+      slidesMeta.textContent = stampText(meta.slidesPages, meta.slidesGeneratedAt, meta.slidesBytes);
+      slidesMeta.hidden = false;
+    } else {
+      slidesMeta.textContent = "16:9 横版 · 投屏演示用";
+      slidesMeta.hidden = false;
+    }
+  }
+  if (slidesDownload && meta?.slidesFile) {
+    slidesDownload.href = `/files/${meta.slidesFile}`;
+    slidesDownload.setAttribute("download", "陈瑾辰-简历-幻灯片.pdf");
   }
 }
 
@@ -565,14 +605,20 @@ async function render() {
   awards.sort(sortByDateDesc);
   activities.sort(sortByDateDesc);
 
+  // 「上简历」开关：数据库有 show_in_resume 字段时以它为准；没有这个字段（值为 undefined）时一律当作要上
+  const onResume = (row) => row.show_in_resume !== false;
+  const rSections = sections.filter(onResume);
+  const rAwards = awards.filter(onResume);
+  const rActivities = activities.filter(onResume);
+
   doc.innerHTML = [
-    renderHead(profile),
-    renderSummary(sections, profile),
-    renderAcademic(sections, profile),
-    renderHonors(awardCategories, awards),
-    renderActivities(categories, activities),
-    renderWellRounded(sections),
-    renderFoot([profile, sections, awards, activities], pdfMeta)
+    renderHead(profile, rSections),
+    renderSummary(rSections, profile),
+    renderAcademic(rSections, profile),
+    renderHonors(awardCategories, rAwards),
+    renderActivities(categories, rActivities),
+    renderWellRounded(rSections),
+    renderFoot([profile, rSections, rAwards, rActivities], pdfMeta)
   ].join("");
   doc.setAttribute("aria-busy", "false");
   renderPdfCard(pdfMeta);
@@ -598,7 +644,22 @@ async function render() {
 function initPrintMode() {
   const params = new URLSearchParams(location.search);
   if (params.get("print") === "1") document.documentElement.setAttribute("data-print", "1");
-  document.querySelector("[data-resume-print]")?.addEventListener("click", () => window.print());
+  document.querySelectorAll("[data-resume-print]").forEach((button) => {
+    button.addEventListener("click", () => window.print());
+  });
+  document.querySelectorAll("[data-resume-print-slides]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const frame = document.querySelector("[data-resume-slides]");
+      try {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      } catch {
+        // 跨域或被拦截时退回新窗口，用户仍能自己点打印
+        const opened = window.open(frame?.dataset.src || "/files/resume-slides.html", "_blank");
+        if (opened) opened.addEventListener("load", () => opened.focus(), { once: true });
+      }
+    });
+  });
 }
 
 window.addEventListener("site-language-change", () => { if (paperRendered) render().catch(() => {}); });
@@ -612,8 +673,8 @@ function ensurePaper() {
   render().catch((error) => {
     if (!doc) return;
     doc.innerHTML = `<p class="resume-loading">简历加载失败：${esc(error.message)}</p>`;
-    const state = document.querySelector("[data-resume-pdf-state]");
-    if (state) { state.textContent = "加载失败"; state.className = "db-pdf-state is-error"; }
+    const meta = document.querySelector("[data-resume-pdf-meta]");
+    if (meta) { meta.textContent = "数据加载失败"; meta.hidden = false; }
   });
 }
 
@@ -632,6 +693,9 @@ function setResumeView(view, { updateHash = true } = {}) {
     button.setAttribute("aria-selected", active ? "true" : "false");
   });
   Object.entries(viewPanels).forEach(([key, panel]) => { if (panel) panel.hidden = key !== target; });
+  document.querySelectorAll("[data-resume-actions]").forEach((group) => {
+    group.hidden = group.dataset.resumeActions !== target;
+  });
   if (target === "slides") {
     if (slidesFrame && !slidesFrame.getAttribute("src")) slidesFrame.src = slidesFrame.dataset.src;
   } else {
@@ -653,6 +717,103 @@ document.querySelector("[data-resume-slides-full]")?.addEventListener("click", (
 });
 window.addEventListener("hashchange", () => setResumeView(location.hash === "#slides" ? "slides" : "paper", { updateHash: false }));
 
+/* —— 下载二次确认：点下载先弹窗说明文件信息，确认后才真正触发下载 —— */
+function initDownloadConfirm() {
+  const modal = document.querySelector("[data-resume-modal]");
+  if (!modal) return;
+  const titleNode = modal.querySelector("[data-resume-modal-title]");
+  const metaNode = modal.querySelector("[data-resume-modal-meta]");
+  const okNode = modal.querySelector("[data-resume-modal-ok]");
+  const tips = modal.querySelectorAll(".resume-modal-tips li");
+  let current = null;
+  let lastFocus = null;
+
+  const open = (link) => {
+    current = { href: link.getAttribute("href"), name: link.getAttribute("download") || "" };
+    const isSlides = link.dataset.resumeDownload === "slides";
+    titleNode.textContent = isSlides ? "下载幻灯片版 PDF" : "下载 A4 版简历 PDF";
+    if (tips[0]) {
+      tips[0].textContent = isSlides
+        ? "16:9 横版共 9 页，适合投屏演示或线上转发。"
+        : "A4 版式共 2 页，可直接打印或作为附件发送。";
+    }
+    const stamp = document.querySelector("[data-resume-pdf-meta]");
+    const detail = stamp && !stamp.hidden ? stamp.textContent.trim() : "";
+    metaNode.textContent = isSlides
+      ? `幻灯片 PDF · ${detail || "演示版简历"}`
+      : `A4 PDF · ${detail || "简历正文"}`;
+    okNode.setAttribute("href", current.href);
+    if (current.name) okNode.setAttribute("download", current.name); else okNode.removeAttribute("download");
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.documentElement.setAttribute("data-resume-modal-open", "1");
+    okNode.focus({ preventScroll: true });
+  };
+
+  const close = () => {
+    modal.hidden = true;
+    document.documentElement.removeAttribute("data-resume-modal-open");
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  };
+
+  document.addEventListener("click", (event) => {
+    const cancel = event.target.closest("[data-resume-modal-cancel]");
+    if (cancel) { event.preventDefault(); close(); return; }
+    const trigger = event.target.closest("[data-resume-pdf-download],[data-resume-download]");
+    if (!trigger) return;
+    event.preventDefault();
+    open(trigger);
+  });
+
+  okNode.addEventListener("click", (event) => {
+    // 交给浏览器原生下载；这里只负责关窗，避免弹窗挡住进度提示
+    event.stopPropagation();
+    setTimeout(close, 0);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !modal.hidden) { event.preventDefault(); close(); }
+  });
+
+  // 弹窗里的「复制链接」：优先用剪贴板 API，不行退回 selection + execCommand
+  modal.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-resume-modal-copy]");
+    if (!button) return;
+    const urlNode = modal.querySelector("[data-resume-modal-url]");
+    const text = (urlNode?.getAttribute("href") || urlNode?.textContent || "").trim();
+    if (!text) return;
+    // 剪贴板 API 在某些浏览器/无焦点状态下会一直挂着，加个 700ms 竞速，超时就退回 execCommand
+    let ok = false;
+    if (navigator.clipboard?.writeText) {
+      ok = await Promise.race([
+        navigator.clipboard.writeText(text).then(() => true).catch(() => false),
+        new Promise((resolve) => window.setTimeout(() => resolve(false), 700))
+      ]);
+    }
+    if (!ok) {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.cssText = "position:absolute;left:-9999px;top:0";
+      document.body.appendChild(area);
+      area.focus();
+      area.select();
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
+      area.remove();
+    }
+    button.textContent = ok ? "已复制" : "复制失败";
+    button.classList.toggle("is-done", ok);
+    window.clearTimeout(button._timer);
+    button._timer = window.setTimeout(() => {
+      button.textContent = "复制";
+      button.classList.remove("is-done");
+    }, 1800);
+  });
+}
+
 initPrintMode();
+initDownloadConfirm();
+// 工具条的两组元信息（2 页 / 9 页、更新时间）与当前看哪一版无关，先拉一次填好
+loadPdfMeta().then((meta) => { if (meta) renderPdfCard(meta); }).catch(() => {});
 const wantsSlides = location.hash === "#slides" || new URLSearchParams(location.search).get("view") === "slides";
 setResumeView(wantsSlides ? "slides" : "paper", { updateHash: false });

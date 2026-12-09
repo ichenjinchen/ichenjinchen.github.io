@@ -66,7 +66,15 @@ if (app) {
   `;
 
   const checkbox = (label, name, checked) => `
-    <label><span>${label}</span><input name="${name}" type="checkbox" ${checked ? "checked" : ""}></label>
+    <label class="db-check"><span class="db-check-label"><input name="${name}" type="checkbox" ${checked ? "checked" : ""}>${label}</span></label>
+  `;
+
+  // 带说明文字的勾选项：说明直接挂在框下面，省得用户猜这个勾是干什么的
+  const checkboxHinted = (label, name, checked, hint) => `
+    <label class="db-check db-field-full">
+      <span class="db-check-label"><input name="${name}" type="checkbox" ${checked ? "checked" : ""}>${label}</span>
+      <small class="db-check-hint">${hint}</small>
+    </label>
   `;
 
   // 文件上传区：真正的值仍然放在隐藏的 textarea 里（每行一个路径），
@@ -193,6 +201,94 @@ if (app) {
     return `<div class="db-admin-toolbar"><h2>${label}</h2><button type="button" class="btn btn--inverse" data-new="${type}">新增</button></div>`;
   }
 
+  // 「上简历」勾选依赖数据库字段，先探测一次；字段不存在就隐藏勾选并给出 SQL 提示
+  const RESUME_FLAG_TABLES = { award: "awards", activity: "activities", profile: "profile_sections" };
+  function hasResumeFlag(type) {
+    return Boolean(state.showInResume && state.showInResume[type]);
+  }
+  function resumeFlagHint(type) {
+    const table = RESUME_FLAG_TABLES[type];
+    return `<p class="db-form-hint db-field-full">「上简历」勾选需要在数据库加一个字段：到 Supabase 的 SQL Editor 执行
+      <code>alter table public.${table} add column if not exists show_in_resume boolean not null default true;</code>
+      再刷新本页，这里就会出现勾选项。</p>`;
+  }
+
+  // 「简历金标」同样依赖数据库字段：awards.highlight
+  function hasGoldFlag() {
+    return Boolean(state.goldFlag);
+  }
+  function goldFlagHint() {
+    return `<p class="db-form-hint db-field-full">「简历金标」需要在数据库加一个字段：到 Supabase 的 SQL Editor 执行
+      <code>alter table public.awards add column if not exists highlight boolean not null default false;</code>
+      再刷新本页，这里就会出现勾选项。</p>`;
+  }
+
+  function resumeSummaryRow() {
+    return state.profileSections.find((row) => row.section_key === "resume_summary") || null;
+  }
+
+  // 按当前各区块内容拼一份“简历概览”草稿，格式与 assets/js/resume.js 的 summaryOverride 一致
+  const SUMMARY_ORDER = [
+    ["academic", "学业全优"],
+    ["mathematics", "数学拔尖"],
+    ["english", "英语扎实"],
+    ["programming", "编程突出"],
+    ["well-rounded", "素质全面"],
+    ["family", "成长环境"]
+  ];
+
+  function plainText(value) {
+    return String(value || "")
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/[#>*_`~]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function firstSentence(value, limit) {
+    const text = plainText(value);
+    const sentence = text.split(/[。；;！!？?]/)[0] || text;
+    const out = sentence.length > limit ? `${sentence.slice(0, limit)}…` : sentence;
+    return out.replace(/[，,、\s]+$/, "");
+  }
+
+  function summaryDraft() {
+    const section = (key) => state.profileSections.find((row) => row.section_key === key);
+    const lines = [];
+    const lead = section("overview");
+    const leadText = lead ? firstSentence(lead.body_markdown, 90) : "";
+    if (leadText) lines.push(leadText);
+    SUMMARY_ORDER.forEach(([key, label]) => {
+      const row = section(key);
+      if (!row || row.is_visible === false) return;
+      const body = firstSentence(row.body_markdown, 64);
+      if (!body) return;
+      lines.push(`${label}｜${body}。`);
+    });
+    return lines.join("\n");
+  }
+
+  function resumeSummaryPanel() {
+    const row = resumeSummaryRow();
+    const body = row?.body_markdown || "";
+    return `
+      <div class="db-admin-toolbar">
+        <h2>简历概览（A4 版 / PDF）</h2>
+        <button type="button" class="btn btn--inverse" data-summary-draft>按现有内容生成草稿</button>
+      </div>
+      <form data-form="resume_summary">
+        <p class="db-form-hint">这段文字就是 A4 简历和下载版 PDF 里「个人概览」的原文。一行一条，写成「标题｜内容」，例：<code>数学与算法特长突出｜热爱数学与算法……</code>；不带竖线的行会被忽略（姓名、学校已在抬头）。留空保存 = 恢复自动压缩。</p>
+        <textarea class="db-summary-input" name="body_markdown" rows="10" spellcheck="false" placeholder="以数学与编程为主线的五年级学生……&#10;学业全优｜校内成绩长期保持全优……">${escapeHtml(body)}</textarea>
+        <div class="db-form-actions">
+          <button class="btn btn--primary" type="submit">保存概览</button>
+          <button class="btn btn--inverse" type="button" data-summary-auto>清空并恢复自动生成</button>
+          <span class="db-form-note">${row ? `当前：手写版（${body.split("\n").filter(Boolean).length} 行）` : "当前：自动压缩生成"}</span>
+        </div>
+      </form>
+    `;
+  }
+
   function profilePanel() {
     const record = state.editing.profile || {};
     const siteProfile = state.siteProfile || {};
@@ -230,6 +326,7 @@ if (app) {
         </div>
         <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存基本资料</button></div>
       </form>
+      ${resumeSummaryPanel()}
       ${editorHeader("profile", "个人描述")}
       <form data-form="profile" ${state.editing.profile ? "" : "hidden"}>
         <div class="db-form-grid">
@@ -241,6 +338,7 @@ if (app) {
           ${field("排序", "sort_order", record.sort_order ?? 100, "number")}
           ${field("图片地址", "image_url", record.image_url || "")}
           ${checkbox("显示", "is_visible", record.is_visible !== false)}
+          ${hasResumeFlag("profile") ? checkbox("上简历（A4 / PDF）", "show_in_resume", record.show_in_resume !== false) : resumeFlagHint("profile")}
           ${textarea("Markdown 内容", "body_markdown", record.body_markdown || "", "required")}
           ${textarea("Markdown 内容（英文）", "body_markdown_en", record.body_markdown_en || "")}
         </div>
@@ -297,6 +395,11 @@ if (app) {
           ${checkbox("线下", "is_offline", record.is_offline)}
           ${checkbox("发布到站点", "is_published", record.is_published !== false)}
           ${checkbox("在列表显示", "is_visible", record.is_visible !== false)}
+          ${hasResumeFlag("award") ? checkbox("上简历（A4 / PDF）", "show_in_resume", record.show_in_resume !== false) : resumeFlagHint("award")}
+          ${hasGoldFlag()
+        ? checkboxHinted("简历里显示金色标签", "highlight", record.highlight === true,
+          "勾上 = 这条在 A4 / PDF 简历右侧显示为金色底标签，用来突出高含金量奖项；只建议给 国际 / 全国 的 一等奖、特等奖、金奖、冠军 勾选。等级考试（六级、五级、二级）、Pass 类证书请保持不勾，它们会显示成普通蓝字。")
+        : goldFlagHint()}
           ${textarea("补充描述", "description", record.description || "")}
           ${textarea("补充描述（英文，留空自动用中文）", "description_en", record.description_en || "")}
           <h3 class="db-form-section-title db-field-full">获奖证明</h3>
@@ -313,7 +416,7 @@ if (app) {
         <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存</button><button class="btn btn--inverse" type="button" data-cancel="award">取消</button></div>
       </form>
       <table class="db-admin-table db-admin-table-cards"><thead><tr><th>日期</th><th>名称</th><th>分类</th><th>证明</th><th>置顶</th><th>线下</th><th>状态</th><th>操作</th></tr></thead><tbody>
-        ${state.awards.sort((a, b) => (b.is_pinned - a.is_pinned) || String(b.sort_date || "").localeCompare(String(a.sort_date || ""))).map((row) => `<tr><td data-label="日期">${escapeHtml(row.display_date)}</td><td data-label="名称">${escapeHtml(row.title)}<br><small>${escapeHtml(row.result)}</small></td><td data-label="分类">${escapeHtml(categoryName(row.category_id))}</td><td data-label="证明">${proofCount(row) || "—"}</td><td data-label="置顶">${row.is_pinned ? "是" : "否"}</td><td data-label="线下">${row.is_offline ? "是" : "否"}</td><td data-label="状态">${publishBadge(row)}</td><td class="db-row-actions" data-label="操作"><button class="btn btn--small" type="button" data-edit="award" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-toggle-pin="award" data-id="${escapeHtml(row.id)}">${row.is_pinned ? "取消置顶" : "置顶"}</button> <button class="btn btn--small" type="button" data-delete="award" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
+        ${state.awards.sort((a, b) => (b.is_pinned - a.is_pinned) || String(b.sort_date || "").localeCompare(String(a.sort_date || ""))).map((row) => `<tr><td data-label="日期">${escapeHtml(row.display_date)}</td><td data-label="名称">${escapeHtml(row.title)}<br><small>${escapeHtml(row.result)}</small>${hasResumeFlag("award") && row.show_in_resume !== false ? '<span class="db-mini-badge">简历</span>' : ""}${hasGoldFlag() && row.highlight ? '<span class="db-mini-badge db-mini-badge--gold">金</span>' : ""}</td><td data-label="分类">${escapeHtml(categoryName(row.category_id))}</td><td data-label="证明">${proofCount(row) || "—"}</td><td data-label="置顶">${row.is_pinned ? "是" : "否"}</td><td data-label="线下">${row.is_offline ? "是" : "否"}</td><td data-label="状态">${publishBadge(row)}</td><td class="db-row-actions" data-label="操作"><button class="btn btn--small" type="button" data-edit="award" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-toggle-pin="award" data-id="${escapeHtml(row.id)}">${row.is_pinned ? "取消置顶" : "置顶"}</button> <button class="btn btn--small" type="button" data-delete="award" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
       </tbody></table>
     `;
   }
@@ -335,6 +438,7 @@ if (app) {
           ${checkbox("线下", "is_offline", record.is_offline)}
           ${checkbox("发布到站点", "is_published", record.is_published !== false)}
           ${checkbox("在列表显示", "is_visible", record.is_visible !== false)}
+          ${hasResumeFlag("activity") ? checkbox("上简历（A4 / PDF）", "show_in_resume", record.show_in_resume !== false) : resumeFlagHint("activity")}
           ${textarea("活动描述", "description", record.description || "")}
           ${textarea("活动描述（英文，留空自动用中文）", "description_en", record.description_en || "")}
           ${uploader({
@@ -349,7 +453,7 @@ if (app) {
         <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存</button><button class="btn btn--inverse" type="button" data-cancel="activity">取消</button></div>
       </form>
       <table class="db-admin-table db-admin-table-cards"><thead><tr><th>日期</th><th>活动</th><th>分类</th><th>照片</th><th>置顶</th><th>线下</th><th>状态</th><th>操作</th></tr></thead><tbody>
-        ${state.activities.sort((a, b) => (b.is_pinned - a.is_pinned) || String(b.sort_date || "").localeCompare(String(a.sort_date || ""))).map((row) => `<tr><td data-label="日期">${escapeHtml(row.display_date)}</td><td data-label="活动">${escapeHtml(row.title)}</td><td data-label="分类">${escapeHtml(categoryName(row.category_id))}</td><td data-label="照片">${(row.image_paths || []).length || "—"}</td><td data-label="置顶">${row.is_pinned ? "是" : "否"}</td><td data-label="线下">${row.is_offline ? "是" : "否"}</td><td data-label="状态">${publishBadge(row)}</td><td class="db-row-actions" data-label="操作"><button class="btn btn--small" type="button" data-edit="activity" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-toggle-pin="activity" data-id="${escapeHtml(row.id)}">${row.is_pinned ? "取消置顶" : "置顶"}</button> <button class="btn btn--small" type="button" data-delete="activity" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
+        ${state.activities.sort((a, b) => (b.is_pinned - a.is_pinned) || String(b.sort_date || "").localeCompare(String(a.sort_date || ""))).map((row) => `<tr><td data-label="日期">${escapeHtml(row.display_date)}</td><td data-label="活动">${escapeHtml(row.title)}${hasResumeFlag("activity") && row.show_in_resume !== false ? '<span class="db-mini-badge">简历</span>' : ""}</td><td data-label="分类">${escapeHtml(categoryName(row.category_id))}</td><td data-label="照片">${(row.image_paths || []).length || "—"}</td><td data-label="置顶">${row.is_pinned ? "是" : "否"}</td><td data-label="线下">${row.is_offline ? "是" : "否"}</td><td data-label="状态">${publishBadge(row)}</td><td class="db-row-actions" data-label="操作"><button class="btn btn--small" type="button" data-edit="activity" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-toggle-pin="activity" data-id="${escapeHtml(row.id)}">${row.is_pinned ? "取消置顶" : "置顶"}</button> <button class="btn btn--small" type="button" data-delete="activity" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
       </tbody></table>
     `;
   }
@@ -378,6 +482,15 @@ if (app) {
     ]);
     const error = [siteProfile, sections, categories, awards, activities].find((result) => result.error)?.error;
     if (error) throw error;
+    const flagProbes = await Promise.all(
+      Object.values(RESUME_FLAG_TABLES).map((table) => supabase.from(table).select("show_in_resume").limit(1))
+    );
+    state.showInResume = {};
+    Object.entries(RESUME_FLAG_TABLES).forEach(([type, table], index) => {
+      state.showInResume[type] = !flagProbes[index].error;
+    });
+    const goldProbe = await supabase.from("awards").select("highlight").limit(1);
+    state.goldFlag = !goldProbe.error;
     state.siteProfile = siteProfile.data || {};
     state.profileSections = sections.data || [];
     state.categories = categories.data || [];
@@ -432,6 +545,12 @@ if (app) {
     } catch { /* 忽略 */ }
   }
 
+  async function refreshAfterWrite() {
+    clearContentCache();
+    await loadData();
+    renderDashboard((await supabase.auth.getUser()).data.user);
+  }
+
   async function saveRecord(type, form) {
     const data = new FormData(form);
     const payload = Object.fromEntries(data.entries());
@@ -441,6 +560,10 @@ if (app) {
       payload.is_offline = data.has("is_offline");
       payload.is_published = data.has("is_published");
     }
+    if (hasResumeFlag(type)) payload.show_in_resume = data.has("show_in_resume");
+    else delete payload.show_in_resume;
+    if (type === "award" && hasGoldFlag()) payload.highlight = data.has("highlight");
+    else delete payload.highlight;
     if (type === "award") {
       payload.certificate_paths = (payload.certificate_paths || "")
         .split("\n").map((value) => value.trim()).filter(Boolean);
@@ -451,6 +574,34 @@ if (app) {
     }
     if (type === "profile") payload.section_type = payload.image_url ? "rich_text_image" : "rich_text";
     if (type === "activity") payload.image_paths = (payload.image_paths || "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean);
+    if (type === "resume_summary") {
+      const body = String(payload.body_markdown || "").trim();
+      const existing = resumeSummaryRow();
+      if (!body) {
+        // 留空 = 交还给自动压缩
+        if (existing) {
+          const result = await supabase.from("profile_sections").delete().eq("section_key", "resume_summary");
+          if (result.error) throw result.error;
+        }
+        status("已恢复自动压缩。", "success");
+        await refreshAfterWrite();
+        return;
+      }
+      const result = await supabase.from("profile_sections").upsert({
+        section_key: "resume_summary",
+        title: "简历概览",
+        title_en: "Profile",
+        section_type: "rich_text",
+        body_markdown: body,
+        sort_order: 1,
+        is_visible: true
+      }, { onConflict: "section_key" }).select("section_key");
+      if (result.error) throw result.error;
+      if (!result.data || !result.data.length) throw new Error("写入被数据库权限拦截，请确认当前账号是管理员。");
+      status("简历概览已保存；重新部署后 PDF 同步更新。", "success");
+      await refreshAfterWrite();
+      return;
+    }
     if (type === "site_profile") {
       const result = await supabase.from("site_profile").update(payload).eq("id", 1);
       if (result.error) throw result.error;
@@ -466,9 +617,7 @@ if (app) {
       if (result.error) throw result.error;
     }
     state.editing[type] = null;
-    clearContentCache();
-    await loadData();
-    renderDashboard((await supabase.auth.getUser()).data.user);
+    await refreshAfterWrite();
     status("已保存。", "success");
   }
 
@@ -476,9 +625,7 @@ if (app) {
     const table = type === "profile" ? "profile_sections" : type === "award" ? "awards" : type === "activity" ? "activities" : "categories";
     const result = await supabase.from(table).delete().eq("id", id);
     if (result.error) throw result.error;
-    clearContentCache();
-    await loadData();
-    renderDashboard((await supabase.auth.getUser()).data.user);
+    await refreshAfterWrite();
     status("已删除。", "success");
   }
 
@@ -514,6 +661,20 @@ if (app) {
         renderDashboard((await supabase.auth.getUser()).data.user);
       } else if (target.dataset.delete) {
         if (window.confirm("确定删除这条内容吗？")) await deleteRecord(target.dataset.delete, target.dataset.id);
+      } else if (target.dataset.summaryDraft) {
+        const form = target.closest(".db-admin-panel")?.querySelector('form[data-form="resume_summary"]');
+        const input = form?.querySelector("textarea[name='body_markdown']");
+        if (input) {
+          input.value = summaryDraft();
+          input.focus();
+          status("已按当前各区块生成草稿，可直接修改后保存。", "info");
+        }
+      } else if (target.dataset.summaryAuto) {
+        const form = target.closest("form[data-form='resume_summary']");
+        if (form) {
+          form.querySelector("textarea[name='body_markdown']").value = "";
+          await saveRecord("resume_summary", form);
+        }
       } else if (target.dataset.togglePin) {
         await togglePin(target.dataset.togglePin, target.dataset.id);
       } else if (target.dataset.removeAsset !== undefined) {

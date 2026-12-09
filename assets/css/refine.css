@@ -1855,10 +1855,24 @@ textarea {
    17. 兜底
    -------------------------------------------------------------------------- */
 
-/* 没有侧栏的页面（后台、演示等）不再预留左侧栏宽度 */
+/* 没有侧栏的页面（后台、演示等）不再预留左侧栏宽度。
+   body 是 flex 容器，主栏作为 flex 子项会被内容撑成收缩宽度（实测首页 940、
+   研学页 635），必须显式 width:100% 才会铺满，否则右侧留一大片空白。 */
 #main:not(:has(> .sidebar)) {
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 1000px;
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+#main:not(:has(> .sidebar)) .page {
+  float: none;
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 /* 概览页顶部已有身份卡，隐藏重复的页面标题 */
@@ -2568,8 +2582,12 @@ table.awards-table td:nth-child(2) { line-height: 1.48; }
   height: 68px;
   border-radius: 50%;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: center 12%;
   border: 1px solid color-mix(in srgb, var(--global-text-color) 12%, var(--global-bg-color));
+  /* 透明底人像 + 随主题色变化的圆底衬 */
+  background: radial-gradient(circle at 50% 22%,
+    color-mix(in srgb, var(--rf-accent) 18%, var(--rf-surface)),
+    color-mix(in srgb, var(--rf-accent) 38%, var(--rf-surface)));
 }
 
 .db-overview-identity h1 {
@@ -2831,4 +2849,274 @@ table.awards-table td:nth-child(2) { line-height: 1.48; }
   .db-awards-table td:nth-child(2) { line-height: 1.45 !important; }
   .db-awards-table td:nth-child(3) { margin-top: 1px !important; }
   .db-category-nav { gap: 6px; }
+}
+
+/* --------------------------------------------------------------------------
+   24. 后台：加宽可用宽度 + 行内操作不换行 + 简历概览编辑器
+   之前后台跟着内容页的 1000px 走，奖项表 8 列 + 3 个按钮挤在一起，
+   操作列被压到只够放一个按钮，剩下两个换行成两三行。
+   -------------------------------------------------------------------------- */
+body:has(.db-admin) #main {
+  max-width: min(1560px, 100%);
+  width: 100%;
+}
+
+body:has(.db-admin) .page {
+  float: none;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-left: clamp(10px, 1.4vw, 22px);
+  padding-right: clamp(10px, 1.4vw, 22px);
+}
+
+body:has(.db-admin) .page__content { padding-left: 0; padding-right: 0; }
+
+body:has(.db-admin) .db-admin-panel { padding: clamp(12px, 1.4vw, 20px); }
+
+.db-admin-table { min-width: 900px; }
+
+.db-admin-table th,
+.db-admin-table td { padding: 10px 10px; }
+
+.db-admin-table td.db-row-actions {
+  /* 关键：td 一旦被 display:flex 就等于脱离了表格布局，
+     单元格边框和行高会错位（徽章竖排、按钮换行的根源） */
+  display: table-cell;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.db-admin-table td.db-row-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 6px 0 0;
+}
+
+.db-admin-table td.db-row-actions .btn:last-child { margin-right: 0; }
+
+.db-admin-table .db-row-actions .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.db-admin-table .db-admin-badge { flex: 0 0 auto; }
+
+/* 简历概览编辑器 */
+.db-form-hint {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-left: 3px solid color-mix(in srgb, var(--rf-accent) 55%, transparent);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--rf-accent) 6%, transparent);
+  color: var(--rf-muted);
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
+
+.db-summary-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--rf-border-strong);
+  border-radius: 10px;
+  background: var(--rf-surface);
+  color: var(--global-text-color);
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.85;
+  resize: vertical;
+}
+
+.db-summary-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--rf-accent) 45%, transparent);
+  outline-offset: 1px;
+}
+
+.db-form-note {
+  align-self: center;
+  margin-left: 4px;
+  color: var(--rf-subtle);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 700px) {
+  body:has(.db-admin) .page { padding-left: 10px; padding-right: 10px; }
+  .db-admin-table { min-width: 760px; }
+}
+
+/* 深色模式：人像发丝和深底容易糊在一起，圆底衬的强调色比例提高一档 */
+html[data-theme="dark"] .db-overview-avatar {
+  background: radial-gradient(circle at 50% 22%,
+    color-mix(in srgb, var(--rf-accent) 34%, var(--rf-surface)),
+    color-mix(in srgb, var(--rf-accent) 62%, var(--rf-surface)));
+}
+
+/* 后台列表里标记「这条会出现在简历里」的小徽章 */
+.db-mini-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rf-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rf-accent) 30%, transparent);
+  color: color-mix(in srgb, var(--rf-accent) 82%, var(--global-text-color));
+  font-size: .66rem;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.db-form-hint code {
+  display: inline-block;
+  margin: 4px 0;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--global-text-color) 8%, var(--global-bg-color));
+  font-size: .72rem;
+  word-break: break-all;
+}
+
+/* --------------------------------------------------------------------------
+   25. 后台：密度收紧 + 「简历金标」勾选
+   之前后台每个字段 14px 间隙、输入框 10px 内边距、表格 12px 行距，
+   一屏只能看三四个字段，看起来“松垮”。这里整体压一档，信息密度上来，
+   页面观感更像一个后台工具而不是宣传页。
+   -------------------------------------------------------------------------- */
+body:has(.db-admin) .db-admin-panel {
+  padding: clamp(10px, 1.1vw, 16px);
+}
+
+body:has(.db-admin) .db-admin-toolbar {
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+
+body:has(.db-admin) .db-form-grid {
+  gap: 9px 12px;
+  margin-bottom: 10px;
+}
+
+body:has(.db-admin) .db-form-grid label,
+body:has(.db-admin) .field label {
+  margin-bottom: 3px;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+}
+
+body:has(.db-admin) input[type="text"],
+body:has(.db-admin) input[type="email"],
+body:has(.db-admin) input[type="password"],
+body:has(.db-admin) input[type="url"],
+body:has(.db-admin) input[type="number"],
+body:has(.db-admin) input[type="date"],
+body:has(.db-admin) textarea,
+body:has(.db-admin) select {
+  padding: 6px 9px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+body:has(.db-admin) select {
+  padding-right: 30px;
+  background-position:
+    calc(100% - 16px) calc(50% - 2px),
+    calc(100% - 11px) calc(50% - 2px);
+}
+
+body:has(.db-admin) textarea {
+  min-height: 78px;
+}
+
+body:has(.db-admin) .db-form-actions {
+  gap: 8px;
+  margin-top: 2px;
+}
+
+body:has(.db-admin) .db-admin-table th {
+  padding: 6px 8px;
+  font-size: 0.68rem;
+}
+
+body:has(.db-admin) .db-admin-table td {
+  padding: 6px 8px;
+  line-height: 1.5;
+}
+
+body:has(.db-admin) .db-admin-table td small {
+  font-size: 0.74rem;
+}
+
+body:has(.db-admin) .db-admin-table .btn--small {
+  padding: 3px 9px;
+  font-size: 0.76rem;
+}
+
+body:has(.db-admin) .db-admin-table td.db-row-actions .btn {
+  margin-right: 4px;
+}
+
+body:has(.db-admin) .db-upload {
+  padding: 10px;
+}
+
+body:has(.db-admin) .db-form-section-title {
+  margin: 4px 0 0;
+}
+
+/* 勾选项 + 说明：说明贴在勾选框下方一行，讲清楚勾了会发生什么 */
+.db-form-grid .db-check {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.db-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--global-text-color);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.db-check-label input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: color-mix(in srgb, var(--rf-accent) 85%, var(--global-text-color));
+  cursor: pointer;
+}
+
+.db-check-hint {
+  color: var(--rf-muted);
+  font-size: 0.74rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* 列表里的「金」徽章：和「简历」徽章并列，一眼看出哪几条是金标 */
+.db-mini-badge--gold {
+  background: color-mix(in srgb, var(--rf-warning-base, #b8860b) 16%, transparent);
+  border-color: color-mix(in srgb, var(--rf-warning-base, #b8860b) 34%, transparent);
+  color: color-mix(in srgb, #8a5a00 70%, var(--global-text-color));
+}
+
+/* --------------------------------------------------------------------------
+   26. 收尾对齐：分类药丸单分类隐藏 / 荣誉卡片金标 / 窄屏简历
+   -------------------------------------------------------------------------- */
+.db-category-nav[hidden] { display: none !important; }
+
+/* 首页荣誉卡片：金标奖项的结果文字跟简历里的金标同色，跨页一致 */
+.db-feature-card p.db-feature-card-result.is-gold,
+.db-feature-card p.db-feature-card-result.is-gold:hover {
+  color: color-mix(in srgb, var(--rf-warning-base, #b8860b) 78%, var(--global-text-color)) !important;
+  font-weight: 700;
 }

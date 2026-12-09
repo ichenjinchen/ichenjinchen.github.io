@@ -35,6 +35,7 @@ main:
     url: /resume/
     i18n_key: navResume
 
-  - title: "演示"
-    url: /resume/#slides
-    i18n_key: navPresentation
+  # 幻灯片版已并入简历页（页内「A4 版 / 幻灯片版」切换），菜单不再单列，避免同一页两个入口
+  # - title: "演示"
+  #   url: /resume/#slides
+  #   i18n_key: navPresentation

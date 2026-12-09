@@ -454,7 +454,9 @@ function renderProfileSections(sections, profile) {
   if (!target || !sections.length) return;
   const configuredLimit = Number(profile?.overview_profile_sections_limit);
   const limit = Number.isInteger(configuredLimit) && configuredLimit >= 0 ? configuredLimit : 3;
-  const visibleSections = limit ? sections.slice(0, limit) : sections;
+  // resume_summary 是 A4 / PDF 简历专用的 6 条概览，站点首页不重复展示
+  const siteSections = sections.filter((section) => section.section_key !== "resume_summary");
+  const visibleSections = limit ? siteSections.slice(0, limit) : siteSections;
   target.innerHTML = visibleSections.map((section) => {
     const sectionImage = section.section_key === "overview" ? "" : section.image_url;
     return `
@@ -506,7 +508,7 @@ function awardCard(row, category) {
     <a class="db-feature-card ${row.is_pinned ? "db-feature-card-pinned" : ""} ${categoryClass(category)}" href="${categoryHref(category)}">
       <p class="db-feature-card-date">${escapeHtml(row.display_date)}</p>
       <h3>${escapeHtml(localized(row, "title"))}</h3>
-      <p>${escapeHtml(result)}</p>
+      <p class="db-feature-card-result${row.highlight ? " is-gold" : ""}">${escapeHtml(result)}</p>
       ${localized(row, "description") ? `<div class="db-feature-card-description">${escapeHtml(localized(row, "description"))}</div>` : ""}
     </a>
   `;
@@ -580,6 +582,13 @@ function renderCategoryNav(categories, activities = false, rows = []) {
   const categoryLinks = visibleCategories.map((category) => `
     <a class="db-category-link ${category.slug === selectedSlug ? "is-active" : ""}" href="${hrefs[category.slug] || `/honors/?category=${encodeURIComponent(category.slug)}`}" data-category-slug="${escapeHtml(category.slug)}"><span>${escapeHtml(categoryLabel(category, activities))}</span><small>${escapeHtml(countLabel(counts.get(category.id) || 0))}</small></a>
   `).join("");
+  // 只有一个分类时，“全部 + 唯一分类”两颗药丸纯属噪音，直接不显示
+  if (visibleCategories.length <= 1) {
+    target.innerHTML = "";
+    target.hidden = true;
+    return;
+  }
+  target.hidden = false;
   target.innerHTML = `<a class="db-category-link ${selectedSlug ? "" : "is-active"}" href="${allHref}"><span>${escapeHtml(text("all"))}</span><small>${escapeHtml(countLabel(rows.length))}</small></a>${categoryLinks}`;
 }
 
@@ -619,9 +628,11 @@ function renderActivities(categories, activities) {
   const target = document.querySelector("[data-activities-content]");
   const fallback = document.querySelector("[data-activities-fallback]");
   if (!target || !activities.length) return;
-  target.innerHTML = groupedCategories(categories, activities).map(({ category, rows }) => `
+  const groups = groupedCategories(categories, activities);
+  const singleGroup = groups.length === 1;
+  target.innerHTML = groups.map(({ category, rows }) => `
     <section class="db-category ${categoryClass(category)}">
-      <div class="db-category-heading"><h2>${escapeHtml(categoryLabel(category, true))}<small>${escapeHtml(currentLanguage() === "en" ? rows.length + " items" : rows.length + "项")}</small></h2></div>
+      ${singleGroup ? "" : `<div class="db-category-heading"><h2>${escapeHtml(categoryLabel(category, true))}<small>${escapeHtml(currentLanguage() === "en" ? rows.length + " items" : rows.length + "项")}</small></h2></div>`}
       <div class="timeline-container">${rows.slice().sort(sortByDateDesc).map((row) => `
         <article class="timeline-item ${row.is_pinned ? "db-activity-pinned" : ""}">
           <div class="timeline-time">${escapeHtml(row.display_date)}</div>

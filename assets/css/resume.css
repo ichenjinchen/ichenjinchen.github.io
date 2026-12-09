@@ -16,16 +16,12 @@
   padding: 8px 0 48px;
 }
 
-.resume-toolbar {
-  margin: 0 0 18px;
-}
-.resume-toolbar .db-pdf-card {
-  margin-bottom: 8px;
-}
-.db-pdf-meta {
+.resume-viewbar-meta {
+  align-self: center;
   color: var(--rf-muted);
-  font-size: .8rem;
+  font-size: .74rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .resume-tip {
   margin: 0;
@@ -144,8 +140,8 @@
    -------------------------------------------------------------------------- */
 .resume-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 18px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
   align-items: center;
   margin: 0 0 8px;
   padding: 13px 16px;
@@ -172,6 +168,10 @@
 .resume-head .resume-avatar {
   border: 2px solid rgba(255, 255, 255, .92);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--paper-gold) 55%, transparent);
+  /* 深蓝抬头里用浅一档的强调色圆底，人像边缘不会糊进背景 */
+  background: radial-gradient(circle at 50% 24%,
+    color-mix(in srgb, var(--rf-accent) 24%, #EAF1F8) 0%,
+    color-mix(in srgb, var(--rf-accent) 42%, #C9D9E6) 100%);
 }
 .resume-eyebrow {
   margin: 0 0 3px;
@@ -239,8 +239,11 @@
   border: 1px solid var(--paper-line);
   border-radius: 50%;
   object-fit: cover;
-  object-position: center 18%;
-  background: var(--paper-wash);
+  object-position: center 12%;
+  /* 人像已抠成透明底，圆底衬跟随主题强调色 */
+  background: radial-gradient(circle at 50% 24%,
+    color-mix(in srgb, var(--rf-accent) 16%, var(--paper)) 0%,
+    color-mix(in srgb, var(--rf-accent) 30%, var(--paper)) 100%);
 }
 
 /* --------------------------------------------------------------------------
@@ -258,11 +261,20 @@
   align-items: baseline;
   gap: 8px;
   margin: 0 0 6px;
-  padding: 4px 8px 4px 9px;
-  border-bottom: 1px solid var(--paper-head-line);
+  padding: 5px 10px 5px 9px;
+  border-bottom: 0;
   border-left: 3px solid var(--paper-head);
-  border-radius: 2px 2px 0 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--paper-head) 10%, var(--paper)), color-mix(in srgb, var(--paper-head) 3%, var(--paper)) 68%, transparent);
+  border-radius: 3px;
+  /* 分区条：抬头那支深蓝的一点点“底色”，浅到不影响正文，但一眼能分出区块 */
+  background: linear-gradient(96deg,
+    color-mix(in srgb, var(--paper-head) 20%, var(--paper)) 0%,
+    color-mix(in srgb, var(--paper-head) 8%, var(--paper)) 100%);
+  /* 上面是兜底（老浏览器），下面用同相位的浅蓝，比直接兑白更“蓝”一点、又不压正文 */
+  background: linear-gradient(96deg,
+    oklch(from var(--paper-head) 89% 0.042 h) 0%,
+    oklch(from var(--paper-head) 93.5% 0.026 h) 58%,
+    oklch(from var(--paper-head) 96.5% 0.014 h) 100%);
+  box-shadow: inset 0 0 0 1px oklch(from var(--paper-head) 86% 0.03 h / .55);
   color: var(--paper-head);
   font-size: 12pt;
   font-weight: 800;
@@ -308,12 +320,6 @@
    注意：上面 .resume-section p 是 (0,1,1)，比单类选择器更“重”，
    这里的字号与行高必须用 .resume-section + 类名 才能盖过它，
    否则屏幕上看着很紧、导出 PDF 却还是 10pt / 1.72 的大行距。 */
-.resume-section .resume-overview-lead {
-  margin: 0;
-  color: color-mix(in srgb, var(--paper-ink) 88%, var(--paper-muted));
-  font-size: 9.4pt;
-  line-height: 1.3;
-}
 .resume-overview-list {
   margin: 3px 0 0;
   padding: 0;
@@ -328,26 +334,64 @@
 .resume-overview-item,
 .resume-doc .resume-overview-item,
 .resume-overview-item + .resume-overview-item {
-  /* 主题给正文列表项加了 .5em 下外边距，概览要点必须清掉才能真正贴紧 */
-  margin: 0 !important;
+  /* 主题给正文列表项加了 .5em 下外边距，概览要点必须清掉；这里只留 1px 呼吸 */
+  margin: 1px 0 !important;
 }
 .resume-overview-no {
   color: var(--paper-gold);
   font-size: 9pt;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  line-height: 1.08;
+  line-height: 1.42;
 }
 .resume-section .resume-overview-text {
   margin: 0 !important;
   color: color-mix(in srgb, var(--paper-ink) 84%, var(--paper-muted));
   font-size: 9pt;
-  line-height: 1.16;
+  line-height: 1.42;
 }
 .resume-overview-text strong {
   margin-right: 6px;
   color: var(--paper-head);
   font-weight: 800;
+}
+
+/* 生日 / 职务跟着「学校 · 年级 · 小升初」同一行，不再单独占一行 */
+.resume-head-qr {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  align-content: center;
+}
+.resume-head-qr img {
+  width: 56px;
+  height: 56px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .45);
+}
+.resume-head-qr span {
+  color: rgba(255, 255, 255, .74);
+  font-size: 6.6pt;
+  font-weight: 600;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+.resume-head-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border: 1px solid rgba(255, 255, 255, .34);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+  color: color-mix(in srgb, var(--paper-gold) 62%, #fff);
+  font-size: 8pt;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: 1px;
+  white-space: nowrap;
 }
 
 /* 学业：排名 + 成绩表 */
@@ -461,8 +505,7 @@
   font-weight: 700;
   white-space: nowrap;
 }
-.resume-row-tag[data-level="national"],
-.resume-row-tag[data-level="international"] {
+.resume-row-tag[data-gold="true"] {
   padding: 0 5px;
   border-radius: 3px;
   background: color-mix(in srgb, var(--paper-gold) 18%, var(--paper));
@@ -557,7 +600,6 @@
   .masthead,
   .page__footer,
   .page__title,
-  .resume-toolbar,
   .db-content-status,
   .resume-page > .sidebar,
   .sidebar {
@@ -631,8 +673,7 @@ html[data-print="1"] body {
 }
 html[data-print="1"] .masthead,
 html[data-print="1"] .page__footer,
-html[data-print="1"] .page__title,
-html[data-print="1"] .resume-toolbar {
+html[data-print="1"] .page__title {
   display: none !important;
 }
 html[data-print="1"] #main,
@@ -671,6 +712,19 @@ html[data-print="1"] .resume-doc {
   .resume-avatar { width: 58px; height: 58px; }
   .resume-name { font-size: 19pt; }
   .resume-head .resume-contact { font-size: 8.2pt; }
+  /* 窄屏不再模拟“一页 A4”：纸固定 297mm 高会把内容裁掉，这里放开高度按内容流排 */
+  .resume-doc.is-paginated { gap: 14px; }
+  .resume-doc.is-paginated .resume-sheet {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 14px 13px 16px;
+    border-radius: 10px;
+  }
+  .resume-sheet-num { display: none; }
+  /* 抬头：竖窄屏放不下头像 + 文字 + 二维码三栏，二维码让位给正文（页脚已有二维码） */
+  .resume-head { grid-template-columns: auto minmax(0, 1fr); }
+  .resume-head-qr { display: none; }
   .resume-row {
     grid-template-columns: 52px minmax(0, 1fr);
   }
@@ -684,7 +738,8 @@ html[data-print="1"] .resume-doc {
   .resume-contact { flex-wrap: wrap; row-gap: 2px; }
   .resume-contact li { white-space: nowrap; }
   .resume-contact li:not(:last-child)::after { content: "·"; margin: 0 5px; }
-  .resume-contact li:last-child { display: none; }
+  /* 只有两行预算：让「主页」pill 让位，保留邮箱和手机（之前误把手机藏了） */
+  .resume-contact li:first-child { display: none; }
   .resume-head .resume-role { font-size: 8.4pt; }
 }
 
@@ -765,7 +820,42 @@ html[data-print="1"] .resume-doc {
   color: var(--rf-on-accent);
 }
 
-.resume-viewbar-actions { display: flex; gap: 8px; }
+.resume-viewbar-actions { display: flex; align-items: center; gap: 8px; }
+.resume-viewbar-actions[hidden] { display: none !important; }
+
+.resume-viewbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  appearance: none;
+  cursor: pointer;
+  padding: 6px 14px;
+  border: 1px solid var(--rf-border);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 650;
+  color: var(--rf-muted);
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.resume-viewbar-btn:hover {
+  color: var(--rf-accent);
+  border-color: color-mix(in srgb, var(--rf-accent) 42%, transparent);
+}
+
+.resume-viewbar-btn.is-primary,
+.resume-viewbar-btn.is-primary:hover {
+  border-color: transparent;
+  background: var(--rf-accent);
+  color: var(--rf-on-accent);
+  box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--rf-accent) 90%, transparent);
+}
+
+.resume-viewbar-btn.is-primary:hover { filter: brightness(1.06); }
 
 .resume-viewbar-link {
   display: inline-flex;
@@ -868,14 +958,162 @@ html[data-print="1"] .resume-doc {
   .resume-slides .resume-tip { display: none; }
 }
 
-/* 手机上工具条不吸顶（会挡住 A4 纸），并且不在顶部重复两个 PDF 下载入口 */
+/* 手机上工具条不吸顶（会挡住 A4 纸）：只保留切换 + 一个下载按钮 */
 @media (max-width: 700px) {
   .resume-viewbar {
     position: static;
-    padding: 6px;
+    padding: 6px 8px 8px;
     border-radius: 16px;
   }
-  .resume-viewbar-actions { display: none; }
   .resume-seg { padding: 3px; }
   .resume-seg-btn { padding: 7px 10px; font-size: .84rem; }
+  .resume-viewbar-meta,
+  .resume-viewbar-btn.is-ghost,
+  .resume-viewbar-actions .resume-viewbar-link { display: none; }
+  .resume-viewbar-actions { width: 100%; }
+  .resume-viewbar-btn.is-primary { flex: 1; justify-content: center; padding: 8px 12px; }
+}
+
+/* --------------------------------------------------------------------------
+   12. 下载二次确认弹窗
+   -------------------------------------------------------------------------- */
+.resume-modal[hidden] { display: none !important; }
+.resume-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.resume-modal-veil {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--rf-black) 45%, transparent);
+  backdrop-filter: blur(3px);
+}
+.resume-modal-card {
+  position: relative;
+  z-index: 1;
+  width: min(430px, 100%);
+  padding: 26px 26px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--rf-border);
+  background: var(--global-bg-color);
+  color: var(--global-text-color);
+  box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--rf-black) 34%, transparent);
+  animation: resumeModalIn .18s ease-out;
+}
+@keyframes resumeModalIn {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.resume-modal-kicker {
+  margin: 0 0 6px;
+  color: var(--rf-accent);
+  font-size: .7rem;
+  font-weight: 750;
+  letter-spacing: .14em;
+}
+.resume-modal-title {
+  margin: 0 0 8px;
+  font-size: 1.16rem;
+  font-weight: 750;
+  letter-spacing: -.01em;
+  border: 0;
+  padding: 0;
+}
+.resume-modal-meta {
+  margin: 0 0 14px;
+  color: var(--rf-muted);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+.resume-modal-tips {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 7px;
+}
+.resume-modal-tips li {
+  position: relative;
+  padding-left: 16px;
+  color: var(--rf-subtle);
+  font-size: .78rem;
+  line-height: 1.55;
+}
+.resume-modal-tips li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .52em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--rf-accent) 55%, transparent);
+}
+.resume-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.resume-modal-actions .resume-viewbar-btn { text-decoration: none !important; }
+
+.resume-modal-link { display: grid; gap: 8px; }
+.resume-modal-linkrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.resume-modal-url {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--rf-accent) !important;
+  font-size: .78rem;
+  line-height: 1.6;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--rf-accent) 38%, transparent);
+  text-underline-offset: 3px;
+  word-break: break-all;
+}
+.resume-modal-url:hover {
+  text-decoration-color: currentColor;
+}
+.resume-modal-copy {
+  flex: 0 0 auto;
+  appearance: none;
+  cursor: pointer;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--rf-accent) 34%, transparent);
+  background: color-mix(in srgb, var(--rf-accent) 8%, transparent);
+  color: var(--rf-accent);
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 700;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.resume-modal-copy:hover {
+  background: color-mix(in srgb, var(--rf-accent) 14%, transparent);
+}
+.resume-modal-copy.is-done {
+  border-color: transparent;
+  background: var(--rf-accent);
+  color: var(--rf-on-accent);
+}
+
+html[data-resume-modal-open] { overflow: hidden; }
+
+@media print {
+  .resume-modal { display: none !important; }
+}
+
+/* 视图工具条：打印 / 下载 两个按钮高度对齐（字号不同曾差 2px） */
+.resume-viewbar-btn,
+.resume-viewbar-link {
+  min-height: 32px;
+  line-height: 1.1;
 }

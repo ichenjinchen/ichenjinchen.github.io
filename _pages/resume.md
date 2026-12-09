@@ -18,26 +18,42 @@ sitemap: true
         幻灯片版<em>9 页</em>
       </button>
     </div>
-    <div class="resume-viewbar-actions">
-      <a class="resume-viewbar-link" href="{{ '/files/resume-jinchen-chen.pdf' | relative_url }}" download>A4 PDF</a>
-      <a class="resume-viewbar-link" href="{{ '/files/resume-slides.pdf' | relative_url }}" download>幻灯片 PDF</a>
+    <div class="resume-viewbar-actions" data-resume-actions="paper">
+      <span class="resume-viewbar-meta" data-resume-pdf-meta hidden></span>
+      <button class="resume-viewbar-btn is-ghost" type="button" data-resume-print title="打印时选 A4、勾选“背景图形”">打印 A4</button>
+      <a class="resume-viewbar-btn is-primary" data-resume-pdf-download href="{{ '/files/resume-jinchen-chen.pdf' | relative_url }}" download>下载 A4 PDF</a>
+    </div>
+    <div class="resume-viewbar-actions" data-resume-actions="slides" hidden>
+      <span class="resume-viewbar-meta" data-resume-slides-meta hidden></span>
+      <button class="resume-viewbar-btn is-ghost" type="button" data-resume-print-slides>打印幻灯片</button>
+      <a class="resume-viewbar-btn is-primary" data-resume-slides-download href="{{ '/files/resume-slides.pdf' | relative_url }}" download data-resume-download="slides">下载幻灯片 PDF</a>
+    </div>
+  </div>
+
+  <div class="resume-modal" data-resume-modal hidden>
+    <div class="resume-modal-veil" data-resume-modal-cancel></div>
+    <div class="resume-modal-card" role="dialog" aria-modal="true" aria-labelledby="resume-modal-title">
+      <p class="resume-modal-kicker">导出确认</p>
+      <h2 class="resume-modal-title" id="resume-modal-title" data-resume-modal-title>下载 A4 版 PDF</h2>
+      <p class="resume-modal-meta" data-resume-modal-meta></p>
+      <ul class="resume-modal-tips">
+        <li>文件为 A4 版式，共 2 页，可直接打印或作为附件发送。</li>
+        <li class="resume-modal-link">
+          <span>如只需网页链接，把这个地址发给对方即可，内容跟随后台自动更新：</span>
+          <span class="resume-modal-linkrow">
+            <a class="resume-modal-url" data-resume-modal-url href="https://ichenjinchen.ai2x.site/resume/" target="_blank" rel="noopener">https://ichenjinchen.ai2x.site/resume/</a>
+            <button class="resume-modal-copy" type="button" data-resume-modal-copy>复制</button>
+          </span>
+        </li>
+      </ul>
+      <div class="resume-modal-actions">
+        <button class="resume-viewbar-btn is-ghost" type="button" data-resume-modal-cancel>取消</button>
+        <a class="resume-viewbar-btn is-primary" data-resume-modal-ok download>确认下载</a>
+      </div>
     </div>
   </div>
 
   <section class="resume-panel" data-resume-panel="paper">
-    <div class="resume-toolbar">
-      <div class="db-pdf-card" data-resume-pdf-card>
-        <strong>简历 PDF</strong>
-        <span class="db-pdf-state" data-resume-pdf-state>检查中…</span>
-        <span class="db-pdf-meta" data-resume-pdf-meta hidden></span>
-        <div class="db-pdf-actions">
-          <a class="btn btn--primary btn--small" data-resume-pdf-download href="{{ '/files/resume-jinchen-chen.pdf' | relative_url }}" hidden>下载 PDF</a>
-          <button class="btn btn--small" type="button" data-resume-print>打印 / 另存为 PDF</button>
-        </div>
-      </div>
-      <p class="resume-tip">PDF 由站点自动生成，内容随最新发布数据更新；打印时请选择 A4、勾选“背景图形”。</p>
-    </div>
-
     <article class="resume-doc" data-resume-doc aria-busy="true">
       <p class="resume-loading">正在生成简历…</p>
     </article>
@@ -51,7 +67,7 @@ sitemap: true
         <p>幻灯片共 9 页，16:9 横版。</p>
         <div class="resume-slides-mobile-actions">
           <a class="btn btn--primary btn--small" href="{{ '/files/resume-slides.html' | relative_url }}">打开幻灯片</a>
-          <a class="btn btn--small" href="{{ '/files/resume-slides.pdf' | relative_url }}" download>下载 PDF</a>
+          <a class="btn btn--small" href="{{ '/files/resume-slides.pdf' | relative_url }}" download data-resume-download="slides">下载 PDF</a>
         </div>
         <small>手机横屏观看更清楚</small>
       </div>
