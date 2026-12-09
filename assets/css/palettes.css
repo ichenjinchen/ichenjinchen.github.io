@@ -28,11 +28,11 @@
 
 html[data-theme="dark"] {
   --global-base-color: #93b4ff;
-  --global-bg-color: #0e1524;
-  --global-footer-bg-color: #0a101c;
-  --global-border-color: #26314b;
-  --global-dark-border-color: #38466a;
-  --global-code-background-color: #141d33;
+  --global-bg-color: #141c2e;
+  --global-footer-bg-color: #101725;
+  --global-border-color: #2e3a56;
+  --global-dark-border-color: #41507a;
+  --global-code-background-color: #1b2540;
   --global-code-text-color: #93b4ff;
   --global-fig-caption-color: #a0acca;
   --global-link-color: #93b4ff;
@@ -42,7 +42,7 @@ html[data-theme="dark"] {
   --global-masthead-link-color-hover: #e6ebf7;
   --global-text-color: #e6ebf7;
   --global-text-color-light: #a0acca;
-  --global-thead-color: #1a2540;
+  --global-thead-color: #202c49;
   --palette-ink: #0a1e3c;
   --palette-hi: #e2b04a;
   --palette-name: "navy";
@@ -74,11 +74,11 @@ html[data-theme="dark"] {
 
 html[data-theme="dark"][data-palette="navy"] {
   --global-base-color: #93b4ff;
-  --global-bg-color: #0e1524;
-  --global-footer-bg-color: #0a101c;
-  --global-border-color: #26314b;
-  --global-dark-border-color: #38466a;
-  --global-code-background-color: #141d33;
+  --global-bg-color: #141c2e;
+  --global-footer-bg-color: #101725;
+  --global-border-color: #2e3a56;
+  --global-dark-border-color: #41507a;
+  --global-code-background-color: #1b2540;
   --global-code-text-color: #93b4ff;
   --global-fig-caption-color: #a0acca;
   --global-link-color: #93b4ff;
@@ -88,7 +88,7 @@ html[data-theme="dark"][data-palette="navy"] {
   --global-masthead-link-color-hover: #e6ebf7;
   --global-text-color: #e6ebf7;
   --global-text-color-light: #a0acca;
-  --global-thead-color: #1a2540;
+  --global-thead-color: #202c49;
   --palette-ink: #0a1e3c;
   --palette-hi: #e2b04a;
   --palette-name: "navy";
@@ -125,11 +125,11 @@ html[data-theme="dark"][data-palette="navy"] {
 
 html[data-theme="dark"][data-palette="forest"] {
   --global-base-color: #74e9ab;
-  --global-bg-color: #0e1a13;
-  --global-footer-bg-color: #09130d;
-  --global-border-color: #233a2c;
-  --global-dark-border-color: #34533f;
-  --global-code-background-color: #13251a;
+  --global-bg-color: #15231c;
+  --global-footer-bg-color: #101b15;
+  --global-border-color: #2d4636;
+  --global-dark-border-color: #3d5c47;
+  --global-code-background-color: #1a2b21;
   --global-code-text-color: #74e9ab;
   --global-fig-caption-color: #9db6a5;
   --global-link-color: #74e9ab;
@@ -139,7 +139,7 @@ html[data-theme="dark"][data-palette="forest"] {
   --global-masthead-link-color-hover: #e6f2ea;
   --global-text-color: #e6f2ea;
   --global-text-color-light: #9db6a5;
-  --global-thead-color: #1a2f22;
+  --global-thead-color: #21372a;
   --palette-ink: #082a1a;
   --palette-hi: #e6b04a;
   --palette-name: "forest";
@@ -176,11 +176,11 @@ html[data-theme="dark"][data-palette="forest"] {
 
 html[data-theme="dark"][data-palette="sakura"] {
   --global-base-color: #ff9fc8;
-  --global-bg-color: #1c1118;
-  --global-footer-bg-color: #140a0f;
-  --global-border-color: #3b2431;
-  --global-dark-border-color: #563647;
-  --global-code-background-color: #2b1722;
+  --global-bg-color: #251a22;
+  --global-footer-bg-color: #1c1219;
+  --global-border-color: #49303d;
+  --global-dark-border-color: #614251;
+  --global-code-background-color: #34212c;
   --global-code-text-color: #ff9fc8;
   --global-fig-caption-color: #c19fae;
   --global-link-color: #ff9fc8;
@@ -190,7 +190,7 @@ html[data-theme="dark"][data-palette="sakura"] {
   --global-masthead-link-color-hover: #f8e9ef;
   --global-text-color: #f8e9ef;
   --global-text-color-light: #c19fae;
-  --global-thead-color: #2c1a25;
+  --global-thead-color: #382431;
   --palette-ink: #3c0c25;
   --palette-hi: #e8b55a;
   --palette-name: "sakura";
@@ -227,11 +227,11 @@ html[data-theme="dark"][data-palette="sakura"] {
 
 html[data-theme="dark"][data-palette="crimson"] {
   --global-base-color: #ff8f86;
-  --global-bg-color: #1b0f0f;
-  --global-footer-bg-color: #120808;
-  --global-border-color: #3e2221;
-  --global-dark-border-color: #5b3230;
-  --global-code-background-color: #2c1615;
+  --global-bg-color: #241817;
+  --global-footer-bg-color: #1b100f;
+  --global-border-color: #4a2b29;
+  --global-dark-border-color: #603b38;
+  --global-code-background-color: #331d1c;
   --global-code-text-color: #ff8f86;
   --global-fig-caption-color: #c4a3a0;
   --global-link-color: #ff8f86;
@@ -241,7 +241,7 @@ html[data-theme="dark"][data-palette="crimson"] {
   --global-masthead-link-color-hover: #f8ebea;
   --global-text-color: #f8ebea;
   --global-text-color-light: #c4a3a0;
-  --global-thead-color: #2e1918;
+  --global-thead-color: #392220;
   --palette-ink: #3d0a0c;
   --palette-hi: #e6b04a;
   --palette-name: "crimson";
@@ -278,11 +278,11 @@ html[data-theme="dark"][data-palette="crimson"] {
 
 html[data-theme="dark"][data-palette="violet"] {
   --global-base-color: #c6b2ff;
-  --global-bg-color: #130f20;
-  --global-footer-bg-color: #0d0917;
-  --global-border-color: #2b2443;
-  --global-dark-border-color: #3f3660;
-  --global-code-background-color: #1d1834;
+  --global-bg-color: #1a1529;
+  --global-footer-bg-color: #151020;
+  --global-border-color: #372f52;
+  --global-dark-border-color: #4a4170;
+  --global-code-background-color: #251f3d;
   --global-code-text-color: #c6b2ff;
   --global-fig-caption-color: #aca4c6;
   --global-link-color: #c6b2ff;
@@ -292,7 +292,7 @@ html[data-theme="dark"][data-palette="violet"] {
   --global-masthead-link-color-hover: #ede9f8;
   --global-text-color: #ede9f8;
   --global-text-color-light: #aca4c6;
-  --global-thead-color: #211b3a;
+  --global-thead-color: #2b2447;
   --palette-ink: #1a0a38;
   --palette-hi: #e6b04a;
   --palette-name: "violet";
@@ -329,11 +329,11 @@ html[data-theme="dark"][data-palette="violet"] {
 
 html[data-theme="dark"][data-palette="amber"] {
   --global-base-color: #ffb75d;
-  --global-bg-color: #1a120b;
-  --global-footer-bg-color: #110b06;
-  --global-border-color: #3f2e1f;
-  --global-dark-border-color: #5d4532;
-  --global-code-background-color: #2b1d12;
+  --global-bg-color: #231a12;
+  --global-footer-bg-color: #1a120b;
+  --global-border-color: #4a3727;
+  --global-dark-border-color: #634b37;
+  --global-code-background-color: #332418;
   --global-code-text-color: #ffb75d;
   --global-fig-caption-color: #c6b09a;
   --global-link-color: #ffb75d;
@@ -343,7 +343,7 @@ html[data-theme="dark"][data-palette="amber"] {
   --global-masthead-link-color-hover: #f9efe4;
   --global-text-color: #f9efe4;
   --global-text-color-light: #c6b09a;
-  --global-thead-color: #2f2013;
+  --global-thead-color: #3a291a;
   --palette-ink: #331b03;
   --palette-hi: #5eead4;
   --palette-name: "amber";
@@ -380,11 +380,11 @@ html[data-theme="dark"][data-palette="amber"] {
 
 html[data-theme="dark"][data-palette="mint"] {
   --global-base-color: #4effd9;
-  --global-bg-color: #1a2421;
-  --global-footer-bg-color: #0f1614;
-  --global-border-color: #2e443f;
-  --global-dark-border-color: #3d5950;
-  --global-code-background-color: #243430;
+  --global-bg-color: #202b28;
+  --global-footer-bg-color: #18211f;
+  --global-border-color: #3a504b;
+  --global-dark-border-color: #4a6660;
+  --global-code-background-color: #2a3a36;
   --global-code-text-color: #b8d5d1;
   --global-fig-caption-color: #b8d5d1;
   --global-link-color: #4effd9;
@@ -394,7 +394,7 @@ html[data-theme="dark"][data-palette="mint"] {
   --global-masthead-link-color-hover: #4effd9;
   --global-text-color: #e8f5f3;
   --global-text-color-light: #b8d5d1;
-  --global-thead-color: #2e443f;
+  --global-thead-color: #334843;
   --palette-ink: #0b3b46;
   --palette-hi: #f2c15b;
   --palette-name: "mint";

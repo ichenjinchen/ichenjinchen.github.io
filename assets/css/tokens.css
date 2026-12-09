@@ -11,16 +11,16 @@
     "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --rf-masthead-height: 56px;
 
-  --rf-radius-xs: 8px;
+  --rf-radius-xs: 10px;
   --rf-radius-sm: 12px;
-  --rf-radius: 16px;
-  --rf-radius-lg: 22px;
+  --rf-radius: 18px;
+  --rf-radius-lg: 26px;
 
   --rf-max-width: 1200px;
   --rf-sidebar-width: 264px;
 
   --rf-gap: clamp(16px, 2.2vw, 28px);
-  --rf-section-gap: clamp(24px, 3vw, 40px);
+  --rf-section-gap: clamp(22px, 2.6vw, 34px);
 
   /* 中性色（随配色与明暗自动变化） ----------------------------------------- */
   --rf-white: #fff;
@@ -35,6 +35,14 @@
   --rf-muted: color-mix(in srgb, var(--global-text-color) 80%, var(--global-bg-color));
   --rf-subtle: color-mix(in srgb, var(--global-text-color) 68%, var(--global-bg-color));
 
+  /* 玻璃表面（macOS / iOS 视觉层） ----------------------------------------- */
+  --rf-glass: color-mix(in srgb, var(--rf-white) 88%, transparent);
+  --rf-glass-strong: color-mix(in srgb, var(--rf-white) 94%, transparent);
+  --rf-glass-border: color-mix(in srgb, var(--rf-white) 62%, var(--rf-border));
+  --rf-glass-highlight: color-mix(in srgb, var(--rf-white) 78%, transparent);
+  --rf-glow: color-mix(in srgb, var(--rf-accent) 9%, transparent);
+  --rf-glow-2: color-mix(in srgb, var(--rf-accent) 5%, transparent);
+
   /* 强调色 ----------------------------------------------------------------- */
   --rf-accent: var(--global-base-color);
   --rf-accent-soft: color-mix(in srgb, var(--rf-accent) 10%, transparent);
@@ -42,10 +50,11 @@
   --rf-on-accent: var(--rf-white);
 
   /* 阴影与动效 ------------------------------------------------------------- */
-  --rf-shadow-sm: 0 1px 2px color-mix(in srgb, var(--rf-black) 5%, transparent);
-  --rf-shadow: 0 2px 6px color-mix(in srgb, var(--rf-black) 6%, transparent),
-    0 18px 40px -28px color-mix(in srgb, var(--rf-black) 45%, transparent);
-  --rf-shadow-pop: 0 10px 24px color-mix(in srgb, var(--rf-black) 16%, transparent);
+  --rf-shadow-sm: 0 1px 1px color-mix(in srgb, var(--rf-black) 4%, transparent),
+    0 8px 20px -18px color-mix(in srgb, var(--rf-black) 30%, transparent);
+  --rf-shadow: 0 1px 2px color-mix(in srgb, var(--rf-black) 6%, transparent),
+    0 14px 34px -24px color-mix(in srgb, var(--rf-black) 42%, transparent);
+  --rf-shadow-pop: 0 16px 40px -18px color-mix(in srgb, var(--rf-black) 34%, transparent);
   --rf-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   /* 状态色（文字 / 柔和底 / 描边） ------------------------------------------ */
@@ -122,4 +131,14 @@ html[data-theme="dark"] {
   --ppt-gold-deep: var(--ppt-gold);
   --ppt-gold-soft: color-mix(in srgb, var(--ppt-gold) 18%, var(--ppt-paper));
   --ppt-blue: color-mix(in srgb, var(--global-base-color) 82%, var(--ppt-paper));
+}
+
+/* 深色模式：玻璃偏“石墨”，文字层不刺眼，也避免纯黑 */
+html[data-theme="dark"] {
+  --rf-glass: color-mix(in srgb, var(--rf-white) 6%, color-mix(in srgb, var(--global-bg-color) 86%, transparent));
+  --rf-glass-strong: color-mix(in srgb, var(--rf-white) 8%, color-mix(in srgb, var(--global-bg-color) 88%, transparent));
+  --rf-glass-border: color-mix(in srgb, var(--rf-white) 11%, var(--rf-border));
+  --rf-glass-highlight: color-mix(in srgb, var(--rf-white) 9%, transparent);
+  --rf-glow: color-mix(in srgb, var(--rf-accent) 14%, transparent);
+  --rf-glow-2: color-mix(in srgb, var(--rf-accent) 7%, transparent);
 }
