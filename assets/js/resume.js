@@ -557,8 +557,15 @@ async function loadPdfMeta() {
 function shortStamp(value) {
   const date = value ? new Date(value) : null;
   if (!date || Number.isNaN(date.getTime())) return "";
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  // 统一按北京时间显示，和站内其它时间一致（不跟随访客本地时区）
+  const parts = new Intl.DateTimeFormat("zh-CN", {
+    timeZone: "Asia/Shanghai",
+    month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false
+  }).formatToParts(date).reduce((result, part) => {
+    if (part.type !== "literal") result[part.type] = part.value;
+    return result;
+  }, {});
+  return `${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
 }
 
 function stampText(pages, generatedAt, sizeBytes) {

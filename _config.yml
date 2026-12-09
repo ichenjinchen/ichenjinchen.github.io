@@ -13,7 +13,7 @@ title                    : "陈瑾辰(Jason)"
 nav_title                : "陈瑾辰"
 # Update the version and Shanghai-local release timestamp together for each site release.
 site_version             : "v1.1.2"
-release_date             : "2026-12-10 19:00:00 +08:00"
+release_date             : "2026-12-10 03:20:00 +08:00"
 title_separator          : "-"
 name                     : &name "Jinchen CHEN"
 description              : &description "陈瑾辰（Jason）的个人主页：上海浦东明珠小学五年级学生，2027 届小升初，数学、信息学与英语竞赛获奖记录、研学实践与简历。"   # 站点默认描述，页面可覆盖
@@ -342,7 +342,7 @@ sass:
 permalink: /:categories/:title/
 # paginate: 5 # amount of posts to show
 # paginate_path: /page:num/
-timezone: Etc/UTC # https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+timezone: Asia/Shanghai # https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
 
 
 # Plugins
