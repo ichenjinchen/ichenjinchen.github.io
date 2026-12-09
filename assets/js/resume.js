@@ -170,12 +170,12 @@ function renderHead(profile) {
 
 /* 个人概览：一段自我介绍 + 1.2.3.4 编号要点（家庭背景不再单列，作为第 1 条并入） */
 const SUMMARY_ORDER = [
-  ["family", "成长环境"],
   ["academic", "学科全优 · 班级第一"],
   ["mathematics", "数学与算法特长突出"],
   ["english", "英语能力优异"],
   ["programming", "编程持续进阶"],
-  ["well-rounded", "全面发展 · 热心实践"]
+  ["well-rounded", "全面发展 · 热心实践"],
+  ["family", "成长环境"]
 ];
 
 function plainText(value) {
@@ -215,7 +215,20 @@ function renderSummary(sections, profile) {
     const section = sections.find((row) => row.section_key === key);
     if (!section) return null;
     // 每条控制在单行：可用字数 ≈ 50 减去标题长度，尽量保留关键数字与奖项
-    const body = digestText(localized(section, "body_markdown"), Math.max(20, 50 - title.length));
+    const raw = localized(section, "body_markdown");
+    let body;
+    if (key === "family") {
+      // 成长环境放最后，且父母双方都保留，压缩成单行
+      const both = plainText(raw).match(/父亲[\s\S]*?母亲[\s\S]*?。/);
+      body = both ? both[0] : digestText(raw, Math.max(20, 50 - title.length));
+    } else if (key === "well-rounded") {
+      // 综合素质到「绘画二等奖等」即收尾，不再拖出 OM 等后续奖项
+      const t = plainText(raw);
+      const i = t.indexOf("二等奖");
+      body = i >= 0 ? t.slice(0, i + 3) + "等。" : digestText(raw, Math.max(20, 50 - title.length));
+    } else {
+      body = digestText(raw, Math.max(20, 50 - title.length));
+    }
     return body ? { title, body } : null;
   }).filter(Boolean);
   if (!lead && !items.length) return "";
