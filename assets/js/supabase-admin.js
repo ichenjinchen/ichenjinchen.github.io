@@ -97,14 +97,6 @@ if (app) {
     </label>
   `;
 
-  // 带说明的普通输入框：输入框和说明并排一行，说明写清这个字段到底影响哪里
-  const fieldInline = (label, name, value = "", type = "text", extra = "", hint = "") => `
-    <div class="db-field-full db-field-inline">
-      <label>${label}<input name="${name}" type="${type}" value="${escapeHtml(value)}" ${extra}></label>
-      ${hint ? `<small class="db-check-hint">${hint}</small>` : ""}
-    </div>
-  `;
-
   // 文件上传区：真正的值仍然放在隐藏的 textarea 里（每行一个路径），
   // 这样表单提交和原有的 saveRecord 逻辑都不用改。
   function uploader({ name, label, values = [], kind, accept = "image/*", hint = "" }) {
@@ -339,7 +331,6 @@ if (app) {
           ${field("一句话简介", "short_tagline", siteProfile.short_tagline || "")}
           ${field("一句话简介（英文）", "short_tagline_en", siteProfile.short_tagline_en || "")}
           ${field("生日显示", "birthday_label", siteProfile.birthday_label || "")}
-          ${fieldInline("首页概览区块显示数量（0 为全部）", "overview_profile_sections_limit", siteProfile.overview_profile_sections_limit ?? 0, "number", "required min=\"0\" max=\"50\" step=\"1\"", "只控制首页「个人概览 / 学业表现 / 数学与算法…」这些区块显示几个（按顺序取前 N 个），不影响 A4 简历和 PDF；改完刷新首页即可看到。")}
           <h3 class="db-form-section-title db-field-full">左侧栏</h3>
           ${field("显示名称", "sidebar_name", siteProfile.sidebar_name || "")}
           ${field("显示名称（英文）", "sidebar_name_en", siteProfile.sidebar_name_en || "")}
@@ -373,7 +364,7 @@ if (app) {
         <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存</button><button class="btn btn--inverse" type="button" data-cancel="profile">取消</button></div>
       </form>
       <table class="db-admin-table"><thead><tr><th>排序</th><th>标题</th><th>key</th><th>状态</th><th>操作</th></tr></thead><tbody>
-        ${state.profileSections.map((row) => `<tr><td>${row.sort_order}</td><td>${escapeHtml(row.title)}</td><td>${escapeHtml(row.section_key)}</td><td>${row.is_visible ? "显示" : "隐藏"}</td><td class="db-row-actions"><button class="btn btn--small" type="button" data-edit="profile" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-delete="profile" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
+        ${state.profileSections.map((row) => `<tr><td>${row.sort_order}</td><td>${escapeHtml(row.title)}</td><td>${escapeHtml(row.section_key)}</td><td><span class="db-mini-badge" data-state="${row.is_visible ? "on" : "off"}">${row.is_visible ? "显示" : "隐藏"}</span></td><td class="db-row-actions"><button class="btn btn--small" type="button" data-toggle-visible="profile" data-id="${escapeHtml(row.id)}" data-next="${row.is_visible ? "false" : "true"}">${row.is_visible ? "隐藏" : "显示"}</button> <button class="btn btn--small" type="button" data-edit="profile" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-delete="profile" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
       </tbody></table>
     `;
   }
@@ -699,7 +690,10 @@ if (app) {
 
   function clearContentCache() {
     try {
-      Object.keys(sessionStorage).filter((key) => key.startsWith("sb:")).forEach((key) => sessionStorage.removeItem(key));
+      // 前台把公开数据缓存在 localStorage，后台改完必须一起清掉，
+      // 否则前台刷新还会拿旧缓存（列表、条数之类的改动看起来"没生效"）。
+      Object.keys(localStorage).filter((key) => key.startsWith("sb")).forEach((key) => localStorage.removeItem(key));
+      Object.keys(sessionStorage).filter((key) => key.startsWith("sb")).forEach((key) => sessionStorage.removeItem(key));
     } catch { /* 忽略 */ }
   }
 
@@ -727,9 +721,6 @@ if (app) {
         .split("\n").map((value) => value.trim()).filter(Boolean);
     }
     ["sort_order", "pin_order"].forEach((key) => { if (key in payload) payload[key] = Number(payload[key] || 1000); });
-    if ("overview_profile_sections_limit" in payload) {
-      payload.overview_profile_sections_limit = Math.min(50, Math.max(0, Number(payload.overview_profile_sections_limit || 0)));
-    }
     if (type === "profile") payload.section_type = payload.image_url ? "rich_text_image" : "rich_text";
     if (type === "activity") payload.image_paths = (payload.image_paths || "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean);
     if (type === "resume_summary") {
@@ -822,6 +813,14 @@ if (app) {
         renderDashboard((await supabase.auth.getUser()).data.user);
       } else if (target.dataset.delete) {
         if (window.confirm("确定删除这条内容吗？")) await deleteRecord(target.dataset.delete, target.dataset.id);
+      } else if (target.dataset.toggleVisible) {
+        const next = target.dataset.next === "true";
+        if (target.dataset.toggleVisible === "profile") {
+          const result = await supabase.from("profile_sections").update({ is_visible: next }).eq("id", target.dataset.id);
+          if (result.error) throw result.error;
+          status(next ? "已设为显示，首页会重新出现这个区块。" : "已设为隐藏，首页不再显示这个区块。", "success");
+          await refreshAfterWrite();
+        }
       } else if (target.dataset.summaryDraft) {
         const form = target.closest(".db-admin-panel")?.querySelector('form[data-form="resume_summary"]');
         const input = form?.querySelector("textarea[name='body_markdown']");

@@ -17,7 +17,7 @@ function renderAllContent() {
   renderSidebarProfile(profile);
   renderSiteFooter(profile);
   renderProfileSummary(profile, sections);
-  renderProfileSections(sections, profile);
+  renderProfileSections(sections);
   renderFeaturedAwards(awardCategories, awards);
   renderFeaturedActivities(activityCategories, activities);
   const mergedActivities = mergeStudyTourCategories(activityCategories, activities);
@@ -52,7 +52,11 @@ function escapeHtml(value) {
 // 数据缓存：localStorage 存一周，进站先用缓存立刻渲染，网络数据回来后静默替换。
 // 原来是 sessionStorage + 60 秒，超过一分钟再切页就要重新等一次跨洋请求，这就是“卡顿”的来源。
 const CONTENT_CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
-const CONTENT_CACHE_FRESH = 5 * 60 * 1000;
+// 缓存只用来「先把内容画出来」，超过这个时间就必定回源校验一次。
+// 原来是 5 分钟：后台改完刷新页面还可能读到旧值，所以压到 20 秒。
+const CONTENT_CACHE_FRESH = 20 * 1000;
+// 缓存前缀带版本号：改了数据结构或想强制所有访客重新拉一次数据时，升版本号即可。
+const CACHE_PREFIX = "sb:v2:";
 function readCacheEntry(key) {
   try {
     const store = window.localStorage;
@@ -72,8 +76,8 @@ function writeContentCache(key, data) {
 }
 function clearContentCache() {
   try {
-    Object.keys(window.localStorage).filter((key) => key.startsWith("sb:")).forEach((key) => window.localStorage.removeItem(key));
-    Object.keys(sessionStorage).filter((key) => key.startsWith("sb:")).forEach((key) => sessionStorage.removeItem(key));
+    Object.keys(window.localStorage).filter((key) => key.startsWith("sb")).forEach((key) => window.localStorage.removeItem(key));
+    Object.keys(sessionStorage).filter((key) => key.startsWith("sb")).forEach((key) => sessionStorage.removeItem(key));
   } catch { /* 忽略 */ }
 }
 
@@ -91,13 +95,13 @@ async function fetchRows(url) {
   });
   if (!response.ok) throw new Error(`Supabase 请求失败（${response.status}）：${await response.text()}`);
   const data = await response.json();
-  writeContentCache(`sb:${url}`, data);
+  writeContentCache(`${CACHE_PREFIX}${url}`, data);
   return data;
 }
 
 async function selectRows(table, filters = {}) {
   const url = rowsUrl(table, filters);
-  const cached = readContentCache(`sb:${url}`);
+  const cached = readContentCache(`${CACHE_PREFIX}${url}`);
   if (cached) return cached;
   return fetchRows(url);
 }
@@ -448,15 +452,13 @@ function renderProfileSummary(profile, sections = []) {
   target.hidden = false;
 }
 
-function renderProfileSections(sections, profile) {
+function renderProfileSections(sections) {
   const target = document.querySelector("[data-profile-sections]");
   const fallback = document.querySelector("[data-profile-fallback]");
   if (!target || !sections.length) return;
-  const configuredLimit = Number(profile?.overview_profile_sections_limit);
-  const limit = Number.isInteger(configuredLimit) && configuredLimit >= 0 ? configuredLimit : 3;
   // resume_summary 是 A4 / PDF 简历专用的 6 条概览，站点首页不重复展示
-  const siteSections = sections.filter((section) => section.section_key !== "resume_summary");
-  const visibleSections = limit ? siteSections.slice(0, limit) : siteSections;
+  // 首页显示哪些区块只由后台「个人描述」列表里的显示/隐藏（is_visible）决定，不再有数量上限
+  const visibleSections = sections.filter((section) => section.section_key !== "resume_summary");
   target.innerHTML = visibleSections.map((section) => {
     const sectionImage = section.section_key === "overview" ? "" : section.image_url;
     return `
@@ -661,7 +663,7 @@ function readBundleFromCache() {
   const data = {};
   let oldest = Infinity;
   for (const spec of CONTENT_SPECS) {
-    const entry = readCacheEntry(`sb:${rowsUrl(spec.table, spec.filters)}`);
+    const entry = readCacheEntry(`${CACHE_PREFIX}${rowsUrl(spec.table, spec.filters)}`);
     if (!entry) return null;
     data[spec.key] = entry.d;
     oldest = Math.min(oldest, entry.t);
