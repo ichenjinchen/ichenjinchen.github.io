@@ -51,9 +51,9 @@
   --paper-line: color-mix(in srgb, var(--palette-ink) 13%, var(--rf-white));
   --paper-wash: color-mix(in srgb, var(--palette-ink) 4.5%, var(--rf-white));
   --paper-accent: color-mix(in srgb, var(--palette-ink) 82%, var(--rf-black));
-  --paper-gold: color-mix(in srgb, var(--palette-hi) 82%, var(--rf-black));
+  --paper-gold: color-mix(in srgb, var(--palette-hi) 88%, var(--rf-black));
   /* 标题用的强调色：保留配色色相，压到能印在白纸上的深度 */
-  --paper-head: color-mix(in srgb, var(--palette-ink) 72%, var(--palette-hi) 28%);
+  --paper-head: color-mix(in srgb, var(--palette-ink) 90%, var(--palette-hi) 10%);
   --paper-head-line: color-mix(in srgb, var(--paper-head) 34%, var(--rf-white));
 
   position: relative;
@@ -144,8 +144,30 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 18px;
   align-items: center;
-  padding-bottom: 12px;
-  border-bottom: 2px solid var(--paper-head);
+  margin: 0 0 8px;
+  padding: 13px 16px;
+  border-radius: 6px;
+  background: linear-gradient(118deg,
+    color-mix(in srgb, var(--paper-head) 94%, #000) 0%,
+    var(--paper-head) 58%,
+    color-mix(in srgb, var(--paper-head) 84%, var(--paper-gold)) 100%);
+  color: #fff;
+}
+.resume-head .resume-eyebrow { color: color-mix(in srgb, var(--paper-gold) 68%, #fff); }
+.resume-head .resume-name { color: #fff; }
+.resume-head .resume-name span { color: rgba(255, 255, 255, .72); }
+.resume-head .resume-role { color: rgba(255, 255, 255, .9); }
+.resume-head .resume-contact { color: rgba(255, 255, 255, .78); }
+.resume-head .resume-contact li + li::before { color: rgba(255, 255, 255, .45); }
+.resume-head .resume-contact a { color: inherit; }
+.resume-head .resume-contact-home {
+  border-color: rgba(255, 255, 255, .38);
+  background: rgba(255, 255, 255, .14);
+  color: #fff !important;
+}
+.resume-head .resume-avatar {
+  border: 2px solid rgba(255, 255, 255, .92);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--paper-gold) 55%, transparent);
 }
 .resume-eyebrow {
   margin: 0 0 3px;

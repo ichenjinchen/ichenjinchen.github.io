@@ -17,7 +17,7 @@
       <td>{{ row.time }}</td>
       <td>{{ row.event }}</td>
       <td>{{ row.award }}</td>
-      <td>{{ row.level }}</td>
+      <td>{% if row.level %}{{ row.level }}{% else %}<span class="awards-level-empty">—</span>{% endif %}</td>
     </tr>
     {% endfor %}
   </tbody>

@@ -53,23 +53,64 @@ for attempt in 1 2 3; do
 done
 
 mkdir -p "$SITE_DIR/_print"
-python3 - "$WORK/rendered.html" "$SITE_DIR/_print/resume.html" <<'PY'
-import re, sys
-src, dst = sys.argv[1:3]
+python3 - "$WORK/rendered.html" "$SITE_DIR/_print/resume.html" "$SITE_DIR/_print" <<'PY'
+import os, re, sys, urllib.request
+src, dst, outdir = sys.argv[1:4]
 html = open(src, encoding="utf-8").read()
 if "data-resume-ready" not in html:
     raise SystemExit("简历没有渲染完成：未找到 data-resume-ready")
 html = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.S | re.I)
+
+# 头像等图片直接内联成 data URI：打印时不再依赖网络与图片加载时序
+import base64, mimetypes
+site_dir = os.path.dirname(outdir)
+cache = {}
+def to_data_uri(url):
+    if url in cache:
+        return cache[url]
+    data = None
+    try:
+        if url.startswith(("http://", "https://")):
+            with urllib.request.urlopen(url, timeout=15) as resp:
+                data = resp.read()
+                ctype = resp.headers.get("Content-Type", "").split(";")[0]
+        else:
+            path = os.path.join(site_dir, url.split("?")[0].lstrip("/"))
+            if os.path.isfile(path):
+                data = open(path, "rb").read()
+                ctype = mimetypes.guess_type(path)[0]
+    except Exception:
+        data = None
+    if not data:
+        cache[url] = None
+        return None
+    ctype = ctype or "image/png"
+    cache[url] = "data:%s;base64,%s" % (ctype, base64.b64encode(data).decode())
+    return cache[url]
+
+def localize(match):
+    tag, url = match.group(0), match.group(1)
+    uri = to_data_uri(url)
+    return tag.replace(url, uri) if uri else tag
+
+html = re.sub(r'<img\b[^>]*?src="([^"]+)"[^>]*>', localize, html, flags=re.I)
 open(dst, "w", encoding="utf-8").write(html)
 PY
 
 echo "==> 输出 PDF"
+# 独立 user-data-dir：紧接上一次 headless 进程运行时复用默认 profile 会偶发拿到未解码的图片
+PRINT_PROFILE="$(mktemp -d -t resume-pdf-profile.XXXXXX)"
+trap 'kill "$SERVER_PID" 2>/dev/null || true; rm -rf "$WORK" "$PRINT_PROFILE"' EXIT
+# 等上一步 --dump-dom 的 Chrome 彻底退出：两个 headless 实例并行时，打印进程偶发拿不到已解码的图片
+sleep 1
+curl -sf "http://127.0.0.1:$PORT/_print/resume.html" >/dev/null || true
 "$CHROME" \
   --headless=old \
   --disable-gpu \
+  --user-data-dir="$PRINT_PROFILE" \
   --no-pdf-header-footer \
   --run-all-compositor-stages-before-draw \
-  --virtual-time-budget=6000 \
+  --virtual-time-budget=15000 \
   --print-to-pdf="$OUT" \
   "http://127.0.0.1:$PORT/_print/resume.html" 2>/dev/null
 rm -rf "$SITE_DIR/_print"

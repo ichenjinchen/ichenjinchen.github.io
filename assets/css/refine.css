@@ -696,8 +696,8 @@ li {
 .db-category-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 16px 0 22px;
+  gap: 6px;
+  margin: 14px 0 20px;
   padding: 0;
   border: 0;
 }
@@ -705,20 +705,20 @@ li {
 .db-category-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
+  gap: 6px;
+  padding: 6px 12px;
   border: 1px solid var(--rf-border);
   border-radius: 999px;
   background: transparent;
   color: var(--rf-muted) !important;
-  font-size: 0.83rem;
+  font-size: 0.8rem;
   font-weight: 550;
   transition: all 0.18s var(--rf-ease);
 }
 
 .db-category-link small {
   color: var(--rf-subtle);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -738,6 +738,15 @@ li {
 
 .db-category-link.is-active small {
   color: var(--rf-accent);
+}
+
+@media (min-width: 1080px) {
+  .db-category-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .db-category-nav::-webkit-scrollbar { display: none; }
 }
 
 /* --------------------------------------------------------------------------
@@ -1407,10 +1416,32 @@ textarea {
   padding: clamp(16px, 2.4vw, 24px);
 }
 
+.db-admin-panel {
+  overflow-x: auto;
+}
+
 .db-admin-table {
   width: 100%;
+  min-width: 860px;
   border-collapse: collapse;
   font-size: 0.86rem;
+  table-layout: auto;
+}
+
+.db-admin-table th,
+.db-admin-table td {
+  white-space: nowrap;
+}
+
+.db-admin-table th:nth-child(2),
+.db-admin-table td:nth-child(2) {
+  min-width: 220px;
+  white-space: normal;
+}
+
+.db-admin-table .db-row-actions,
+.db-admin-badge {
+  white-space: nowrap;
 }
 
 .db-admin-table th {
@@ -2091,4 +2122,345 @@ html[data-theme="dark"] {
   background: color-mix(in srgb, var(--global-bg-color) 94%, var(--global-text-color)) !important;
   -webkit-backdrop-filter: blur(28px) saturate(1.8);
   backdrop-filter: blur(28px) saturate(1.8);
+}
+
+/* --------------------------------------------------------------------------
+   22. 后台表格：窄屏卡片化
+   后台在手机上用得不少：≤700px 把奖项/研学表拆成一条条卡片，
+   避免 8 列表格被压成“竖排文字”或只能横向拖动。
+   -------------------------------------------------------------------------- */
+@media (max-width: 700px) {
+  .db-admin-panel { overflow: visible; }
+
+  .db-admin-table-cards { display: block; min-width: 0; }
+
+  .db-admin-table-cards thead { display: none; }
+
+  .db-admin-table-cards tbody { display: block; }
+
+  .db-admin-table-cards tr {
+    display: block;
+    margin: 0 0 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--rf-border);
+    border-radius: 12px;
+    background: var(--rf-surface);
+  }
+
+  .db-admin-table-cards tr:last-child { margin-bottom: 0; }
+
+  .db-admin-table-cards td {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    width: auto !important;
+    padding: 2px 0;
+    border: 0;
+    white-space: normal;
+    font-size: .84rem;
+  }
+
+  .db-admin-table-cards td::before {
+    flex: 0 0 3.4em;
+    padding-top: 1px;
+    color: var(--rf-muted);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    content: attr(data-label);
+  }
+
+  .db-admin-table-cards td:nth-child(2) {
+    font-size: .92rem;
+    font-weight: 650;
+  }
+
+  .db-admin-table-cards td:nth-child(2)::before { padding-top: 2px; }
+
+  .db-admin-table-cards td.db-row-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--rf-border);
+  }
+
+  .db-admin-table-cards td.db-row-actions::before { display: none; }
+
+  .db-admin-table-cards td.db-row-actions .btn { flex: 1 1 auto; }
+}
+
+/* --------------------------------------------------------------------------
+   23. 后台状态徽章 + 行内操作按钮
+   原先徽章只有 nowrap，视觉上就是一段纯文本；小屏再被挤成竖排，
+   看起来像排版坏了。这里统一成胶囊 + 小号描边按钮。
+   -------------------------------------------------------------------------- */
+.db-admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--rf-success) 34%, transparent);
+  background: color-mix(in srgb, var(--rf-success) 11%, transparent);
+  color: color-mix(in srgb, var(--rf-success) 82%, var(--global-text-color));
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.db-admin-badge::before {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.db-admin-badge.is-draft {
+  border-color: color-mix(in srgb, var(--rf-warning) 42%, transparent);
+  background: color-mix(in srgb, var(--rf-warning) 13%, transparent);
+  color: color-mix(in srgb, var(--rf-warning) 84%, var(--global-text-color));
+}
+
+.db-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.db-row-actions .btn {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--rf-border-strong) !important;
+  border-radius: 8px;
+  background: var(--rf-surface) !important;
+  color: var(--global-text-color) !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.db-row-actions .btn:hover {
+  background: var(--rf-surface-strong) !important;
+  border-color: color-mix(in srgb, var(--rf-accent) 40%, var(--rf-border-strong));
+  transform: none;
+}
+
+.db-row-actions .btn.btn--danger,
+.db-row-actions .btn.is-danger {
+  border-color: color-mix(in srgb, var(--rf-danger) 36%, transparent);
+  color: var(--rf-danger) !important;
+}
+
+.db-row-actions .btn.btn--danger:hover,
+.db-row-actions .btn.is-danger:hover {
+  background: color-mix(in srgb, var(--rf-danger) 10%, transparent) !important;
+}
+
+/* 卡片模式下压掉表格投影和多余描边，只保留卡片本身 */
+@media (max-width: 700px) {
+  .db-admin-table-cards,
+  .db-admin-table-cards tbody {
+    border: 0 !important;
+    box-shadow: none !important;
+    background: none !important;
+  }
+
+  .db-admin-table-cards tr {
+    border: 1px solid var(--rf-border-strong);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--rf-black) 5%, transparent);
+  }
+
+  .db-admin-table-cards td {
+    border: 0 !important;
+    background: none !important;
+  }
+
+  /* 手机上「证明 / 置顶 / 线下」参考价值低，收起以保证一屏能看到 2–3 条 */
+  .db-admin-table-cards td:nth-child(4),
+  .db-admin-table-cards td:nth-child(5),
+  .db-admin-table-cards td:nth-child(6) { display: none; }
+
+  .db-admin-table-cards td:nth-child(2) { margin-bottom: 2px; }
+
+  .db-admin-table-cards td.db-row-actions .btn { flex: 1 1 30%; }
+}
+
+/* --------------------------------------------------------------------------
+   24. 后台表格：去掉主题自带的竖向分隔线
+   academicpages 的全局 td/th 带 border-right，叠加圆角卡片后右侧会出现
+   一条孤立的竖线和“表格没做完”的错觉，这里统一清掉。
+   -------------------------------------------------------------------------- */
+.db-admin-table {
+  border: 0 !important;
+  border-radius: 12px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.db-admin-table th,
+.db-admin-table td {
+  border-right: 0 !important;
+  border-left: 0 !important;
+}
+
+.db-admin-table thead th {
+  background: color-mix(in srgb, var(--rf-accent) 5%, var(--rf-surface));
+  border-bottom: 1px solid var(--rf-border);
+}
+
+.db-admin-table thead th:first-child { border-radius: 10px 0 0 0; }
+.db-admin-table thead th:last-child { border-radius: 0 10px 0 0; }
+
+.db-admin-table tbody tr:last-child td { border-bottom: 0; }
+
+@media (max-width: 700px) {
+  .db-admin-table { border-radius: 0; }
+  .db-admin-table-cards tr {
+    background: transparent;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   25. 后台表格：手机卡片最终版（网格排版）
+   一条记录 = 一张卡：日期 / 状态 → 标题 → 分类 → 操作，
+   标签文案由字段自带，不再占用左侧一列，卡片高度压缩到 ~150px。
+   -------------------------------------------------------------------------- */
+@media (max-width: 700px) {
+  .db-admin-panel { padding: 14px 12px; }
+
+  .db-admin-table-cards {
+    display: block;
+    min-width: 0 !important;
+    border: 0 !important;
+  }
+
+  .db-admin-table-cards thead { display: none; }
+
+  .db-admin-table-cards tbody {
+    display: block;
+    border: 0 !important;
+    background: none !important;
+  }
+
+  .db-admin-table-cards tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "date   status"
+      "title  title"
+      "cat    cat"
+      "act    act";
+    gap: 2px 10px;
+    margin: 0 0 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--rf-border-strong);
+    border-radius: 14px;
+    background: var(--rf-surface);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--rf-black) 5%, transparent);
+  }
+
+  .db-admin-table-cards tr:last-child { margin-bottom: 0; }
+  .db-admin-table-cards tr:hover { background: var(--rf-surface); }
+
+  .db-admin-table-cards td {
+    display: block;
+    width: auto !important;
+    padding: 0;
+    border: 0 !important;
+    background: none !important;
+    white-space: normal;
+    font-size: 0.84rem;
+  }
+
+  .db-admin-table-cards td::before { display: none; }
+
+  .db-admin-table-cards td:nth-child(1) {
+    grid-area: date;
+    color: var(--rf-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.9;
+  }
+
+  .db-admin-table-cards td:nth-child(2) {
+    grid-area: title;
+    margin: 2px 0 1px;
+    font-size: 0.95rem;
+    font-weight: 650;
+    line-height: 1.5;
+  }
+
+  .db-admin-table-cards td:nth-child(2) small {
+    display: inline-block;
+    margin-left: 6px;
+    color: var(--rf-muted);
+    font-size: 0.76rem;
+    font-weight: 500;
+  }
+
+  .db-admin-table-cards td:nth-child(3) {
+    grid-area: cat;
+    color: var(--rf-muted);
+    font-size: 0.76rem;
+    line-height: 1.7;
+  }
+
+  .db-admin-table-cards td:nth-child(7) {
+    grid-area: status;
+    align-self: center;
+    justify-self: end;
+  }
+
+  .db-admin-table-cards td:nth-child(4),
+  .db-admin-table-cards td:nth-child(5),
+  .db-admin-table-cards td:nth-child(6) { display: none; }
+
+  .db-admin-table-cards td.db-row-actions {
+    grid-area: act;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rf-border) !important;
+  }
+
+  .db-admin-table-cards td.db-row-actions .btn {
+    width: 100%;
+    min-height: 34px;
+    padding: 0 8px;
+    border-radius: 9px;
+    border: 1px solid color-mix(in srgb, var(--rf-accent) 22%, var(--rf-border-strong)) !important;
+    background: color-mix(in srgb, var(--rf-accent) 7%, var(--rf-surface)) !important;
+    font-size: 0.8rem;
+  }
+
+  .db-admin-table-cards td.db-row-actions .btn.btn--danger {
+    border: 1px solid color-mix(in srgb, var(--rf-danger) 30%, transparent) !important;
+    background: color-mix(in srgb, var(--rf-danger) 7%, var(--rf-surface)) !important;
+  }
+}
+
+/* 操作列与表头最后的白块：统一回表格底色 */
+.db-admin-table thead th {
+  background: color-mix(in srgb, var(--rf-accent) 5%, var(--rf-surface)) !important;
+}
+
+.db-admin-table td.db-row-actions {
+  background: transparent !important;
+}
+
+/* 荣誉表：没有等级时用淡色破折号占位，避免出现“空列” */
+.awards-level-empty {
+  color: color-mix(in srgb, var(--rf-muted) 55%, transparent);
+}
+
+/* 荣誉表：无等级的行用淡色破折号 */
+.db-level-empty {
+  color: color-mix(in srgb, var(--rf-muted) 60%, transparent);
 }

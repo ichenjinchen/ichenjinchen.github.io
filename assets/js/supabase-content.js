@@ -543,7 +543,7 @@ function renderAwards(categories, awards) {
             <td>${escapeHtml(row.display_date)}</td>
             <td>${escapeHtml(localized(row, "title"))}${row.is_offline ? `<span class="db-offline-label">${escapeHtml(text("offline"))}</span>` : ""}${localized(row, "description") ? `<div class="db-award-description">${escapeHtml(localized(row, "description"))}</div>` : ""}${proofGallery(row)}</td>
             <td>${escapeHtml(localized(row, "result"))}</td>
-            <td>${localized(row, "level") ? `<span class="db-level ${levelClass(localized(row, "level"))}">${escapeHtml(localized(row, "level"))}</span>` : ""}</td>
+            <td>${localized(row, "level") ? `<span class="db-level ${levelClass(localized(row, "level"))}">${escapeHtml(localized(row, "level"))}</span>` : '<span class="db-level-empty">—</span>'}</td>
           </tr>
         `).join("")}</tbody>
       </table>
