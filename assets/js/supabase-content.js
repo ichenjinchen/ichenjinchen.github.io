@@ -435,8 +435,59 @@ const HEADER_LINK_DEFS = [
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 1.5 8.5 12 14l10.5-5.5L12 3Z" fill="currentColor"/><path d="M5.5 11.2v4.3c0 2 2.9 3.6 6.5 3.6s6.5-1.6 6.5-3.6v-4.3L12 14.6l-6.5-3.4Z" fill="currentColor" opacity=".72"/><path d="M21.6 9v5.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
   },
   {
+    key: "linkedin",
+    label: "LinkedIn",
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 10.4V17M8 7.3v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11.8 17v-4.2c0-1.3 1-2.3 2.2-2.3s2.2 1 2.2 2.3V17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+  },
+  {
+    key: "x",
+    label: "X",
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4l14 16M19 4 13.5 10.6M5 20l5.6-6.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+  },
+  {
+    key: "codeforces",
+    label: "Codeforces",
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="12.5" width="4.2" height="7.5" rx="1" fill="currentColor"/><rect x="9.9" y="7" width="4.2" height="13" rx="1" fill="currentColor"/><rect x="15.8" y="9.8" width="4.2" height="10.2" rx="1" fill="currentColor"/></svg>'
+  },
+  {
+    key: "luogu",
+    label: "洛谷",
+    labelEn: "Luogu",
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.6 18.4 8.4 8.6l4.2 6.2 2.4-3.8 6.4 7.4H2.6Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="17" cy="6.4" r="1.7" fill="currentColor"/></svg>'
+  },
+  {
+    key: "leetcode",
+    label: "LeetCode",
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.4 6.6 3.8 12.2l5.6 5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.6 6.6l3.4 3.4c1 1 1 2.6 0 3.6l-2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M9.6 18.4h6.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
+  },
+  {
+    key: "zhihu",
+    label: "知乎",
+    labelEn: "Zhihu",
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 4.5h15a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-6.6l-4.4 3v-3H4.5A1.5 1.5 0 0 1 3 14.5V6a1.5 1.5 0 0 1 1.5-1.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.6 9h8.2M7.6 12.2h5.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
+  },
+  {
+    key: "bilibili",
+    label: "哔哩哔哩",
+    labelEn: "Bilibili",
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7.2" width="18" height="12.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.2 7.2 5.8 4M15.8 7.2 18.2 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M9 12.4v3.4M15 12.4v3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
+  },
+  {
+    key: "xiaohongshu",
+    label: "小红书",
+    labelEn: "Xiaohongshu",
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.6" y="3.6" width="14.8" height="16.8" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.2 3.6v16.8" stroke="currentColor" stroke-width="1.4"/><path d="M12.6 9.4c.6-1 1.9-1.2 2.6-.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12.6 14.2c.6-1 1.9-1.2 2.6-.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
+  },
+  {
+    key: "weibo",
+    label: "微博",
+    labelEn: "Weibo",
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.6 12.3c0-3.3 4.2-6.2 9.4-6.2s9.4 2.9 9.4 6.2-4.2 6.2-9.4 6.2-9.4-2.9-9.4-6.2Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12.3" r="3.1" fill="currentColor"/></svg>'
+  },
+  {
     key: "website",
     label: "个人网站",
+    labelEn: "Website",
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.4 12h17.2M12 3c2.4 2.4 3.6 5.4 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.4-3.6-9S9.6 5.4 12 3Z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>'
   }
 ];
@@ -452,7 +503,7 @@ function headerLinkChips(profile) {
     const item = links[def.key] || {};
     const url = String(item.url || "").trim();
     if (!item.visible || !url) return "";
-    const label = def.key === "website" && currentLanguage() === "en" ? "Website" : def.label;
+    const label = currentLanguage() === "en" ? (def.labelEn || def.label) : def.label;
     return `<a class="db-link-chip" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${def.icon}<span>${escapeHtml(label)}</span></a>`;
   }).filter(Boolean);
   return chips.length ? `<p class="db-link-chips">${chips.join("")}</p>` : "";

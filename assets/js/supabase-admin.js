@@ -89,13 +89,30 @@ if (app) {
     <label class="db-check"><span class="db-check-label"><input name="${name}" type="checkbox" ${checked ? "checked" : ""}>${label}</span></label>
   `;
 
-  // 顶部图标链接：一行「名称 + 网址 + 是否在首页显示」。
-  // 值仍然拆成独立的表单字段提交，saveRecord 里再拼成 header_links 这个 jsonb。
+  // 顶部图标链接：名称 + 网址 + 是否在首页显示。
+  // 列在这里的平台会预先出现在后台，没填网址的自动忽略，所以可以一次列全。
+  const LINK_PLATFORMS = [
+    ["github", "GitHub", "https://github.com/用户名"],
+    ["scholar", "Google Scholar", "https://scholar.google.com/citations?user=…"],
+    ["linkedin", "LinkedIn（领英）", "https://www.linkedin.com/in/用户名"],
+    ["x", "X（推特）", "https://x.com/用户名"],
+    ["codeforces", "Codeforces", "https://codeforces.com/profile/用户名"],
+    ["luogu", "洛谷", "https://www.luogu.com.cn/user/数字ID"],
+    ["leetcode", "力扣 LeetCode", "https://leetcode.cn/u/用户名"],
+    ["zhihu", "知乎", "https://www.zhihu.com/people/用户名"],
+    ["bilibili", "哔哩哔哩", "https://space.bilibili.com/数字UID"],
+    ["xiaohongshu", "小红书", "https://www.xiaohongshu.com/user/profile/用户ID"],
+    ["weibo", "微博", "https://weibo.com/u/数字UID"],
+    ["website", "个人网站", "https://example.com"]
+  ];
+
   const linkRow = (label, key, url, visible, placeholder) => `
-    <div class="db-link-row db-field-full">
-      <span class="db-link-name">${label}</span>
+    <div class="db-link-item">
+      <div class="db-link-item-head">
+        <span class="db-link-name">${label}</span>
+        <label class="db-check"><span class="db-check-label"><input name="link_${key}_visible" type="checkbox" ${visible ? "checked" : ""}>首页显示</span></label>
+      </div>
       <input name="link_${key}_url" type="url" value="${escapeHtml(url || "")}" placeholder="${escapeHtml(placeholder)}">
-      <label class="db-check"><span class="db-check-label"><input name="link_${key}_visible" type="checkbox" ${visible ? "checked" : ""}>首页显示</span></label>
     </div>
   `;
 
@@ -407,10 +424,10 @@ if (app) {
           ${field("生日显示", "birthday_label", siteProfile.birthday_label || "")}
           ${textarea("SEO 描述", "seo_description", siteProfile.seo_description || "")}
           <h3 class="db-form-section-title db-field-full">首页顶部图标链接</h3>
-          <p class="db-form-hint db-field-full">填网址，勾上「首页显示」就会在首页姓名下方出现一个小图标按钮；不勾就只保存在后台。</p>
-          ${linkRow("GitHub", "github", links.github?.url, links.github?.visible, "https://github.com/用户名")}
-          ${linkRow("Google Scholar", "scholar", links.scholar?.url, links.scholar?.visible, "https://scholar.google.com/citations?user=…")}
-          ${linkRow("个人网站", "website", links.website?.url, links.website?.visible, "https://example.com")}
+          <p class="db-form-hint db-field-full">常用平台都列好了，填网址再勾「首页显示」就会出现在首页姓名下方；空着或没勾的不显示，随时可以补。</p>
+          <div class="db-link-grid db-field-full">
+            ${LINK_PLATFORMS.map(([key, label, placeholder]) => linkRow(label, key, links[key]?.url, links[key]?.visible, placeholder)).join("")}
+          </div>
         </div>
         <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存基本资料</button></div>
       </form>
@@ -489,8 +506,8 @@ if (app) {
         </div>
         <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存</button><button class="btn btn--inverse" type="button" data-cancel="award">取消</button></div>
       </form>
-      <table class="db-admin-table db-admin-table-cards"><thead><tr><th>日期</th><th>名称</th><th>分类</th><th>证明</th><th>置顶</th><th>线下</th><th>状态</th><th>操作</th></tr></thead><tbody>
-        ${state.awards.sort((a, b) => (b.is_pinned - a.is_pinned) || String(b.sort_date || "").localeCompare(String(a.sort_date || ""))).map((row) => `<tr data-row-type="award" data-row-id="${escapeHtml(row.id)}"><td data-label="日期">${escapeHtml(row.display_date)}</td><td data-label="名称">${escapeHtml(row.title)}<br><small>${escapeHtml(row.result)}</small>${hasResumeFlag("award") && row.show_in_resume !== false ? '<span class="db-mini-badge">简历</span>' : ""}${hasGoldFlag() && row.highlight ? '<span class="db-mini-badge db-mini-badge--gold">金</span>' : ""}</td><td data-label="分类">${escapeHtml(categoryName(row.category_id))}</td><td data-label="证明">${proofCount(row) || "—"}</td><td data-label="置顶">${row.is_pinned ? "是" : "否"}</td><td data-label="线下">${row.is_offline ? "是" : "否"}</td><td data-label="状态">${publishBadge(row)}</td><td class="db-row-actions" data-label="操作"><button class="btn btn--small" type="button" data-edit="award" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-toggle-pin="award" data-id="${escapeHtml(row.id)}">${row.is_pinned ? "取消置顶" : "置顶"}</button> <button class="btn btn--small" type="button" data-delete="award" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
+      <table class="db-admin-table db-admin-table-cards"><thead><tr><th>日期</th><th>名称</th><th>分类</th><th>简历</th><th>金标</th><th>证明</th><th>置顶</th><th>线下</th><th>状态</th><th>操作</th></tr></thead><tbody>
+        ${state.awards.sort((a, b) => (b.is_pinned - a.is_pinned) || String(b.sort_date || "").localeCompare(String(a.sort_date || ""))).map((row) => `<tr data-row-type="award" data-row-id="${escapeHtml(row.id)}"><td data-label="日期">${escapeHtml(row.display_date)}</td><td data-label="名称">${escapeHtml(row.title)}<br><small>${escapeHtml(row.result)}</small></td><td data-label="分类">${escapeHtml(categoryName(row.category_id))}</td><td data-label="简历">${hasResumeFlag("award") && row.show_in_resume !== false ? '<span class="db-mini-badge" data-state="on">是</span>' : '<span class="db-mini-badge" data-state="off">否</span>'}</td><td data-label="金标">${hasGoldFlag() && row.highlight ? '<span class="db-mini-badge db-mini-badge--gold">是</span>' : '<span class="db-mini-badge" data-state="off">否</span>'}</td><td data-label="证明">${proofCount(row) || "—"}</td><td data-label="置顶">${row.is_pinned ? "是" : "否"}</td><td data-label="线下">${row.is_offline ? "是" : "否"}</td><td data-label="状态">${publishBadge(row)}</td><td class="db-row-actions" data-label="操作"><button class="btn btn--small" type="button" data-edit="award" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-toggle-pin="award" data-id="${escapeHtml(row.id)}">${row.is_pinned ? "取消置顶" : "置顶"}</button> <button class="btn btn--small" type="button" data-delete="award" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
       </tbody></table>
     `;
   }
@@ -854,7 +871,7 @@ if (app) {
     if (type === "site_profile") {
       // 顶部图标：三个 url 字段 + 三个勾，合成 header_links 一个 jsonb 入库
       const links = {};
-      ["github", "scholar", "website"].forEach((key) => {
+      LINK_PLATFORMS.map(([key]) => key).forEach((key) => {
         links[key] = {
           url: String(payload[`link_${key}_url`] || "").trim(),
           visible: data.has(`link_${key}_visible`)
