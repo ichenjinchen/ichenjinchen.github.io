@@ -76,8 +76,10 @@ function writeContentCache(key, data) {
 }
 function clearContentCache() {
   try {
-    Object.keys(window.localStorage).filter((key) => key.startsWith("sb")).forEach((key) => window.localStorage.removeItem(key));
-    Object.keys(sessionStorage).filter((key) => key.startsWith("sb")).forEach((key) => sessionStorage.removeItem(key));
+    // 只清自己的数据缓存（sb:v2:…）。Supabase 的登录态键是 "sb-<ref>-auth-token"，
+    // 用 "sb" 当条件会连登录态一起删掉。
+    Object.keys(window.localStorage).filter((key) => key.startsWith(CACHE_PREFIX)).forEach((key) => window.localStorage.removeItem(key));
+    Object.keys(sessionStorage).filter((key) => key.startsWith(CACHE_PREFIX)).forEach((key) => sessionStorage.removeItem(key));
   } catch { /* 忽略 */ }
 }
 

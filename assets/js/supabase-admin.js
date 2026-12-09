@@ -373,29 +373,19 @@ if (app) {
         <div class="db-form-grid">
           ${field("姓名", "name", siteProfile.name || "", "text", "required")}
           ${field("英文名", "english_name", siteProfile.english_name || "")}
-          ${field("学校 / 机构（基本资料和左侧栏）", "school", siteProfile.school || "")}
+          ${field("学校 / 机构", "school", siteProfile.school || "")}
           ${field("学校 / 机构（英文）", "school_en", siteProfile.school_en || "")}
           ${field("年级", "grade", siteProfile.grade || "")}
           ${field("年级（英文）", "grade_en", siteProfile.grade_en || "")}
           ${field("班级", "class_name", siteProfile.class_name || "")}
           ${field("班级（英文）", "class_name_en", siteProfile.class_name_en || "")}
-          ${field("所在地（基本资料和左侧栏）", "location", siteProfile.location || "")}
+          ${field("所在地", "location", siteProfile.location || "")}
           ${field("所在地（英文）", "location_en", siteProfile.location_en || "")}
-          ${field("邮箱（基本资料和左侧栏）", "email", siteProfile.email || "", "email")}
+          ${field("邮箱", "email", siteProfile.email || "", "email")}
           ${field("头像地址（支持站内路径或完整网址）", "avatar_url", siteProfile.avatar_url || "", "text", "placeholder=\"/images/portrait.png 或 https://...\"")}
           ${field("一句话简介", "short_tagline", siteProfile.short_tagline || "")}
           ${field("一句话简介（英文）", "short_tagline_en", siteProfile.short_tagline_en || "")}
           ${field("生日显示", "birthday_label", siteProfile.birthday_label || "")}
-          <h3 class="db-form-section-title db-field-full">左侧栏</h3>
-          ${field("显示名称", "sidebar_name", siteProfile.sidebar_name || "")}
-          ${field("显示名称（英文）", "sidebar_name_en", siteProfile.sidebar_name_en || "")}
-          ${field("侧栏头像（支持站内路径或完整网址）", "sidebar_avatar_url", siteProfile.sidebar_avatar_url || "/images/sidebar-avatar.png", "text", "placeholder=\"/images/sidebar-avatar.png 或 https://...\"")}
-          ${field("个性签名", "sidebar_pronouns", siteProfile.sidebar_pronouns || "")}
-          ${field("个性签名（英文）", "sidebar_pronouns_en", siteProfile.sidebar_pronouns_en || "")}
-          ${field("个人网站", "sidebar_website_url", siteProfile.sidebar_website_url || "", "text", "placeholder=\"https://example.com\"")}
-          ${field("GitHub 个人主页", "sidebar_github_url", siteProfile.sidebar_github_url || "", "text", "placeholder=\"https://github.com/用户名\" ")}
-          ${textarea("侧栏简介", "sidebar_bio", siteProfile.sidebar_bio || "")}
-          ${textarea("侧栏简介（英文）", "sidebar_bio_en", siteProfile.sidebar_bio_en || "")}
           ${textarea("SEO 描述", "seo_description", siteProfile.seo_description || "")}
         </div>
         <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存基本资料</button></div>
@@ -756,17 +746,37 @@ if (app) {
 
   function clearContentCache() {
     try {
-      // 前台把公开数据缓存在 localStorage，后台改完必须一起清掉，
+      // 前台把公开数据缓存在 localStorage（键名 sb:v2:<url>），后台改完必须一起清掉，
       // 否则前台刷新还会拿旧缓存（列表、条数之类的改动看起来"没生效"）。
-      Object.keys(localStorage).filter((key) => key.startsWith("sb")).forEach((key) => localStorage.removeItem(key));
-      Object.keys(sessionStorage).filter((key) => key.startsWith("sb")).forEach((key) => sessionStorage.removeItem(key));
+      // 注意只能清 "sb:" 开头的：Supabase 自己的登录态键是 "sb-<ref>-auth-token"，
+      // 用 "sb" 当条件会把它一起删掉，保存完就被踢下线（getUser() 返回 null）。
+      const isContentKey = (key) => key.startsWith("sb:") && !key.includes("auth-token");
+      Object.keys(localStorage).filter(isContentKey).forEach((key) => localStorage.removeItem(key));
+      Object.keys(sessionStorage).filter(isContentKey).forEach((key) => sessionStorage.removeItem(key));
     } catch { /* 忽略 */ }
+  }
+
+  async function getAdminUser() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) return session.user;
+    const { data } = await supabase.auth.getUser();
+    return data?.user || null;
+  }
+
+  async function refreshDashboard() {
+    const user = await getAdminUser();
+    if (!user) {
+      showLogin();
+      status("登录已过期，请重新登录。", "error");
+      return;
+    }
+    renderDashboard(user);
   }
 
   async function refreshAfterWrite() {
     clearContentCache();
     await loadData();
-    renderDashboard((await supabase.auth.getUser()).data.user);
+    await refreshDashboard();
   }
 
   async function saveRecord(type, form) {
@@ -850,7 +860,7 @@ if (app) {
     const result = await supabase.from(table).update({ is_pinned: !row.is_pinned }).eq("id", id);
     if (result.error) throw result.error;
     await loadData();
-    renderDashboard((await supabase.auth.getUser()).data.user);
+    await refreshDashboard();
     status(row.is_pinned ? "已取消置顶。" : "已置顶。", "success");
   }
 
@@ -875,20 +885,20 @@ if (app) {
         }
       } else if (target.dataset.tab) {
         state.tab = target.dataset.tab;
-        renderDashboard((await supabase.auth.getUser()).data.user);
+        await refreshDashboard();
       } else if (target.dataset.new) {
         state.editing[target.dataset.new] = {};
         state.tab = target.dataset.new;
-        renderDashboard((await supabase.auth.getUser()).data.user);
+        await refreshDashboard();
       } else if (target.dataset.cancel) {
         state.editing[target.dataset.cancel] = null;
-        renderDashboard((await supabase.auth.getUser()).data.user);
+        await refreshDashboard();
       } else if (target.dataset.edit) {
         const type = target.dataset.edit;
         const collection = type === "profile" ? state.profileSections : type === "category" ? state.categories : type === "award" ? state.awards : state.activities;
         state.editing[type] = collection.find((row) => row.id === target.dataset.id);
         state.tab = type;
-        renderDashboard((await supabase.auth.getUser()).data.user);
+        await refreshDashboard();
       } else if (target.dataset.delete) {
         if (window.confirm("确定删除这条内容吗？")) await deleteRecord(target.dataset.delete, target.dataset.id);
       } else if (target.dataset.toggleVisible) {
