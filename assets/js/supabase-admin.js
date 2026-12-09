@@ -458,9 +458,114 @@ if (app) {
     `;
   }
 
+  const PDF_API = "/api/pdf";
+
+  function formatPdfTime(iso) {
+    if (!iso) return "";
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return "";
+    const pad = (value) => String(value).padStart(2, "0");
+    return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function renderPdfMeta(meta) {
+    const node = app.querySelector("[data-pdf-meta]");
+    if (!node) return;
+    if (!meta) {
+      node.textContent = "读不到 PDF 状态，服务可能没起来。";
+      node.dataset.state = "error";
+      return;
+    }
+    const parts = [];
+    if (meta.pages) parts.push(`${meta.pages} 页`);
+    if (meta.bytes) parts.push(`${(meta.bytes / 1048576).toFixed(1)} MB`);
+    if (meta.generatedAt) parts.push(`更新于 ${formatPdfTime(meta.generatedAt)}`);
+    let text = parts.join(" · ") || "还没有生成过 PDF";
+    if (meta.building) text += " · 正在重建…";
+    else if (meta.stale) text += " · 内容有更新，建议重建";
+    node.textContent = text;
+    node.dataset.state = meta.building ? "building" : meta.stale ? "stale" : "fresh";
+  }
+
+  async function loadPdfMeta() {
+    try {
+      const response = await fetch(`${PDF_API}/a4/meta`, { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const meta = await response.json();
+      renderPdfMeta(meta);
+      return meta;
+    } catch (error) {
+      renderPdfMeta(null);
+      return null;
+    }
+  }
+
+  function pdfCard() {
+    return `
+      <section class="db-pdf-card">
+        <div>
+          <h2>A4 简历 PDF</h2>
+          <p class="db-pdf-card-meta" data-pdf-meta>读取中…</p>
+          <p class="db-pdf-card-hint">改了内容点一次重建，下载到的就是最新版；没改就不用点。</p>
+        </div>
+        <button class="btn btn--inverse" type="button" data-pdf-rebuild>重建 PDF</button>
+      </section>
+    `;
+  }
+
+  function pdfModal() {
+    return `
+      <div class="db-modal" data-pdf-modal hidden>
+        <div class="db-modal-box" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
+          <h3 id="pdf-modal-title">重建 A4 简历 PDF？</h3>
+          <p>会用当前最新内容重新生成一遍，大约 15–30 秒。重建期间别人下载到的还是旧文件，完成后自动换成新的。</p>
+          <div class="db-modal-actions">
+            <button class="btn btn--small" type="button" data-pdf-cancel>先不重建</button>
+            <button class="btn btn--inverse btn--small" type="button" data-pdf-confirm>开始重建</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  async function pollPdf() {
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+      const meta = await loadPdfMeta();
+      if (meta && !meta.building && !meta.stale) {
+        status(`PDF 已重建：${meta.pages} 页 · ${(meta.bytes / 1048576).toFixed(1)} MB`, "success");
+        return;
+      }
+    }
+    status("重建还在进行，过一会儿刷新看看。", "info");
+  }
+
+  async function rebuildPdf() {
+    const modal = app.querySelector("[data-pdf-modal]");
+    if (modal) modal.hidden = true;
+    const { data: { session } } = await supabase.auth.getSession();
+    renderPdfMeta({ building: true });
+    status("已提交重建，正在生成…（约 15–30 秒）", "info");
+    try {
+      const response = await fetch(`${PDF_API}/rebuild`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${session?.access_token || ""}` },
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
+      if (payload.message) status(payload.message, "info");
+      await pollPdf();
+    } catch (error) {
+      status(error.message || "重建失败", "error");
+      await loadPdfMeta();
+    }
+  }
+
   function renderDashboard(user) {
     app.innerHTML = `
       <div class="db-admin-toolbar"><strong>管理员：${escapeHtml(user.email || "")}</strong><button class="btn btn--inverse" type="button" data-signout>退出登录</button></div>
+      ${pdfCard()}
+      ${pdfModal()}
       <nav class="db-admin-tabs" aria-label="内容管理">
         ${[["profile", "个人描述"], ["award", "荣誉"], ["activity", "活动"], ["category", "分类"]].map(([key, label]) => `<button type="button" class="${state.tab === key ? "is-active" : ""}" data-tab="${key}">${label}</button>`).join("")}
       </nav>
@@ -470,6 +575,7 @@ if (app) {
       <section class="db-admin-panel" data-panel="category" ${state.tab === "category" ? "" : "hidden"}>${categoryPanel()}</section>
     `;
     refreshUploaders();
+    loadPdfMeta();
   }
 
   async function loadData() {
@@ -641,7 +747,10 @@ if (app) {
 
   app.addEventListener("click", async (event) => {
     const target = event.target.closest("button");
-    if (!target) return;
+    if (!target) {
+      if (event.target.matches?.("[data-pdf-modal]")) event.target.hidden = true;
+      return;
+    }
     try {
       if (target.dataset.tab) {
         state.tab = target.dataset.tab;
@@ -684,6 +793,14 @@ if (app) {
           setUploaderValues(node, uploaderValues(node).filter((_, i) => i !== index));
           status("已移除，记得点保存。", "info");
         }
+      } else if (target.dataset.pdfRebuild !== undefined) {
+        const modal = app.querySelector("[data-pdf-modal]");
+        if (modal) modal.hidden = false;
+      } else if (target.dataset.pdfCancel !== undefined) {
+        const modal = app.querySelector("[data-pdf-modal]");
+        if (modal) modal.hidden = true;
+      } else if (target.dataset.pdfConfirm !== undefined) {
+        await rebuildPdf();
       } else if (target.dataset.signout) {
         await supabase.auth.signOut();
         showLogin();

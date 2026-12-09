@@ -23,6 +23,7 @@ renderSiteFooter() 用 Supabase 里的最新 profile 覆盖（含内容更新时
       <p class="db-footer-meta">
         <span class="db-site-meta" data-data-updated data-footer-updated hidden>内容更新于 2026-10-20</span>
         <span class="db-site-meta" data-site-meta data-version="{{ site.site_version | escape }}" data-release-date="{{ site.release_date | date: '%Y-%m-%d %H:%M' }}">版本 {{ site.site_version }} · 上线 {{ site.release_date | date: "%Y-%m-%d %H:%M" }}</span>
+        <a class="db-footer-meta-link" href="{{ base_path }}/changelog/">版本记录</a>
       </p>
     </div>
     <div class="db-footer-side">

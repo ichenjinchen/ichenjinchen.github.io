@@ -3120,3 +3120,145 @@ body:has(.db-admin) .db-form-section-title {
   color: color-mix(in srgb, var(--rf-warning-base, #b8860b) 78%, var(--global-text-color)) !important;
   font-weight: 700;
 }
+
+/* --------------------------------------------------------------------------
+   27. 后台：A4 简历 PDF 重建卡片 + 二次确认弹窗
+   -------------------------------------------------------------------------- */
+.db-pdf-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--rf-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--rf-accent) 4%, transparent);
+}
+.db-pdf-card h2 {
+  margin: 0 0 3px;
+  font-size: .95rem;
+  font-weight: 700;
+}
+.db-pdf-card-meta {
+  margin: 0;
+  font-size: .8rem;
+  color: var(--rf-muted);
+  font-variant-numeric: tabular-nums;
+}
+.db-pdf-card-meta[data-state="stale"] { color: color-mix(in srgb, var(--rf-warning-base, #b8860b) 82%, var(--global-text-color)); }
+.db-pdf-card-meta[data-state="building"] { color: var(--rf-accent); }
+.db-pdf-card-hint {
+  margin: 3px 0 0;
+  font-size: .74rem;
+  color: var(--rf-muted);
+}
+.db-pdf-card .btn { flex: 0 0 auto; white-space: nowrap; }
+
+.db-modal[hidden] { display: none !important; }
+.db-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--rf-black) 52%, transparent);
+  backdrop-filter: blur(2px);
+}
+.db-modal-box {
+  width: min(440px, 100%);
+  padding: 20px 22px 16px;
+  border: 1px solid var(--rf-border);
+  border-radius: 14px;
+  background: var(--global-bg-color, #fff);
+  box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--rf-black) 60%, transparent);
+}
+.db-modal-box h3 {
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+}
+.db-modal-box p {
+  margin: 0 0 14px;
+  font-size: .84rem;
+  line-height: 1.65;
+  color: var(--rf-muted);
+}
+.db-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   28. 版本记录页 + 页脚入口
+   -------------------------------------------------------------------------- */
+.db-changelog {
+  display: grid;
+  gap: 12px;
+  max-width: 780px;
+}
+.db-release {
+  padding: 14px 16px;
+  border: 1px solid var(--rf-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--rf-accent) 3%, transparent);
+}
+.db-release.is-latest {
+  border-color: color-mix(in srgb, var(--rf-accent) 38%, var(--rf-border));
+  background: color-mix(in srgb, var(--rf-accent) 7%, transparent);
+}
+.db-release-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.db-release-version {
+  font-size: .95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+}
+.db-release-head time {
+  font-size: .76rem;
+  color: var(--rf-muted);
+  font-variant-numeric: tabular-nums;
+}
+.db-release-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 700;
+  color: var(--rf-accent);
+  background: color-mix(in srgb, var(--rf-accent) 14%, transparent);
+}
+.db-release ul {
+  margin: 0;
+  padding-left: 1.1em;
+  display: grid;
+  gap: 5px;
+}
+.db-release li {
+  font-size: .86rem;
+  line-height: 1.62;
+  color: var(--global-text-color);
+}
+.db-changelog-note {
+  margin: 2px 0 0;
+  font-size: .76rem;
+  color: var(--rf-muted);
+}
+.db-footer-meta-link {
+  margin-left: 6px;
+  font-size: inherit;
+  color: var(--rf-muted) !important;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--rf-muted) 45%, transparent);
+}
+.db-footer-meta-link:hover {
+  color: var(--rf-accent) !important;
+  border-bottom-color: color-mix(in srgb, var(--rf-accent) 60%, transparent);
+}

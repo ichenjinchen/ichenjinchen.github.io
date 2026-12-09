@@ -186,8 +186,8 @@ function renderHead(profile, sections) {
         <ul class="resume-contact">${contact.map((item) => `<li>${item}</li>`).join("")}</ul>
       </div>
       <div class="resume-head-qr">
-        <img src="/images/qr-home.png" alt="${lang() === "en" ? "Scan for online version" : "扫码看在线版"}" decoding="async">
-        <span>${lang() === "en" ? "Scan for online" : "扫码看在线版"}</span>
+        <img src="/images/qr-home.png" alt="${lang() === "en" ? "Scan for latest version" : "扫码查看最新版"}" decoding="async">
+        <span>${lang() === "en" ? "Scan for latest" : "扫码查看最新版"}</span>
       </div>
     </header>`;
 }
