@@ -20,16 +20,20 @@
 <link rel="dns-prefetch" href="{{ site.supabase.project_url }}"/>
 {% endif %}
 
+<!-- 圆软无衬线字体：Manrope（拉丁）+ Noto Sans SC（中文，接近微软雅黑的柔和观感），swap 不阻塞首屏 -->
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin/>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap"/>
+
 <!-- 样式分层：主题(main.css) → 配色 palettes.css → 设计 token tokens.css → 组件 → 覆盖层 -->
-<link rel="stylesheet" href="{{ base_path }}/assets/css/palettes.css?v=20261210-13"/>
-<link rel="stylesheet" href="{{ base_path }}/assets/css/tokens.css?v=20261210-13"/>
-<link rel="stylesheet" href="{{ base_path }}/assets/css/supabase-content.css?v=20261210-13"/>
-<link rel="stylesheet" href="{{ base_path }}/assets/css/refine.css?v=20261210-13"/>
+<link rel="stylesheet" href="{{ base_path }}/assets/css/palettes.css?v=20261210-14"/>
+<link rel="stylesheet" href="{{ base_path }}/assets/css/tokens.css?v=20261210-14"/>
+<link rel="stylesheet" href="{{ base_path }}/assets/css/supabase-content.css?v=20261210-14"/>
+<link rel="stylesheet" href="{{ base_path }}/assets/css/refine.css?v=20261210-14"/>
 {% if page.url == '/resume/' %}
-<link rel="stylesheet" href="{{ base_path }}/assets/css/resume.css?v=20261210-13"/>
+<link rel="stylesheet" href="{{ base_path }}/assets/css/resume.css?v=20261210-14"/>
 {% endif %}
 
-<script src="{{ base_path }}/assets/js/i18n.js?v=20261210-13"></script>
+<script src="{{ base_path }}/assets/js/i18n.js?v=20261210-14"></script>
 <meta name="supabase-project-url" content="{{ site.supabase.project_url | default: "" | escape }}"/>
 <meta name="supabase-publishable-key" content="{{ site.supabase.publishable_key | default: "" | escape }}"/>
 <script>

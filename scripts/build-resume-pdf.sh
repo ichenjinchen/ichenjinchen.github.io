@@ -45,7 +45,7 @@ trap 'kill "$SERVER_PID" 2>/dev/null || true; rm -rf "$WORK"' EXIT
 # Chrome 的 --print-to-pdf 在 load 事件就会出图，而简历数据是 load 之后异步取的，
 # 直接打印会只得到“正在生成简历…”的空页。
 for attempt in 1 2 3; do
-  "$CHROME" --headless=old --disable-gpu --virtual-time-budget=20000 \
+  "$CHROME" --headless=old --disable-gpu --user-data-dir="$WORK/dump-profile" --virtual-time-budget=20000 \
     --dump-dom "http://127.0.0.1:$PORT/resume/?print=1&cb=$(date +%s)" >"$WORK/rendered.html" 2>/dev/null
   if grep -q "data-resume-ready" "$WORK/rendered.html"; then break; fi
   echo "第 $attempt 次抓取未完成，重试…"

@@ -7,8 +7,8 @@
 
 :root {
   /* 字体与尺寸 ------------------------------------------------------------- */
-  --rf-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
-    "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --rf-font: "Manrope", "Noto Sans SC", "Microsoft YaHei", "微软雅黑", "PingFang SC",
+    "HarmonyOS Sans SC", "Hiragino Sans GB", -apple-system, sans-serif;
   --rf-masthead-height: 56px;
 
   --rf-radius-xs: 10px;

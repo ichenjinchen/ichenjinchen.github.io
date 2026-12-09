@@ -2477,16 +2477,16 @@ html[data-theme="dark"] {
 /* --------------------------------------------------------------------------
    26. 紧凑排版：整体行距与段落间距收一档，主要是“读长文不飘”
    -------------------------------------------------------------------------- */
-body { line-height: 1.56; }
+body { line-height: 1.5; }
 
 .page__content,
 .db-markdown {
-  line-height: 1.62;
+  line-height: 1.56;
 }
 
 .page__content p,
 .db-markdown p {
-  margin: 0 0 0.62em;
+  margin: 0 0 0.5em;
 }
 
 .db-profile-section { margin: 1.35rem 0; }

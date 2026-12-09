@@ -305,8 +305,14 @@
 .resume-section a { color: var(--paper-accent); text-decoration: none; }
 
 /* 个人概览：1.2.3.4 编号要点 */
+.resume-overview-lead {
+  margin: 0;
+  color: color-mix(in srgb, var(--paper-ink) 88%, var(--paper-muted));
+  font-size: 9.4pt;
+  line-height: 1.4;
+}
 .resume-overview-list {
-  margin: 5px 0 0;
+  margin: 2px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -317,20 +323,20 @@
   break-inside: avoid;
 }
 .resume-overview-item + .resume-overview-item {
-  margin-top: 2px;
+  margin-top: 0;
 }
 .resume-overview-no {
   color: var(--paper-gold);
   font-size: 9pt;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  line-height: 1.62;
+  line-height: 1.45;
 }
 .resume-overview-text {
   margin: 0 !important;
   color: color-mix(in srgb, var(--paper-ink) 84%, var(--paper-muted));
-  font-size: 9.6pt;
-  line-height: 1.58;
+  font-size: 9pt;
+  line-height: 1.4;
 }
 .resume-overview-text strong {
   margin-right: 6px;

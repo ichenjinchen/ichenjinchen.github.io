@@ -65,9 +65,10 @@ function sortByDateDesc(a, b) {
   return String(b.sort_date || b.display_date || "").localeCompare(String(a.sort_date || a.display_date || ""));
 }
 function sortRows(a, b) {
+  // 置顶优先；置顶内部按日期倒序（最新的重要奖项排最前），pin_order 仅作同月内的次序
   return (Number(b.is_pinned) - Number(a.is_pinned))
-    || (Number(a.pin_order || 1000) - Number(b.pin_order || 1000))
     || sortByDateDesc(a, b)
+    || (Number(a.pin_order || 1000) - Number(b.pin_order || 1000))
     || (Number(a.sort_order || 1000) - Number(b.sort_order || 1000));
 }
 
@@ -197,27 +198,31 @@ function digestText(value, max) {
   const parts = text.split(/(?<=[。！？；])/).filter(Boolean);
   let out = "";
   for (const part of parts) {
-    if (out && out.length + part.length > max) break;
+    if (out.length + part.length > max) break;
     out += part;
   }
-  if (!out) out = text.slice(0, max) + "…";
+  // 首句就超长时硬截到 max，保证每条概览只占一行
+  if (!out) out = text.slice(0, max - 1) + "…";
+  if (out.length > max) out = out.slice(0, max - 1) + "…";
   return out;
 }
 
 function renderSummary(sections, profile) {
   const overview = sectionOf(sections, "overview", "概览", "介绍");
-  const lead = overview ? localized(overview, "body_markdown") : localized(profile, "short_tagline");
+  const leadRaw = overview ? localized(overview, "body_markdown") : localized(profile, "short_tagline");
+  const lead = digestText(leadRaw, 58);
   const items = SUMMARY_ORDER.map(([key, title]) => {
     const section = sections.find((row) => row.section_key === key);
     if (!section) return null;
-    const body = digestText(localized(section, "body_markdown"), key === "family" ? 64 : 46);
+    // 每条控制在单行：可用字数 ≈ 50 减去标题长度，尽量保留关键数字与奖项
+    const body = digestText(localized(section, "body_markdown"), Math.max(20, 50 - title.length));
     return body ? { title, body } : null;
   }).filter(Boolean);
   if (!lead && !items.length) return "";
   return `
     <section class="resume-section">
       <h2>个人概览<small>Profile</small></h2>
-      ${lead ? renderMarkdown(lead) : ""}
+      ${lead ? `<p class="resume-overview-lead">${esc(lead)}</p>` : ""}
       ${items.length ? `<ol class="resume-overview-list">${items.map((item, index) => `
         <li class="resume-overview-item"><span class="resume-overview-no">${index + 1}</span><p class="resume-overview-text"><strong>${esc(item.title)}</strong>${esc(item.body)}</p></li>`).join("")}</ol>` : ""}
     </section>`;

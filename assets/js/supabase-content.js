@@ -627,16 +627,26 @@ function applyBundle(bundle) {
   renderAllContent();
 }
 
+// 后台刷新必须绕过缓存直连 Supabase，否则新增/修改的内容会被 7 天缓存挡住
+async function fetchPublishedRows(table, filters = {}) {
+  try {
+    return await fetchRows(rowsUrl(table, { ...filters, is_published: "eq.true" }));
+  } catch (error) {
+    if (/is_published/i.test(String(error?.message || ""))) return fetchRows(rowsUrl(table, filters));
+    throw error;
+  }
+}
+
 async function fetchBundle() {
-  const [profile, sections, awards, activities, awardCategories, activityCategories] = await Promise.all([
-    getSiteProfile(),
+  const [profileRows, sections, awards, activities, awardCategories, activityCategories] = await Promise.all([
+    fetchRows(rowsUrl("site_profile", { "id": "eq.1", limit: "1" })),
     fetchRows(rowsUrl("profile_sections", { "is_visible": "eq.true", order: "sort_order.asc" })),
-    selectPublished("awards", { "is_visible": "eq.true" }),
-    selectPublished("activities", { "is_visible": "eq.true" }),
+    fetchPublishedRows("awards", { "is_visible": "eq.true" }),
+    fetchPublishedRows("activities", { "is_visible": "eq.true" }),
     fetchRows(rowsUrl("categories", { "content_type": "eq.award", "is_visible": "eq.true", order: "sort_order.asc" })),
     fetchRows(rowsUrl("categories", { "content_type": "eq.activity", "is_visible": "eq.true", order: "sort_order.asc" }))
   ]);
-  return { profile: profile ? [profile] : [], sections, awards, activities, awardCategories, activityCategories };
+  return { profile: profileRows, sections, awards, activities, awardCategories, activityCategories };
 }
 
 async function loadContent() {

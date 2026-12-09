@@ -44,7 +44,7 @@ trap 'kill "$SERVER_PID" 2>/dev/null || true; rm -rf "$WORK"' EXIT
 
 # 幻灯片数据是 load 之后异步取 Supabase 渲染的，必须先抓到渲染完成的 DOM 再打印。
 for attempt in 1 2 3; do
-  "$CHROME" --headless=old --disable-gpu --virtual-time-budget=20000 \
+  "$CHROME" --headless=old --disable-gpu --user-data-dir="$WORK/dump-profile" --virtual-time-budget=20000 \
     --dump-dom "http://127.0.0.1:$PORT/$SRC_PAGE?cb=$(date +%s)" >"$WORK/rendered.html" 2>/dev/null
   if grep -q 'data-slides-settled' "$WORK/rendered.html"; then break; fi
   echo "第 $attempt 次抓取未完成，重试…"

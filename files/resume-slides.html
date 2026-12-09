@@ -445,8 +445,12 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
 
   /* ---------- 取数与缓存 ---------- */
   var TTL = 7 * 24 * 60 * 60 * 1000;
+  var FRESH = 5 * 60 * 1000;
 
   function cacheKey(url) { return "sb:" + url; }
+  function cacheTime(url) {
+    try { var e = JSON.parse(localStorage.getItem(cacheKey(url))); return e ? e.t : 0; } catch (e) { return 0; }
+  }
   function cacheGet(url) {
     try {
       var raw = localStorage.getItem(cacheKey(url));
@@ -460,10 +464,13 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
     try { localStorage.setItem(cacheKey(url), JSON.stringify({ t: Date.now(), d: data })); } catch (e) { /* 配额满就跳过 */ }
   }
 
-  function rows(table, filters) {
+  function rowUrl(table, filters) {
     var query = new URLSearchParams(Object.assign({ select: "*" }, filters || {}));
-    var url = CFG.url.replace(/\/$/, "") + "/rest/v1/" + table + "?" + query;
-    var cached = cacheGet(url);
+    return CFG.url.replace(/\/$/, "") + "/rest/v1/" + table + "?" + query;
+  }
+  function rows(table, filters, force) {
+    var url = rowUrl(table, filters);
+    var cached = force ? null : cacheGet(url);
     if (cached) return Promise.resolve(cached);
     return fetch(url, { headers: { apikey: CFG.key, Authorization: "Bearer " + CFG.key } })
       .then(function (r) {
@@ -526,9 +533,17 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
 
   function order(a, b) {
     return (Number(b.is_pinned) - Number(a.is_pinned)) ||
-      (Number(a.pin_order || 1000) - Number(b.pin_order || 1000)) ||
       dateKey(b).localeCompare(dateKey(a)) ||
+      (Number(a.pin_order || 1000) - Number(b.pin_order || 1000)) ||
       (Number(a.sort_order || 1000) - Number(b.sort_order || 1000));
+  }
+  // 封面亮点：等级优先，但「晋级 AIME / 国际」这类成果按国际级计，保证最新重磅奖能上封面
+  function awardWeight(row) {
+    var w = levelWeight(row.level);
+    var r = String(row.result || "") + " " + String(row.title || "");
+    if (/晋级|AIME|国际|international/i.test(r)) w = Math.max(w, 5);
+    else if (/全国|national/i.test(r)) w = Math.max(w, 4);
+    return w;
   }
 
   function levelWeight(text) {
@@ -626,7 +641,7 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
     /* S1 封面 */
     var coverAwards = awards.slice().sort(function (a, b) {
       return (Number(b.is_pinned) - Number(a.is_pinned)) ||
-        (levelWeight(b.level) - levelWeight(a.level)) ||
+        (awardWeight(b) - awardWeight(a)) ||
         dateKey(b).localeCompare(dateKey(a));
     }).slice(0, 6);
 
@@ -1091,15 +1106,20 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
     }
   }
 
-  Promise.all([
-    rows("site_profile", { id: "eq.1", limit: "1" }).then(function (r) { return r[0] || null; }),
-    rows("profile_sections", { is_visible: "eq.true", order: "sort_order.asc" }),
-    rows("awards", { is_visible: "eq.true", is_published: "eq.true" }),
-    rows("activities", { is_visible: "eq.true", is_published: "eq.true" }),
-    rows("categories", { content_type: "eq.award", is_visible: "eq.true", order: "sort_order.asc" }),
-    rows("categories", { content_type: "eq.activity", is_visible: "eq.true", order: "sort_order.asc" })
-  ]).then(function (result) {
-    var profile = result[0];
+  var SPECS = [
+    ["site_profile", { id: "eq.1", limit: "1" }],
+    ["profile_sections", { is_visible: "eq.true", order: "sort_order.asc" }],
+    ["awards", { is_visible: "eq.true", is_published: "eq.true" }],
+    ["activities", { is_visible: "eq.true", is_published: "eq.true" }],
+    ["categories", { content_type: "eq.award", is_visible: "eq.true", order: "sort_order.asc" }],
+    ["categories", { content_type: "eq.activity", is_visible: "eq.true", order: "sort_order.asc" }]
+  ];
+  function loadAll(force) {
+    return Promise.all(SPECS.map(function (spec) { return rows(spec[0], spec[1], force); }));
+  }
+  var lastResult = null;
+  function applyResult(result) {
+    var profile = result[0] && result[0][0] ? result[0][0] : (Array.isArray(result[0]) ? null : result[0]);
     var awards = result[2] || [];
     var activities = result[3] || [];
     var updatedAt = [profile].concat(result[1] || [], awards, activities)
@@ -1123,6 +1143,25 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
 
     if (initialSlide > 0) go(initialSlide);
     done();
+  }
+
+  // 先用缓存秒开，超过 5 分钟再后台直连 Supabase 刷新；数据有变才重渲染（保留当前页）
+  function refreshIfStale() {
+    var oldest = Math.min.apply(null, SPECS.map(function (spec) { return cacheTime(rowUrl(spec[0], spec[1])) || Infinity; }));
+    if (Date.now() - oldest <= FRESH) return;
+    loadAll(true).then(function (fresh) {
+      if (JSON.stringify(fresh) === JSON.stringify(lastResult)) return;
+      lastResult = fresh;
+      var keep = idx;
+      applyResult(fresh);
+      go(Math.min(keep, slides.length - 1));
+    }).catch(function () { /* 刷新失败保留缓存内容 */ });
+  }
+
+  loadAll(false).then(function (result) {
+    lastResult = result;
+    applyResult(result);
+    refreshIfStale();
   }).catch(fail);
 })();
 </script>
