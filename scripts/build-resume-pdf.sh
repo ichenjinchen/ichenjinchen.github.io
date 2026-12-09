@@ -41,6 +41,22 @@ echo "==> 等待简历渲染完成"
 WORK="$(mktemp -d -t resume-pdf.XXXXXX)"
 trap 'kill "$SERVER_PID" 2>/dev/null || true; rm -rf "$WORK"' EXIT
 
+# 先把「生成时间」写进 resume-pdf.json：PDF 页脚读的就是这个值，
+# 等打印完再写的话，页脚会显示上一次构建的时间。
+GENERATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+python3 - "$SITE_DIR/files/resume-pdf.json" "$GENERATED_AT" <<'PY'
+import json, os, sys
+path, generated = sys.argv[1:3]
+data = {}
+if os.path.isfile(path):
+    try:
+        data = json.load(open(path, encoding="utf-8"))
+    except Exception:
+        data = {}
+data.update({"file": "resume-jinchen-chen.pdf", "generatedAt": generated})
+json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+PY
+
 # 先把渲染完成后的 DOM 抓下来，去掉脚本后再打印：
 # Chrome 的 --print-to-pdf 在 load 事件就会出图，而简历数据是 load 之后异步取的，
 # 直接打印会只得到“正在生成简历…”的空页。
@@ -132,7 +148,6 @@ except Exception:
 PY
 )"
 BYTES="$(wc -c <"$OUT" | tr -d ' ')"
-GENERATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 python3 - "$SITE_DIR/files/resume-pdf.json" "$PAGES" "$BYTES" "$GENERATED_AT" <<'PY'
 import json, sys
