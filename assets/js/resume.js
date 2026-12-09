@@ -151,7 +151,7 @@ function renderHead(profile) {
     .filter(Boolean).join(" · ");
   const avatar = profile.avatar_url || "/images/portrait.png";
   const contact = [
-    `<a class="resume-contact-home" href="https://ichenjinchen.ai2x.site/">${lang() === "en" ? "Portfolio" : "个人主页"} · ichengjinchen.ai2x.site</a>`,
+    `<a class="resume-contact-home" href="https://ichenjinchen.ai2x.site/">${lang() === "en" ? "Portfolio" : "个人主页"} · ichenjinchen.ai2x.site</a>`,
     profile.email ? `<a href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>` : "",
     localized(profile, "location")
   ].filter(Boolean);
@@ -512,12 +512,58 @@ function initPrintMode() {
   document.querySelector("[data-resume-print]")?.addEventListener("click", () => window.print());
 }
 
-window.addEventListener("site-language-change", () => render().catch(() => {}));
+window.addEventListener("site-language-change", () => { if (paperRendered) render().catch(() => {}); });
+
+// —— 视图切换：纸质简历 / 幻灯片 ——
+// 纸质版要拉数据并分页，比较重；如果直接打开 #slides，就等用户切回来再渲染。
+let paperRendered = false;
+function ensurePaper() {
+  if (paperRendered) return;
+  paperRendered = true;
+  render().catch((error) => {
+    if (!doc) return;
+    doc.innerHTML = `<p class="resume-loading">简历加载失败：${esc(error.message)}</p>`;
+    const state = document.querySelector("[data-resume-pdf-state]");
+    if (state) { state.textContent = "加载失败"; state.className = "db-pdf-state is-error"; }
+  });
+}
+
+const viewButtons = [...document.querySelectorAll("[data-resume-view]")];
+const viewPanels = {
+  paper: document.querySelector('[data-resume-panel="paper"]'),
+  slides: document.querySelector('[data-resume-panel="slides"]')
+};
+const slidesFrame = document.querySelector("[data-resume-slides]");
+
+function setResumeView(view, { updateHash = true } = {}) {
+  const target = view === "slides" ? "slides" : "paper";
+  viewButtons.forEach((button) => {
+    const active = button.dataset.resumeView === target;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  Object.entries(viewPanels).forEach(([key, panel]) => { if (panel) panel.hidden = key !== target; });
+  if (target === "slides") {
+    if (slidesFrame && !slidesFrame.getAttribute("src")) slidesFrame.src = slidesFrame.dataset.src;
+  } else {
+    ensurePaper();
+  }
+  if (updateHash) {
+    const url = target === "slides" ? `${location.pathname}${location.search}#slides` : `${location.pathname}${location.search}`;
+    history.replaceState(null, "", url);
+  }
+}
+
+viewButtons.forEach((button) => button.addEventListener("click", () => setResumeView(button.dataset.resumeView)));
+// 幻灯片 iframe 首次加载时，浏览器可能还没算好高度，补发一次 resize 让内部重新适配
+slidesFrame?.addEventListener("load", () => {
+  try { slidesFrame.contentWindow.dispatchEvent(new Event("resize")); } catch { /* 跨域就算了 */ }
+});
+document.querySelector("[data-resume-slides-full]")?.addEventListener("click", () => {
+  if (slidesFrame?.requestFullscreen) slidesFrame.requestFullscreen().catch(() => {});
+});
+window.addEventListener("hashchange", () => setResumeView(location.hash === "#slides" ? "slides" : "paper", { updateHash: false }));
 
 initPrintMode();
-render().catch((error) => {
-  if (!doc) return;
-  doc.innerHTML = `<p class="resume-loading">简历加载失败：${esc(error.message)}</p>`;
-  const state = document.querySelector("[data-resume-pdf-state]");
-  if (state) { state.textContent = "加载失败"; state.className = "db-pdf-state is-error"; }
-});
+const wantsSlides = location.hash === "#slides" || new URLSearchParams(location.search).get("view") === "slides";
+setResumeView(wantsSlides ? "slides" : "paper", { updateHash: false });

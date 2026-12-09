@@ -158,7 +158,7 @@
 .resume-head .resume-name span { color: rgba(255, 255, 255, .72); }
 .resume-head .resume-role { color: rgba(255, 255, 255, .9); }
 .resume-head .resume-contact { color: rgba(255, 255, 255, .78); }
-.resume-head .resume-contact li + li::before { color: rgba(255, 255, 255, .45); }
+.resume-head .resume-contact li:not(:last-child)::after { color: rgba(255, 255, 255, .45); }
 .resume-head .resume-contact a { color: inherit; }
 .resume-head .resume-contact-home {
   border-color: rgba(255, 255, 255, .38);
@@ -214,7 +214,7 @@
   align-items: center;
   white-space: nowrap;
 }
-.resume-contact li + li::before {
+.resume-contact li:not(:last-child)::after {
   margin: 0 7px;
   color: var(--paper-faint);
   content: "·";
@@ -613,5 +613,154 @@ html[data-print="1"] .resume-doc {
   /* 窄屏：地点与邮箱压成一行，站点地址在浏览器地址栏已有，省一行 */
   .resume-contact { flex-wrap: wrap; row-gap: 2px; }
   .resume-contact li { white-space: nowrap; }
-  .resume-contact li + li::before { content: "·"; margin: 0 6px; }
+  .resume-contact li:not(:last-child)::after { content: "·"; margin: 0 6px; }
+}
+
+/* --------------------------------------------------------------------------
+   10. 视图切换：纸质简历 / 幻灯片
+   -------------------------------------------------------------------------- */
+.resume-viewbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 0 0 16px;
+}
+
+.resume-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--rf-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rf-surface) 70%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.resume-seg-btn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 650;
+  letter-spacing: .01em;
+  color: var(--rf-muted);
+  background: transparent;
+  transition: color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.resume-seg-btn:hover { color: var(--rf-text); }
+
+.resume-seg-btn.is-active {
+  color: var(--rf-text);
+  background: var(--rf-surface);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--rf-black) 12%, transparent), 0 6px 18px -12px color-mix(in srgb, var(--rf-black) 45%, transparent);
+}
+
+.resume-viewbar-actions { display: flex; gap: 8px; }
+
+.resume-viewbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--rf-border);
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--rf-muted) !important;
+  text-decoration: none !important;
+  transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.resume-viewbar-link:hover {
+  color: var(--rf-accent) !important;
+  border-color: color-mix(in srgb, var(--rf-accent) 42%, transparent);
+  background: color-mix(in srgb, var(--rf-accent) 7%, transparent);
+}
+
+.resume-slides-frame {
+  position: relative;
+  /* 16:10：给幻灯片底部的翻页条留出高度，画面才能铺满宽度 */
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--rf-border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #E7EBF1;
+  box-shadow: 0 20px 50px -34px color-mix(in srgb, var(--rf-black) 55%, transparent);
+}
+
+.resume-slides-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.resume-slides-full {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 7px 14px;
+  border: 1px solid color-mix(in srgb, #fff 30%, transparent);
+  border-radius: 999px;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 650;
+  color: #fff;
+  background: color-mix(in srgb, #0E2742 72%, transparent);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease;
+}
+
+.resume-slides-full:hover {
+  background: color-mix(in srgb, #0E2742 88%, transparent);
+  transform: translateY(-1px);
+}
+
+.resume-slides .resume-tip { margin-top: 10px; }
+
+@media (max-width: 700px) {
+  /* 窄屏给页面留一点边，卡片不要贴屏幕边 */
+  .resume-page { padding: 4px 14px 36px; }
+  .resume-viewbar { gap: 8px; }
+  .resume-seg { width: 100%; }
+  .resume-seg-btn { flex: 1; text-align: center; padding: 8px 10px; }
+  .resume-viewbar-actions { width: 100%; }
+  .resume-viewbar-link { flex: 1; justify-content: center; }
+  .resume-slides-frame { aspect-ratio: 4 / 3; border-radius: 12px; }
+}
+
+@media print {
+  .resume-viewbar,
+  .resume-panel[data-resume-panel="slides"] { display: none !important; }
+}
+
+/* 手机上内嵌 16:9 幻灯片会被压得很小，改成一张入口卡，直接全屏打开 */
+.resume-slides-mobile { display: none; }
+
+@media (max-width: 700px) {
+  .resume-slides-frame { aspect-ratio: auto; background: var(--rf-surface); }
+  .resume-slides-frame iframe,
+  .resume-slides-full { display: none; }
+  .resume-slides-mobile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 320px;
+    padding: 26px 18px 24px;
+    text-align: center;
+  }
+  .resume-slides-mobile p { margin: 0; color: var(--rf-muted); font-size: .84rem; }
+  .resume-slides-mobile small { color: var(--rf-subtle); font-size: .74rem; }
+  .resume-slides-mobile-actions { display: flex; gap: 8px; }
+  .resume-slides .resume-tip { display: none; }
 }

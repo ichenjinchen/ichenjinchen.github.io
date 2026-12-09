@@ -50,31 +50,40 @@ function escapeHtml(value) {
 }
 
 // 同一次浏览会话里缓存公开数据，来回切页不再重复跨洋请求（后台保存时会清空）
-const CONTENT_CACHE_TTL = 60 * 1000;
-function readContentCache(key) {
+// 数据缓存：localStorage 存一周，进站先用缓存立刻渲染，网络数据回来后静默替换。
+// 原来是 sessionStorage + 60 秒，超过一分钟再切页就要重新等一次跨洋请求，这就是“卡顿”的来源。
+const CONTENT_CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
+const CONTENT_CACHE_FRESH = 5 * 60 * 1000;
+function readCacheEntry(key) {
   try {
-    const raw = sessionStorage.getItem(key);
+    const store = window.localStorage;
+    const raw = store.getItem(key);
     if (!raw) return null;
     const entry = JSON.parse(raw);
     if (!entry || Date.now() - entry.t > CONTENT_CACHE_TTL) return null;
-    return entry.d;
+    return entry;
   } catch { return null; }
 }
+function readContentCache(key) {
+  const entry = readCacheEntry(key);
+  return entry ? entry.d : null;
+}
 function writeContentCache(key, data) {
-  try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data })); } catch { /* 配额满就算了 */ }
+  try { window.localStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data })); } catch { /* 配额满就算了 */ }
 }
 function clearContentCache() {
   try {
+    Object.keys(window.localStorage).filter((key) => key.startsWith("sb:")).forEach((key) => window.localStorage.removeItem(key));
     Object.keys(sessionStorage).filter((key) => key.startsWith("sb:")).forEach((key) => sessionStorage.removeItem(key));
   } catch { /* 忽略 */ }
 }
 
-async function selectRows(table, filters = {}) {
+function rowsUrl(table, filters = {}) {
   const query = new URLSearchParams({ select: "*", ...filters });
-  const url = `${config.projectUrl.replace(/\/$/, "")}/rest/v1/${table}?${query}`;
-  const cacheKey = `sb:${url}`;
-  const cached = readContentCache(cacheKey);
-  if (cached) return cached;
+  return `${config.projectUrl.replace(/\/$/, "")}/rest/v1/${table}?${query}`;
+}
+
+async function fetchRows(url) {
   const response = await fetch(url, {
     headers: {
       apikey: config.publishableKey,
@@ -83,8 +92,15 @@ async function selectRows(table, filters = {}) {
   });
   if (!response.ok) throw new Error(`Supabase 请求失败（${response.status}）：${await response.text()}`);
   const data = await response.json();
-  writeContentCache(cacheKey, data);
+  writeContentCache(`sb:${url}`, data);
   return data;
+}
+
+async function selectRows(table, filters = {}) {
+  const url = rowsUrl(table, filters);
+  const cached = readContentCache(`sb:${url}`);
+  if (cached) return cached;
+  return fetchRows(url);
 }
 
 // 只取“已发布”的内容。迁移 SQL 尚未执行时（is_published 列还不存在）自动回退，
@@ -660,31 +676,72 @@ function renderPresentation(profile, sections, awards, activities, awardCategori
   target.tabIndex = 0;
 }
 
+const CONTENT_SPECS = [
+  { key: "profile", table: "site_profile", filters: { "id": "eq.1", limit: "1" } },
+  { key: "sections", table: "profile_sections", filters: { "is_visible": "eq.true", order: "sort_order.asc" } },
+  { key: "awards", table: "awards", filters: { "is_visible": "eq.true", is_published: "eq.true" } },
+  { key: "activities", table: "activities", filters: { "is_visible": "eq.true", is_published: "eq.true" } },
+  { key: "awardCategories", table: "categories", filters: { "content_type": "eq.award", "is_visible": "eq.true", order: "sort_order.asc" } },
+  { key: "activityCategories", table: "categories", filters: { "content_type": "eq.activity", "is_visible": "eq.true", order: "sort_order.asc" } }
+];
+
+// 从 localStorage 拼出完整数据包；任一张表缺失就当作没有缓存。
+function readBundleFromCache() {
+  const data = {};
+  let oldest = Infinity;
+  for (const spec of CONTENT_SPECS) {
+    const entry = readCacheEntry(`sb:${rowsUrl(spec.table, spec.filters)}`);
+    if (!entry) return null;
+    data[spec.key] = entry.d;
+    oldest = Math.min(oldest, entry.t);
+  }
+  return { data, fresh: Date.now() - oldest < CONTENT_CACHE_FRESH };
+}
+
+function applyBundle(bundle) {
+  const profile = Array.isArray(bundle.profile) ? bundle.profile[0] || null : bundle.profile;
+  const awards = (bundle.awards || []).slice().sort(sortByDateDesc);
+  const activities = (bundle.activities || []).slice().sort(sortByDateDesc);
+  renderedContent = {
+    profile,
+    sections: bundle.sections || [],
+    awards,
+    activities,
+    awardCategories: bundle.awardCategories || [],
+    activityCategories: bundle.activityCategories || []
+  };
+  setDataUpdatedAt([profile, bundle.sections, awards, activities, bundle.awardCategories, bundle.activityCategories]);
+  renderAllContent();
+}
+
+async function fetchBundle() {
+  const [profile, sections, awards, activities, awardCategories, activityCategories] = await Promise.all([
+    getSiteProfile(),
+    fetchRows(rowsUrl("profile_sections", { "is_visible": "eq.true", order: "sort_order.asc" })),
+    selectPublished("awards", { "is_visible": "eq.true" }),
+    selectPublished("activities", { "is_visible": "eq.true" }),
+    fetchRows(rowsUrl("categories", { "content_type": "eq.award", "is_visible": "eq.true", order: "sort_order.asc" })),
+    fetchRows(rowsUrl("categories", { "content_type": "eq.activity", "is_visible": "eq.true", order: "sort_order.asc" }))
+  ]);
+  return { profile: profile ? [profile] : [], sections, awards, activities, awardCategories, activityCategories };
+}
+
 async function loadContent() {
   if (!page) return;
   if (!config.projectUrl || !config.publishableKey) return;
-  const [profiles, visibleSections, visibleAwards, visibleActivities, awardCategories, activityCategories] = await Promise.all([
-    getSiteProfile(),
-    selectRows("profile_sections", { "is_visible": "eq.true", order: "sort_order.asc" }),
-    selectPublished("awards", { "is_visible": "eq.true" }),
-    selectPublished("activities", { "is_visible": "eq.true" }),
-    selectRows("categories", { "content_type": "eq.award", "is_visible": "eq.true", order: "sort_order.asc" }),
-    selectRows("categories", { "content_type": "eq.activity", "is_visible": "eq.true", order: "sort_order.asc" })
-  ]);
-  const profile = profiles;
-  visibleAwards.sort(sortByDateDesc);
-  visibleActivities.sort(sortByDateDesc);
-  renderedContent = {
-    profile,
-    sections: visibleSections || [],
-    awards: visibleAwards || [],
-    activities: visibleActivities || [],
-    awardCategories: awardCategories || [],
-    activityCategories: activityCategories || []
-  };
-  setDataUpdatedAt([profile, visibleSections, visibleAwards, visibleActivities, awardCategories, activityCategories]);
-  renderAllContent();
-  setStatus("");
+  const cached = readBundleFromCache();
+  if (cached) {
+    applyBundle(cached.data);
+    setStatus("");
+    if (cached.fresh) return;
+  }
+  try {
+    const fresh = await fetchBundle();
+    if (!cached || JSON.stringify(fresh) !== JSON.stringify(cached.data)) applyBundle(fresh);
+    setStatus("");
+  } catch (error) {
+    if (!cached) throw error;
+  }
 }
 
 loadSidebarProfile();

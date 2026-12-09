@@ -2473,3 +2473,41 @@ html[data-theme="dark"] {
     mask-image: linear-gradient(to right, #000 88%, transparent 100%);
   }
 }
+
+/* --------------------------------------------------------------------------
+   26. 紧凑排版：整体行距与段落间距收一档，主要是“读长文不飘”
+   -------------------------------------------------------------------------- */
+body { line-height: 1.56; }
+
+.page__content,
+.db-markdown {
+  line-height: 1.62;
+}
+
+.page__content p,
+.db-markdown p {
+  margin: 0 0 0.62em;
+}
+
+.db-profile-section { margin: 1.35rem 0; }
+.db-category { margin: 1.15rem 0 1.5rem; }
+
+.db-profile-section h2 + p,
+.db-category h2 + p { margin-top: 0.35rem; }
+
+.db-activity-description { line-height: 1.55 !important; }
+
+.db-awards-table td:nth-child(2),
+table.awards-table td:nth-child(2) { line-height: 1.48; }
+
+.timeline-title { line-height: 1.4; }
+
+.db-presentation-markdown { line-height: 1.6; }
+.db-presentation-markdown p { margin: 0.35rem 0; }
+
+.db-overview-lede,
+.db-page-intro { line-height: 1.6; }
+
+/* 卡片里的日期/说明这类小字，行高稍微松一点更好读 */
+.db-feature-card p,
+.db-activity-card p { line-height: 1.55; }

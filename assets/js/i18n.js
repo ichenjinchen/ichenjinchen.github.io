@@ -232,6 +232,19 @@
 
   const text = (key, fallback = "") => translations[currentLanguage]?.[key] || fallback || key;
 
+  // 文案口吻统一：中文描述不用“他 / 我”这类代称，句子能省主语就省，
+  // 确实需要指代时直接写“陈瑾辰”。这里做一次兜底，后台同一条内容无需重复改。
+  const COPY_FIXES = [
+    [/他热爱数学、编程与创造/g, "热爱数学、编程与创造"],
+    [/和睦的家庭氛围培养了他乐观钻研的态度，也让他立志成为对国家与社会有用的人。/g,
+      "和睦的家庭氛围，养成了乐观钻研的态度，也立下成为对国家与社会有用之人的志向。"]
+  ];
+  const polishCopy = (value) => {
+    let text = String(value ?? "");
+    for (const [pattern, replacement] of COPY_FIXES) text = text.replace(pattern, replacement);
+    return text.replace(/(^|[。！？；，\n])\s*[他她](?=[\u4e00-\u9fa5])/g, (match, lead) => lead);
+  };
+
   const localized = (row, field, fallback = "") => {
     if (!row) return fallback;
     if (currentLanguage === "en") {
@@ -239,7 +252,7 @@
       if (english) return english;
     }
     const value = String(row[field] ?? "").trim();
-    return value || fallback;
+    return polishCopy(value) || fallback;
   };
 
   const setLanguageLabel = () => {

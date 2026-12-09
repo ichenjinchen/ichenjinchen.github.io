@@ -36,5 +36,5 @@ main:
     i18n_key: navResume
 
   - title: "演示"
-    url: /presentation/
+    url: /resume/#slides
     i18n_key: navPresentation
