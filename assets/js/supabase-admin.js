@@ -134,12 +134,12 @@ if (app) {
 
   // 文件上传区：真正的值仍然放在隐藏的 textarea 里（每行一个路径），
   // 这样表单提交和原有的 saveRecord 逻辑都不用改。
-  function uploader({ name, label, values = [], kind, accept = "image/*", hint = "" }) {
+  function uploader({ name, label, values = [], kind, accept = "image/*", hint = "", multiple = true }) {
     return `
-      <div class="db-upload db-field-full" data-uploader data-kind="${kind}">
+      <div class="db-upload db-field-full" data-uploader data-kind="${kind}" ${multiple ? "" : 'data-single="1"'}>
         <div class="db-upload-head"><span>${label}</span><small>${hint}</small></div>
         <label class="db-upload-drop">
-          <input type="file" accept="${accept}" multiple data-upload-input>
+          <input type="file" accept="${accept}" ${multiple ? "multiple" : ""} data-upload-input>
           <span>选择文件，或把文件拖到这里</span>
         </label>
         <div class="db-upload-thumbs" data-upload-thumbs></div>
@@ -221,7 +221,7 @@ if (app) {
     try {
       const uploaded = [];
       for (const file of files) uploaded.push(await uploadAsset(node.dataset.kind, file));
-      setUploaderValues(node, [...uploaderValues(node), ...uploaded]);
+      setUploaderValues(node, node.dataset.single === "1" ? [uploaded[uploaded.length - 1]] : [...uploaderValues(node), ...uploaded]);
       status("上传完成，记得点保存生效。", "success");
     } catch (error) {
       status(formatSupabaseError(error), "error");
@@ -381,14 +381,14 @@ if (app) {
     return `
       <form data-form="profile">
         <div class="db-form-grid">
-    <div class="db-form-grid">
     ${field("区块 key", "section_key", record.section_key || "")}
     ${field("标题", "title", record.title || "")}
     ${field("标题（英文）", "title_en", record.title_en || "")}
     ${field("副标题", "subtitle", record.subtitle || "")}
     ${field("副标题（英文）", "subtitle_en", record.subtitle_en || "")}
     ${field("排序", "sort_order", record.sort_order ?? 100, "number")}
-    ${field("图片地址", "image_url", record.image_url || "")}
+    ${uploader({ name: "image_url", label: "右侧配图（首页身份卡照片）", kind: "sections", values: record.image_url ? [record.image_url] : [], hint: "只保留一张；上传到 Supabase 存储后点保存生效", multiple: false })}
+    ${field("或粘贴图片链接（可选）", "image_url_text", /^https?:\/\//i.test(record.image_url || "") ? record.image_url : "", "text", 'placeholder="https://..."')}
     ${checkbox("显示", "is_visible", record.is_visible !== false)}
     ${hasResumeFlag("profile") ? checkbox("上简历（A4 / PDF）", "show_in_resume", record.show_in_resume !== false) : resumeFlagHint("profile")}
     ${markdownField("Markdown 内容", "body_markdown", record.body_markdown || "")}
@@ -418,7 +418,10 @@ if (app) {
           ${field("所在地", "location", siteProfile.location || "")}
           ${field("所在地（英文）", "location_en", siteProfile.location_en || "")}
           ${field("邮箱", "email", siteProfile.email || "", "email")}
-          ${field("头像地址（支持站内路径或完整网址）", "avatar_url", siteProfile.avatar_url || "", "text", "placeholder=\"/images/portrait.png 或 https://...\"")}
+          <div class="db-avatar-field db-field-full">
+            ${uploader({ name: "avatar_url", label: "头像", kind: "avatar", values: siteProfile.avatar_url ? [siteProfile.avatar_url] : [], hint: "建议正方形，会自动压到长边 1600 的 WebP", multiple: false })}
+            ${field("或粘贴头像链接（可选）", "avatar_url_text", /^https?:\/\//i.test(siteProfile.avatar_url || "") ? siteProfile.avatar_url : "", "text", 'placeholder="https://..."')}
+          </div>
           ${field("一句话简介", "short_tagline", siteProfile.short_tagline || "")}
           ${field("一句话简介（英文）", "short_tagline_en", siteProfile.short_tagline_en || "")}
           ${field("生日显示", "birthday_label", siteProfile.birthday_label || "")}
@@ -838,7 +841,14 @@ if (app) {
         .split("\n").map((value) => value.trim()).filter(Boolean);
     }
     ["sort_order", "pin_order"].forEach((key) => { if (key in payload) payload[key] = Number(payload[key] || 1000); });
-    if (type === "profile") payload.section_type = payload.image_url ? "rich_text_image" : "rich_text";
+    if (type === "profile") {
+      // 配图：手填链接优先，其次用上传的最后一张；两者都空 = 回到默认图
+      const uploads = String(payload.image_url || "").split("\n").map((value) => value.trim()).filter(Boolean);
+      const manual = String(payload.image_url_text || "").trim();
+      payload.image_url = manual || uploads[uploads.length - 1] || "";
+      delete payload.image_url_text;
+      payload.section_type = payload.image_url ? "rich_text_image" : "rich_text";
+    }
     if (type === "activity") payload.image_paths = (payload.image_paths || "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean);
     if (type === "resume_summary") {
       const body = String(payload.body_markdown || "").trim();
@@ -869,6 +879,10 @@ if (app) {
       return;
     }
     if (type === "site_profile") {
+      const avatarUploads = String(payload.avatar_url || "").split("\n").map((value) => value.trim()).filter(Boolean);
+      const avatarManual = String(payload.avatar_url_text || "").trim();
+      payload.avatar_url = avatarManual || avatarUploads[avatarUploads.length - 1] || "";
+      delete payload.avatar_url_text;
       // 顶部图标：三个 url 字段 + 三个勾，合成 header_links 一个 jsonb 入库
       const links = {};
       LINK_PLATFORMS.map(([key]) => key).forEach((key) => {
