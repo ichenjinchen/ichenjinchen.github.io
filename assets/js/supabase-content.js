@@ -421,6 +421,43 @@ function mergeStudyTourCategories(categories, activities) {
 // 后台 Markdown 编辑器复用同一套渲染，保证预览和线上显示一致
 window.renderSiteMarkdown = renderMarkdown;
 
+// 首页姓名下方的图标链接（GitHub / Google Scholar / 个人网站），
+// 数据来自 site_profile.header_links：{github:{url,visible}, scholar:{...}, website:{...}}
+const HEADER_LINK_DEFS = [
+  {
+    key: "github",
+    label: "GitHub",
+    icon: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" fill="currentColor"/></svg>'
+  },
+  {
+    key: "scholar",
+    label: "Google Scholar",
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 1.5 8.5 12 14l10.5-5.5L12 3Z" fill="currentColor"/><path d="M5.5 11.2v4.3c0 2 2.9 3.6 6.5 3.6s6.5-1.6 6.5-3.6v-4.3L12 14.6l-6.5-3.4Z" fill="currentColor" opacity=".72"/><path d="M21.6 9v5.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+  },
+  {
+    key: "website",
+    label: "个人网站",
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.4 12h17.2M12 3c2.4 2.4 3.6 5.4 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.4-3.6-9S9.6 5.4 12 3Z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>'
+  }
+];
+
+function headerLinkChips(profile) {
+  let links = profile?.header_links;
+  if (!links) return "";
+  if (typeof links === "string") {
+    try { links = JSON.parse(links); } catch { return ""; }
+  }
+  if (!links || typeof links !== "object") return "";
+  const chips = HEADER_LINK_DEFS.map((def) => {
+    const item = links[def.key] || {};
+    const url = String(item.url || "").trim();
+    if (!item.visible || !url) return "";
+    const label = def.key === "website" && currentLanguage() === "en" ? "Website" : def.label;
+    return `<a class="db-link-chip" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${def.icon}<span>${escapeHtml(label)}</span></a>`;
+  }).filter(Boolean);
+  return chips.length ? `<p class="db-link-chips">${chips.join("")}</p>` : "";
+}
+
 function renderProfileSummary(profile, sections = []) {
   const target = document.querySelector("[data-profile-summary]");
   if (!target || !profile) return;
@@ -438,6 +475,7 @@ function renderProfileSummary(profile, sections = []) {
         <h1>${escapeHtml(displayName || "陈瑾辰")}${profile.english_name && currentLanguage() !== "en" ? `<small>${escapeHtml(profile.english_name)}</small>` : ""}</h1>
         <p class="db-overview-meta">${metaBits.map((item) => `<span>${escapeHtml(item)}</span>`).join("")}</p>
         ${localized(profile, "short_tagline") ? `<p class="db-overview-tagline">${escapeHtml(localized(profile, "short_tagline"))}</p>` : ""}
+        ${headerLinkChips(profile)}
       </div>
       <img class="db-overview-feature-image" src="${escapeHtml(overviewImage)}" alt="${escapeHtml(text("guitarAlt", "弹吉他"))}">
     </div>

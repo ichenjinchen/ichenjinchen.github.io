@@ -3886,3 +3886,71 @@ body > .db-content-status.db-admin-toast.is-visible { transform: translate(0, 0)
   [data-admin-app] .db-md-body { grid-template-columns: 1fr; }
   [data-admin-app] .db-md-preview { border-left: 0; border-top: 1px solid var(--rf-glass-border); }
 }
+
+/* --------------------------------------------------------------------------
+   38. 首页顶部图标链接 + 后台链接行
+   -------------------------------------------------------------------------- */
+.db-link-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .7rem 0 0 !important;
+}
+
+.db-link-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .28rem .62rem;
+  border: 1px solid var(--rf-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rf-surface, transparent) 70%, transparent);
+  color: var(--rf-muted);
+  font-size: .78rem;
+  line-height: 1.2;
+  text-decoration: none !important;
+  transition: color .18s var(--rf-ease), border-color .18s var(--rf-ease), transform .18s var(--rf-ease);
+}
+
+.db-link-chip svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.db-link-chip:hover,
+.db-link-chip:focus-visible {
+  color: var(--rf-accent);
+  border-color: color-mix(in srgb, var(--rf-accent) 55%, transparent);
+  transform: translateY(-1px);
+}
+
+/* 后台：一行「名称 + 网址 + 是否显示」 */
+[data-admin-app] .db-link-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .6rem;
+  padding: .35rem 0;
+}
+
+[data-admin-app] .db-link-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--rf-ink-2, inherit);
+}
+
+[data-admin-app] .db-link-row input[type="url"] {
+  width: 100%;
+}
+
+[data-admin-app] .db-link-row .db-check {
+  margin: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  [data-admin-app] .db-link-row { grid-template-columns: 1fr; align-items: stretch; }
+  [data-admin-app] .db-link-name { font-size: 11px; }
+}

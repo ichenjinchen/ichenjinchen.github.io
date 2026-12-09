@@ -89,6 +89,24 @@ if (app) {
     <label class="db-check"><span class="db-check-label"><input name="${name}" type="checkbox" ${checked ? "checked" : ""}>${label}</span></label>
   `;
 
+  // 顶部图标链接：一行「名称 + 网址 + 是否在首页显示」。
+  // 值仍然拆成独立的表单字段提交，saveRecord 里再拼成 header_links 这个 jsonb。
+  const linkRow = (label, key, url, visible, placeholder) => `
+    <div class="db-link-row db-field-full">
+      <span class="db-link-name">${label}</span>
+      <input name="link_${key}_url" type="url" value="${escapeHtml(url || "")}" placeholder="${escapeHtml(placeholder)}">
+      <label class="db-check"><span class="db-check-label"><input name="link_${key}_visible" type="checkbox" ${visible ? "checked" : ""}>首页显示</span></label>
+    </div>
+  `;
+
+  // header_links 是 jsonb：{github:{url,visible}, scholar:{...}, website:{...}}
+  // PostgREST 通常直接返回对象，个别情况下是字符串，这里都兜住。
+  function parseHeaderLinks(value) {
+    if (!value) return {};
+    if (typeof value === "object") return value;
+    try { return JSON.parse(value) || {}; } catch { return {}; }
+  }
+
   // 带说明文字的勾选项：说明直接挂在框下面，省得用户猜这个勾是干什么的
   const checkboxHinted = (label, name, checked, hint) => `
     <label class="db-check db-field-full">
@@ -367,6 +385,7 @@ if (app) {
 
   function profilePanel() {
     const siteProfile = state.siteProfile || {};
+    const links = parseHeaderLinks(siteProfile.header_links);
     return `
       <div class="db-admin-toolbar"><h2>基本资料</h2></div>
       <form data-form="site_profile">
@@ -387,6 +406,11 @@ if (app) {
           ${field("一句话简介（英文）", "short_tagline_en", siteProfile.short_tagline_en || "")}
           ${field("生日显示", "birthday_label", siteProfile.birthday_label || "")}
           ${textarea("SEO 描述", "seo_description", siteProfile.seo_description || "")}
+          <h3 class="db-form-section-title db-field-full">首页顶部图标链接</h3>
+          <p class="db-form-hint db-field-full">填网址，勾上「首页显示」就会在首页姓名下方出现一个小图标按钮；不勾就只保存在后台。</p>
+          ${linkRow("GitHub", "github", links.github?.url, links.github?.visible, "https://github.com/用户名")}
+          ${linkRow("Google Scholar", "scholar", links.scholar?.url, links.scholar?.visible, "https://scholar.google.com/citations?user=…")}
+          ${linkRow("个人网站", "website", links.website?.url, links.website?.visible, "https://example.com")}
         </div>
         <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存基本资料</button></div>
       </form>
@@ -828,6 +852,17 @@ if (app) {
       return;
     }
     if (type === "site_profile") {
+      // 顶部图标：三个 url 字段 + 三个勾，合成 header_links 一个 jsonb 入库
+      const links = {};
+      ["github", "scholar", "website"].forEach((key) => {
+        links[key] = {
+          url: String(payload[`link_${key}_url`] || "").trim(),
+          visible: data.has(`link_${key}_visible`)
+        };
+        delete payload[`link_${key}_url`];
+        delete payload[`link_${key}_visible`];
+      });
+      payload.header_links = links;
       const result = await supabase.from("site_profile").update(payload).eq("id", 1);
       if (result.error) throw result.error;
     } else if (type === "profile") {
