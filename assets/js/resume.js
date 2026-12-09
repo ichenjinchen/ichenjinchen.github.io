@@ -12,6 +12,20 @@ const config = {
   publishableKey: document.querySelector('meta[name="supabase-publishable-key"]')?.content || ""
 };
 
+const SUPABASE_URL = document.querySelector('meta[name="supabase-project-url"]')?.content || "";
+// 后台现在可以把头像 / 配图传到 Supabase 存储，这里的路径要翻成公网地址
+const assetUrl = (value) => {
+  const path = String(value || "").trim();
+  if (!path) return "";
+  if (/^https?:\/\//i.test(path)) return path;
+  if (path.startsWith("/") && !path.startsWith("//")) return path;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(path)) return "";
+  const bucket = "resume-assets";
+  const relative = path.startsWith(`${bucket}/`) ? path.slice(bucket.length + 1) : path;
+  if (!SUPABASE_URL) return path;
+  return `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/${bucket}/${relative.split("/").map(encodeURIComponent).join("/")}`;
+};
+
 const esc = (value) => String(value ?? "")
   .replaceAll("&", "&amp;")
   .replaceAll("<", "&lt;")
@@ -170,7 +184,7 @@ function renderHead(profile, sections) {
   const meta = [localized(profile, "school"), localized(profile, "grade"), localized(profile, "class_name"), localized(profile, "location")]
     .filter(Boolean).join(" · ");
   const tags = headTags(profile, sections);
-  const avatar = profile.avatar_url || "/images/portrait.png";
+  const avatar = assetUrl(profile.avatar_url) || "/images/portrait.png";
   const contact = [
     `<a class="resume-contact-home" href="https://ichenjinchen.ai2x.site/">${lang() === "en" ? "Portfolio" : "个人主页"} · ichenjinchen.ai2x.site</a>`,
     profile.email ? `<a href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>` : "",

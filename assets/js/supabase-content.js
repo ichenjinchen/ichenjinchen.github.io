@@ -141,6 +141,9 @@ function assetUrl(value) {
 
 const isPdfPath = (url) => /\.pdf(?:$|[?#])/i.test(String(url || ""));
 
+// 简历页等其它脚本也要把 storage 路径翻成公网地址
+window.siteAssetUrl = assetUrl;
+
 function proofItems(row) {
   const stored = Array.isArray(row.certificate_paths) ? row.certificate_paths : [];
   const legacy = String(row.certificate_url || "").trim();
@@ -381,6 +384,12 @@ function renderMarkdown(value) {
 }
 
 function findSection(sections, ...keys) {
+  // 先按 section_key 精确匹配：模糊匹配会把「review/简历概览」之类的行抢走
+  // （sort_order 更小的 resume_summary 标题里也含「概览」，曾经因此取错区块）。
+  const exact = sections.find((section) => keys.some(
+    (key) => String(section.section_key || "").toLowerCase() === key.toLowerCase()
+  ));
+  if (exact) return exact;
   return sections.find((section) => keys.some((key) => {
     const value = `${section.section_key} ${section.title}`.toLowerCase();
     return value.includes(key.toLowerCase());
@@ -513,11 +522,11 @@ function renderProfileSummary(profile, sections = []) {
   const target = document.querySelector("[data-profile-summary]");
   if (!target || !profile) return;
   const overview = findSection(sections, "overview", "概览", "介绍");
-  const overviewImage = overview?.image_url || "/images/gitar1.png";
+  const overviewImage = overview?.image_url ? assetUrl(overview.image_url) : "/images/gitar1.png";
   const displayName = currentLanguage() === "en"
     ? (profile.english_name || profile.name)
     : profile.name;
-  const avatar = profile.avatar_url || "/images/portrait.png";
+  const avatar = assetUrl(profile.avatar_url) || "/images/portrait.png";
   const metaBits = [localized(profile, "school"), localized(profile, "grade"), localized(profile, "class_name"), localized(profile, "location")].filter(Boolean);
   target.innerHTML = `
     <div class="db-overview-identity">

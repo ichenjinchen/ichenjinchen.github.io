@@ -4008,3 +4008,23 @@ body > .db-content-status.db-admin-toast.is-visible { transform: translate(0, 0)
 @media (max-width: 900px) {
   .db-overview-identity .db-overview-feature-image { height: 150px; }
 }
+
+/* --------------------------------------------------------------------------
+   40. 页脚「管理」入口：默认几乎隐形，悬停才显形
+   -------------------------------------------------------------------------- */
+.db-footer-admin {
+  margin-left: 6px;
+  padding-left: 6px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--rf-muted) 55%, transparent) !important;
+  text-decoration: none;
+  border-left: 1px solid color-mix(in srgb, var(--rf-muted) 22%, transparent);
+  transition: color 0.18s ease;
+}
+
+.db-footer-admin:hover,
+.db-footer-admin:focus-visible {
+  color: var(--rf-accent) !important;
+  text-decoration: none;
+}
