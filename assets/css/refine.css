@@ -2462,3 +2462,14 @@ html[data-theme="dark"] {
 .db-level-empty {
   color: color-mix(in srgb, var(--rf-muted) 60%, transparent);
 }
+
+/* 手机端：空等级不显示占位，避免卡片右上角出现孤零零的破折号 */
+@media (max-width: 700px) {
+  .db-level-empty { display: none; }
+
+  /* 分类条超出可横向滑动时，右缘用渐隐提示还有内容 */
+  .db-category-nav {
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+  }
+}
