@@ -51,8 +51,12 @@
   --paper-line: color-mix(in srgb, var(--palette-ink) 13%, var(--rf-white));
   --paper-wash: color-mix(in srgb, var(--palette-ink) 4.5%, var(--rf-white));
   --paper-accent: color-mix(in srgb, var(--palette-ink) 82%, var(--rf-black));
-  --paper-gold: color-mix(in srgb, var(--palette-hi) 86%, var(--rf-black));
+  --paper-gold: color-mix(in srgb, var(--palette-hi) 82%, var(--rf-black));
+  /* 标题用的强调色：保留配色色相，压到能印在白纸上的深度 */
+  --paper-head: color-mix(in srgb, var(--palette-ink) 72%, var(--palette-hi) 28%);
+  --paper-head-line: color-mix(in srgb, var(--paper-head) 34%, var(--rf-white));
 
+  position: relative;
   box-sizing: border-box;
   width: 210mm;
   max-width: 100%;
@@ -68,6 +72,70 @@
   print-color-adjust: exact;
 }
 
+/* 屏幕分页：doc 变成一叠纸的容器，纸张样式交给 .resume-sheet */
+.resume-doc.is-paginated {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.resume-sheet {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 210mm;
+  max-width: 100%;
+  min-height: 297mm;
+  padding: 15mm 16mm 13mm;
+  overflow: hidden;
+  border: 1px solid var(--paper-line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  box-shadow: 0 18px 46px -30px color-mix(in srgb, var(--rf-black) 55%, transparent);
+}
+.resume-doc.is-paginated .resume-sheet {
+  height: 297mm;
+}
+.resume-sheet-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 纸张顶部的配色识别条（每页都有，像信笺抬头） */
+.resume-doc::before,
+.resume-sheet::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3mm;
+  background: linear-gradient(90deg, var(--paper-head), var(--paper-gold) 62%, color-mix(in srgb, var(--paper-gold) 0%, transparent));
+  content: "";
+}
+.resume-sheet-num {
+  position: absolute;
+  right: 16mm;
+  bottom: 6mm;
+  color: var(--paper-faint);
+  font-size: 7.4pt;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .12em;
+}
+
 /* --------------------------------------------------------------------------
    3. 抬头
    -------------------------------------------------------------------------- */
@@ -77,7 +145,7 @@
   gap: 18px;
   align-items: center;
   padding-bottom: 12px;
-  border-bottom: 2px solid var(--paper-ink);
+  border-bottom: 2px solid var(--paper-head);
 }
 .resume-eyebrow {
   margin: 0 0 3px;
@@ -130,6 +198,14 @@
   content: "·";
 }
 .resume-contact a { color: inherit; text-decoration: none; }
+.resume-contact-home {
+  padding: 1px 8px;
+  border: 1px solid color-mix(in srgb, var(--paper-head) 30%, var(--rf-white));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper-head) 7%, var(--paper));
+  color: var(--paper-head) !important;
+  font-weight: 700;
+}
 
 .resume-avatar {
   width: 84px;
@@ -146,7 +222,7 @@
    -------------------------------------------------------------------------- */
 .resume-section {
   margin: 0;
-  padding: 12px 0 0;
+  padding: 10px 0 0;
 }
 .resume-section + .resume-section {
   margin-top: 4px;
@@ -155,27 +231,39 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin: 0 0 7px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--paper-line);
-  color: var(--paper-ink);
+  margin: 0 0 6px;
+  padding: 4px 8px 4px 9px;
+  border-bottom: 1px solid var(--paper-head-line);
+  border-left: 3px solid var(--paper-head);
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--paper-head) 10%, var(--paper)), color-mix(in srgb, var(--paper-head) 3%, var(--paper)) 68%, transparent);
+  color: var(--paper-head);
   font-size: 12pt;
   font-weight: 800;
   letter-spacing: .02em;
 }
 .resume-section h2 small {
   margin-left: auto;
-  color: var(--paper-faint);
+  color: color-mix(in srgb, var(--paper-head) 46%, var(--rf-white));
   font-size: 7.5pt;
   font-weight: 700;
   letter-spacing: .14em;
   text-transform: uppercase;
 }
+.resume-cont {
+  padding: 1px 5px;
+  border: 1px solid var(--paper-line);
+  border-radius: 3px;
+  color: var(--paper-faint);
+  font-size: 7pt;
+  font-weight: 600;
+  letter-spacing: .08em;
+}
 .resume-section h2::before {
   width: 6px;
   height: 6px;
   flex: 0 0 auto;
-  background: var(--paper-gold);
+  background: var(--paper-head);
   content: "";
   transform: translateY(-1px) rotate(45deg);
 }
@@ -238,15 +326,19 @@
 
 /* 荣誉：日期 / 奖项 / 结果 */
 .resume-honor-group {
-  margin: 0 0 7px;
+  margin: 0 0 5px;
 }
 .resume-honor-group:last-child { margin-bottom: 0; }
 .resume-honor-title {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  margin: 0 0 2px;
-  color: var(--paper-accent);
+  margin: 0 0 3px;
+  padding: 2px 8px;
+  border-left: 2px solid var(--paper-head);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--paper-head) 7%, var(--paper));
+  color: var(--paper-head);
   font-size: 9pt;
   font-weight: 800;
   letter-spacing: .04em;
@@ -262,7 +354,7 @@
   grid-template-columns: 58px minmax(0, 1fr) auto;
   gap: 4px 10px;
   align-items: baseline;
-  padding: 3px 0;
+  padding: 2px 0;
   border-bottom: 1px dotted var(--paper-line);
   break-inside: avoid;
 }
@@ -301,17 +393,62 @@
   font-size: 8.2pt;
 }
 
-/* 页脚：选择器带上 .resume-doc，压过主题的 html[data-theme="dark"] footer 规则 */
+/* 页脚：个人主页标签 + 二维码。选择器带上 .resume-doc，压过主题的 footer 规则 */
 .resume-doc .resume-foot {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 12px;
+  align-items: center;
   justify-content: space-between;
-  margin-top: 14px;
+  margin-top: 8px;
   padding-top: 6px;
-  border-top: 1px solid var(--paper-line);
-  color: color-mix(in srgb, var(--palette-ink) 68%, var(--rf-white));
+  border-top: 2px solid var(--paper-head-line);
+  color: var(--paper-muted);
   font-size: 8.4pt;
+}
+.resume-foot-copy { min-width: 0; }
+.resume-doc .resume-foot-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  margin: 0 0 2px;
+  color: var(--paper-head);
+  font-size: 9pt;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.resume-foot-title small {
+  color: var(--paper-muted);
+  font-size: 8pt;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.resume-doc .resume-foot-meta {
+  margin: 0;
+  color: var(--paper-faint);
+  font-size: 7.8pt;
+  line-height: 1.55;
+}
+.resume-doc .resume-foot-qr {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  margin: 0;
+}
+.resume-foot-qr img {
+  display: block;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--paper-line);
+  border-radius: 4px;
+  background: #fff;
+}
+.resume-foot-qr figcaption {
+  color: var(--paper-faint);
+  font-size: 6.8pt;
+  letter-spacing: .08em;
 }
 .resume-doc .resume-foot a { color: inherit; text-decoration: none; }
 
@@ -355,23 +492,45 @@
     margin: 0;
     padding: 0;
   }
+  /* 分页视图：每张 .resume-sheet 正好一页 A4，页边距由纸张内边距提供 */
   .resume-doc {
-    width: 210mm;
+    width: auto;
     min-height: 0;
     margin: 0;
-    padding: 14mm 15mm 12mm;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .resume-doc.is-paginated {
+    display: block;
+  }
+  .resume-doc:not(.is-paginated) {
+    width: 210mm;
+    padding: 15mm 16mm 13mm;
+    background: var(--paper);
+  }
+  .resume-sheet {
+    width: 210mm;
+    height: 297mm;
+    min-height: 0;
+    margin: 0;
     border: 0;
     border-radius: 0;
     box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+  .resume-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
   }
   .resume-head,
   .resume-honor-group,
   .resume-row,
   .resume-foot {
     break-inside: avoid;
-  }
-  .resume-foot {
-    break-before: avoid;
   }
   .resume-section h2 {
     break-after: avoid;
@@ -430,8 +589,7 @@ html[data-print="1"] .resume-doc {
     margin-top: 1px;
   }
   /* 窄屏：地点与邮箱压成一行，站点地址在浏览器地址栏已有，省一行 */
-  .resume-contact { flex-wrap: nowrap; }
+  .resume-contact { flex-wrap: wrap; row-gap: 2px; }
   .resume-contact li { white-space: nowrap; }
   .resume-contact li + li::before { content: "·"; margin: 0 6px; }
-  .resume-contact li:last-child { display: none; }
 }

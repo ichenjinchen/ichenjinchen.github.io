@@ -23,10 +23,6 @@ main:
   # - title: "Blog Posts"
   #   url: /year-archive/
     
-  - title: "概览"
-    url: /
-    i18n_key: navOverview
-
   - title: "荣誉"
     url: /honors/
     i18n_key: navHonors

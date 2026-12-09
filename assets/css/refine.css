@@ -172,6 +172,8 @@ li {
   transform: scaleX(1);
 }
 
+.greedy-nav .visible-links > li.db-mobile-home { display: none; }
+
 .masthead__menu-item--lg a {
   padding-left: 0.1rem;
   font-size: 1.02rem;
@@ -1912,15 +1914,12 @@ html[data-theme="dark"] .db-award-pinned {
   .page__title { margin-bottom: 10px; }
   #main { gap: 16px; }
 
-  /* 顶部导航：5 个入口 + 3 个快捷按钮在 390 下必须放得下，品牌名让位给“概览” */
+  /* 顶部导航：品牌名让位给“概览”，4 个入口 + 3 个快捷按钮在 390 下放得下 */
   .greedy-nav .visible-links > li.masthead__menu-item--lg { display: none; }
-  /* 品牌名隐藏后，由“概览”承担首页选中态 */
-  .greedy-nav .visible-links > li.home-link a {
+  .greedy-nav .visible-links > li.db-mobile-home { display: block; }
+  .greedy-nav .visible-links > li.db-mobile-home a {
     color: var(--global-text-color) !important;
     font-weight: 700;
-  }
-  .greedy-nav .visible-links > li.home-link a::after {
-    transform: scaleX(0.55);
   }
   .greedy-nav .visible-links { gap: 0; }
   .greedy-nav .visible-links a {

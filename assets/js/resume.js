@@ -23,13 +23,33 @@ const t = (key, fallback = "") => window.SiteI18n?.text(key, fallback) || fallba
 const localized = (row, field, fallback = "") => window.SiteI18n?.localized(row, field, fallback) || fallback;
 const lang = () => window.SiteI18n?.language || "zh";
 
+const CONTENT_CACHE_TTL = 60 * 1000;
+function readContentCache(key) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const entry = JSON.parse(raw);
+    if (!entry || Date.now() - entry.t > CONTENT_CACHE_TTL) return null;
+    return entry.d;
+  } catch { return null; }
+}
+function writeContentCache(key, data) {
+  try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data })); } catch { /* 忽略 */ }
+}
+
 async function selectRows(table, filters = {}) {
   const query = new URLSearchParams({ select: "*", ...filters });
-  const response = await fetch(`${config.projectUrl.replace(/\/$/, "")}/rest/v1/${table}?${query}`, {
+  const url = `${config.projectUrl.replace(/\/$/, "")}/rest/v1/${table}?${query}`;
+  const cacheKey = `sb:${url}`;
+  const cached = readContentCache(cacheKey);
+  if (cached) return cached;
+  const response = await fetch(url, {
     headers: { apikey: config.publishableKey, Authorization: `Bearer ${config.publishableKey}` }
   });
   if (!response.ok) throw new Error(`Supabase ${response.status}`);
-  return response.json();
+  const data = await response.json();
+  writeContentCache(cacheKey, data);
+  return data;
 }
 
 async function selectPublished(table, filters = {}) {
@@ -131,9 +151,9 @@ function renderHead(profile) {
     .filter(Boolean).join(" · ");
   const avatar = profile.avatar_url || "/images/portrait.png";
   const contact = [
-    localized(profile, "location"),
+    `<a class="resume-contact-home" href="https://ichenjinchen.ai2x.site/">${lang() === "en" ? "Portfolio" : "个人主页"} · ichengjinchen.ai2x.site</a>`,
     profile.email ? `<a href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>` : "",
-    `<a href="https://ichenjinchen.ai2x.site/">ichenjinchen.ai2x.site</a>`
+    localized(profile, "location")
   ].filter(Boolean);
   return `
     <header class="resume-head">
@@ -239,9 +259,14 @@ function renderFoot(rows, pdfMeta) {
   const generated = pdfMeta?.generatedAt ? formatDate(pdfMeta.generatedAt, true) : "";
   return `
     <footer class="resume-foot">
-      <span>${updated ? `${t("resumeUpdated", "内容更新于")} ${esc(updated)}` : ""}</span>
-      <span>${generated ? `${t("resumeGenerated", "PDF 生成于")} ${esc(generated)}` : ""}</span>
-      <span>ichenjinchen.ai2x.site/resume/</span>
+      <div class="resume-foot-copy">
+        <p class="resume-foot-title">${lang() === "en" ? "Portfolio" : "个人主页"}<small>ichenjinchen.ai2x.site</small></p>
+        <p class="resume-foot-meta">${[updated ? `${t("resumeUpdated", "内容更新于")} ${esc(updated)}` : "", generated ? `${t("resumeGenerated", "PDF 生成于")} ${esc(generated)}` : ""].filter(Boolean).join(" · ")}</p>
+      </div>
+      <figure class="resume-foot-qr">
+        <img src="/images/qr-home.png" alt="${lang() === "en" ? "QR code to homepage" : "个人主页二维码"}" decoding="async">
+        <figcaption>${lang() === "en" ? "Scan" : "扫码打开"}</figcaption>
+      </figure>
     </footer>`;
 }
 
@@ -283,6 +308,155 @@ function renderPdfCard(meta) {
   }
 }
 
+/* --------------------------------------------------------------------------
+   屏幕 / 打印分页
+   把渲染结果按 A4 纸张的可用高度切成多张 .resume-sheet：
+   屏幕上是一叠纸（页与页之间有间距），打印 / 导出 PDF 时每张纸正好一页。
+   不满足分页条件（窄屏）时回退成原来的一张连续长纸。
+   -------------------------------------------------------------------------- */
+const SHEET_MIN_WIDTH = 800;
+
+function canPaginate() {
+  return document.documentElement.dataset.print === "1"
+    || window.matchMedia(`(min-width: ${SHEET_MIN_WIDTH}px)`).matches;
+}
+
+function paginateResume() {
+  if (!doc) return;
+
+  if (!canPaginate()) {
+    if (doc.__flatHtml) {
+      doc.innerHTML = doc.__flatHtml;
+      doc.__flatHtml = null;
+      doc.classList.remove("is-paginated");
+    }
+    return;
+  }
+
+  const sourceHtml = doc.__flatHtml || doc.innerHTML;
+  doc.__flatHtml = sourceHtml;
+
+  const template = document.createElement("div");
+  template.innerHTML = sourceHtml;
+  const blocks = Array.from(template.children);
+  doc.innerHTML = "";
+  doc.classList.add("is-paginated");
+
+  const makeSheet = () => {
+    const sheet = document.createElement("article");
+    sheet.className = "resume-sheet";
+    sheet.innerHTML = '<span class="resume-sheet-num" aria-hidden="true"></span><div class="resume-sheet-body"></div>';
+    doc.appendChild(sheet);
+    return { sheet, body: sheet.querySelector(".resume-sheet-body") };
+  };
+
+  let page = makeSheet();
+  const overflow = () => page.body.scrollHeight > page.body.clientHeight + 1;
+  const newPage = () => { page = makeSheet(); };
+
+  const appendHeading = (shell, heading) => {
+    if (!heading) return;
+    const clone = heading.cloneNode(true);
+    clone.classList.add("is-continued");
+    const badge = document.createElement("span");
+    badge.className = "resume-cont";
+    badge.textContent = lang() === "en" ? "cont." : "续";
+    clone.insertBefore(badge, clone.querySelector("small"));
+    shell.appendChild(clone);
+  };
+
+  const openHonorGroup = (shell, group, title) => {
+    const node = group.cloneNode(false);
+    if (title) node.appendChild(title.cloneNode(true));
+    shell.appendChild(node);
+    return node;
+  };
+
+  const splitHonorGroup = (group, shell, section, heading) => {
+    const title = group.querySelector(".resume-honor-title");
+    const rows = Array.from(group.querySelectorAll(".resume-row"));
+    let holder = openHonorGroup(shell, group, title);
+    if (overflow()) {
+      shell.removeChild(holder);
+      newPage();
+      shell = section.cloneNode(false);
+      page.body.appendChild(shell);
+      appendHeading(shell, heading);
+      holder = openHonorGroup(shell, group, title);
+    }
+    rows.forEach((row) => {
+      const clone = row.cloneNode(true);
+      holder.appendChild(clone);
+      if (!overflow()) return;
+      holder.removeChild(clone);
+      newPage();
+      shell = section.cloneNode(false);
+      page.body.appendChild(shell);
+      appendHeading(shell, heading);
+      holder = openHonorGroup(shell, group, title);
+      holder.appendChild(clone);
+    });
+    return shell;
+  };
+
+  blocks.forEach((block) => {
+    if (!block.classList.contains("resume-section")) {
+      if (!page.body.appendChild(block.cloneNode(true)) || overflow()) {
+        page.body.removeChild(page.body.lastElementChild);
+        newPage();
+        page.body.appendChild(block.cloneNode(true));
+      }
+      return;
+    }
+
+    let shell = block.cloneNode(false);
+    page.body.appendChild(shell);
+    if (overflow()) {
+      page.body.removeChild(shell);
+      newPage();
+      shell = block.cloneNode(false);
+      page.body.appendChild(shell);
+    }
+
+    const heading = block.querySelector("h2");
+    if (heading) shell.appendChild(heading.cloneNode(true));
+
+    const children = Array.from(block.children).filter((node) => node !== heading);
+    children.forEach((child) => {
+      const clone = child.cloneNode(true);
+      shell.appendChild(clone);
+      if (!overflow()) return;
+
+      shell.removeChild(clone);
+      if (child.classList.contains("resume-honor-group")) {
+        shell = splitHonorGroup(child, shell, block, heading);
+        return;
+      }
+
+      newPage();
+      shell = block.cloneNode(false);
+      page.body.appendChild(shell);
+      appendHeading(shell, heading);
+      shell.appendChild(clone);
+    });
+
+    if (!shell.children.length) shell.remove();
+  });
+
+  const sheets = Array.from(doc.querySelectorAll(".resume-sheet"));
+  sheets.forEach((sheet, index) => {
+    const num = sheet.querySelector(".resume-sheet-num");
+    if (num) num.textContent = `${index + 1} / ${sheets.length}`;
+  });
+}
+
+let paginateResizeTimer = 0;
+window.addEventListener("resize", () => {
+  if (!doc) return;
+  window.clearTimeout(paginateResizeTimer);
+  paginateResizeTimer = window.setTimeout(paginateResume, 180);
+});
+
 async function render() {
   if (!page || !doc) return;
   if (!config.projectUrl || !config.publishableKey) {
@@ -314,9 +488,13 @@ async function render() {
   doc.setAttribute("aria-busy", "false");
   renderPdfCard(pdfMeta);
 
+  // 等字体就位再量高度，避免切页位置抖动
+  try { await document.fonts.ready; } catch { /* 忽略 */ }
+  paginateResume();
+
   const avatar = doc.querySelector(".resume-avatar");
   const markReady = () => document.documentElement.setAttribute("data-resume-ready", "1");
-  // 内容已就绪即可打印；头像另外等一等，加载完成后补一个标记
+  // 分页完成即可打印；头像另外等一等，加载完成后补一个标记
   markReady();
   if (avatar && !avatar.complete) {
     const markImage = () => document.documentElement.setAttribute("data-resume-image", "1");

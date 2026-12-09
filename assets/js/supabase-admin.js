@@ -426,6 +426,12 @@ if (app) {
     }
   }
 
+  function clearContentCache() {
+    try {
+      Object.keys(sessionStorage).filter((key) => key.startsWith("sb:")).forEach((key) => sessionStorage.removeItem(key));
+    } catch { /* 忽略 */ }
+  }
+
   async function saveRecord(type, form) {
     const data = new FormData(form);
     const payload = Object.fromEntries(data.entries());
@@ -460,6 +466,7 @@ if (app) {
       if (result.error) throw result.error;
     }
     state.editing[type] = null;
+    clearContentCache();
     await loadData();
     renderDashboard((await supabase.auth.getUser()).data.user);
     status("已保存。", "success");
@@ -469,6 +476,7 @@ if (app) {
     const table = type === "profile" ? "profile_sections" : type === "award" ? "awards" : type === "activity" ? "activities" : "categories";
     const result = await supabase.from(table).delete().eq("id", id);
     if (result.error) throw result.error;
+    clearContentCache();
     await loadData();
     renderDashboard((await supabase.auth.getUser()).data.user);
     status("已删除。", "success");

@@ -49,16 +49,42 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+// 同一次浏览会话里缓存公开数据，来回切页不再重复跨洋请求（后台保存时会清空）
+const CONTENT_CACHE_TTL = 60 * 1000;
+function readContentCache(key) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const entry = JSON.parse(raw);
+    if (!entry || Date.now() - entry.t > CONTENT_CACHE_TTL) return null;
+    return entry.d;
+  } catch { return null; }
+}
+function writeContentCache(key, data) {
+  try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data })); } catch { /* 配额满就算了 */ }
+}
+function clearContentCache() {
+  try {
+    Object.keys(sessionStorage).filter((key) => key.startsWith("sb:")).forEach((key) => sessionStorage.removeItem(key));
+  } catch { /* 忽略 */ }
+}
+
 async function selectRows(table, filters = {}) {
   const query = new URLSearchParams({ select: "*", ...filters });
-  const response = await fetch(`${config.projectUrl.replace(/\/$/, "")}/rest/v1/${table}?${query}`, {
+  const url = `${config.projectUrl.replace(/\/$/, "")}/rest/v1/${table}?${query}`;
+  const cacheKey = `sb:${url}`;
+  const cached = readContentCache(cacheKey);
+  if (cached) return cached;
+  const response = await fetch(url, {
     headers: {
       apikey: config.publishableKey,
       Authorization: `Bearer ${config.publishableKey}`
     }
   });
   if (!response.ok) throw new Error(`Supabase 请求失败（${response.status}）：${await response.text()}`);
-  return response.json();
+  const data = await response.json();
+  writeContentCache(cacheKey, data);
+  return data;
 }
 
 // 只取“已发布”的内容。迁移 SQL 尚未执行时（is_published 列还不存在）自动回退，
