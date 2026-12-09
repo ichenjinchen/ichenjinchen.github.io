@@ -121,10 +121,13 @@
   top: 0;
   right: 0;
   left: 0;
-  height: 3mm;
-  background: linear-gradient(90deg, var(--paper-head), var(--paper-gold) 62%, color-mix(in srgb, var(--paper-gold) 0%, transparent));
+  height: 2.2mm;
+  background: linear-gradient(90deg, var(--paper-head) 0%, var(--paper-head) 34%, var(--paper-gold) 100%);
   content: "";
 }
+/* 分页视图里纸张自己带识别条，doc 层那条会多出一条更宽的黑金边，隐藏 */
+.resume-doc.is-paginated::before { display: none; }
+
 .resume-sheet-num {
   position: absolute;
   right: 16mm;
@@ -148,9 +151,10 @@
   padding: 13px 16px;
   border-radius: 6px;
   background: linear-gradient(118deg,
-    color-mix(in srgb, var(--paper-head) 94%, #000) 0%,
-    var(--paper-head) 58%,
-    color-mix(in srgb, var(--paper-head) 84%, var(--paper-gold)) 100%);
+    color-mix(in srgb, var(--paper-head) 56%, #2A5C89) 0%,
+    color-mix(in srgb, var(--paper-head) 82%, #1D4870) 58%,
+    color-mix(in srgb, var(--paper-head) 86%, #356A9B) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
   color: #fff;
 }
 .resume-head .resume-eyebrow { color: color-mix(in srgb, var(--paper-gold) 68%, #fff); }
@@ -244,7 +248,7 @@
    -------------------------------------------------------------------------- */
 .resume-section {
   margin: 0;
-  padding: 10px 0 0;
+  padding: 8px 0 0;
 }
 .resume-section + .resume-section {
   margin-top: 4px;
@@ -300,6 +304,40 @@
 .resume-section .text-blue { color: var(--paper-accent); font-weight: 600; }
 .resume-section a { color: var(--paper-accent); text-decoration: none; }
 
+/* 个人概览：1.2.3.4 编号要点 */
+.resume-overview-list {
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.resume-overview-item {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr);
+  gap: 0 7px;
+  break-inside: avoid;
+}
+.resume-overview-item + .resume-overview-item {
+  margin-top: 2px;
+}
+.resume-overview-no {
+  color: var(--paper-gold);
+  font-size: 9pt;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.62;
+}
+.resume-overview-text {
+  margin: 0 !important;
+  color: color-mix(in srgb, var(--paper-ink) 84%, var(--paper-muted));
+  font-size: 9.6pt;
+  line-height: 1.58;
+}
+.resume-overview-text strong {
+  margin-right: 6px;
+  color: var(--paper-head);
+  font-weight: 800;
+}
+
 /* 学业：排名 + 成绩表 */
 .resume-rank {
   display: flex;
@@ -348,7 +386,7 @@
 
 /* 荣誉：日期 / 奖项 / 结果 */
 .resume-honor-group {
-  margin: 0 0 5px;
+  margin: 0 0 4px;
 }
 .resume-honor-group:last-child { margin-bottom: 0; }
 .resume-honor-title {
@@ -366,17 +404,21 @@
   letter-spacing: .04em;
 }
 .resume-honor-title em {
-  color: var(--paper-faint);
-  font-size: 7.5pt;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper-head) 9%, var(--paper));
+  color: color-mix(in srgb, var(--paper-head) 80%, var(--paper-muted));
+  font-size: 7.2pt;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .resume-row {
   display: grid;
   grid-template-columns: 58px minmax(0, 1fr) auto;
   gap: 4px 10px;
   align-items: baseline;
-  padding: 2px 0;
+  padding: 1.6px 0;
   border-bottom: 1px dotted var(--paper-line);
   break-inside: avoid;
 }
@@ -407,7 +449,17 @@
   font-weight: 700;
   white-space: nowrap;
 }
-.resume-row-tag[data-level="national"] { color: var(--paper-gold); }
+.resume-row-tag[data-level="national"],
+.resume-row-tag[data-level="international"] {
+  padding: 0 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--paper-gold) 18%, var(--paper));
+  color: color-mix(in srgb, var(--paper-gold) 78%, #000);
+}
+.resume-row-tag[data-level="city"],
+.resume-row-tag[data-level="district"] {
+  color: color-mix(in srgb, var(--paper-head) 88%, var(--paper-muted));
+}
 
 .resume-note {
   margin: 6px 0 0;
@@ -421,8 +473,8 @@
   gap: 12px;
   align-items: center;
   justify-content: space-between;
-  margin-top: 8px;
-  padding-top: 6px;
+  margin-top: 7px;
+  padding-top: 5px;
   border-top: 2px solid var(--paper-head-line);
   color: var(--paper-muted);
   font-size: 8.4pt;
@@ -461,8 +513,8 @@
 }
 .resume-foot-qr img {
   display: block;
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   border: 1px solid var(--paper-line);
   border-radius: 4px;
   background: #fff;
@@ -599,9 +651,14 @@ html[data-print="1"] .resume-doc {
     padding: 20px 16px;
     border-radius: 10px;
   }
-  .resume-head { gap: 12px; }
-  .resume-avatar { width: 64px; height: 64px; }
-  .resume-name { font-size: 20pt; }
+  .resume-head {
+    gap: 8px 12px;
+    align-items: start;
+    padding: 12px 13px;
+  }
+  .resume-avatar { width: 58px; height: 58px; }
+  .resume-name { font-size: 19pt; }
+  .resume-head .resume-contact { font-size: 8.2pt; }
   .resume-row {
     grid-template-columns: 52px minmax(0, 1fr);
   }

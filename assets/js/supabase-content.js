@@ -6,7 +6,6 @@ const config = {
 };
 let siteProfileRequest;
 let renderedContent;
-const presentationKeyHandlers = new WeakMap();
 
 const currentLanguage = () => window.SiteI18n?.language || "zh";
 const text = (key, fallback = "") => window.SiteI18n?.text(key, fallback) || fallback || key;
@@ -24,7 +23,6 @@ function renderAllContent() {
   renderCategoryNav([...awardCategories, ...mergedActivities.categories], page.dataset.pageType === "activities", page.dataset.pageType === "activities" ? mergedActivities.activities : awards);
   renderAwards(awardCategories, awards);
   renderActivities(mergedActivities.categories, mergedActivities.activities);
-  renderPresentation(profile, sections, awards, mergedActivities.activities, awardCategories);
 }
 
 window.addEventListener("site-language-change", renderAllContent);
@@ -589,91 +587,6 @@ function renderActivities(categories, activities) {
   `).join("");
   target.hidden = false;
   if (fallback) fallback.hidden = true;
-}
-
-function categoryRows(categories, rows, slug) {
-  const category = categories.find((item) => item.slug === slug);
-  return { category, rows: category ? rows.filter((row) => row.category_id === category.id).sort(sortRows) : [] };
-}
-
-function presentationCard(row) {
-  return `<li><strong>${escapeHtml(localized(row, "title"))}</strong><span>${escapeHtml([localized(row, "result"), localized(row, "level")].filter(Boolean).join(" · "))}</span></li>`;
-}
-
-function renderPresentation(profile, sections, awards, activities, awardCategories) {
-  const target = document.querySelector("[data-presentation]");
-  if (!target) return;
-  const selected = (slug) => categoryRows(awardCategories, awards.filter((row) => row.is_pinned), slug);
-  const math = selected("mathematics");
-  const english = selected("english");
-  const programming = selected("programming");
-  const comprehensive = selected("arts-and-well-rounded");
-  const practice = activities.filter((row) => row.is_pinned).sort(sortRows).slice(0, 4);
-  const overview = findSection(sections, "overview", "概览", "介绍");
-  const academic = findSection(sections, "academic", "school", "学业", "校内");
-  const englishSection = findSection(sections, "english", "英语");
-  const programmingSection = findSection(sections, "programming", "编程");
-  const comprehensiveSection = findSection(sections, "comprehensive", "综合", "艺术");
-  const avatarSrc = profile?.avatar_url || "/images/portrait.png";
-  const displayName = currentLanguage() === "en"
-    ? (profile?.english_name || profile?.name || "Jinchen Chen")
-    : (profile?.name || "陈瑾辰");
-  const overviewHighlights = overview ? renderMarkdown(localized(overview, "body_markdown")) : `<p>${escapeHtml(localized(profile, "short_tagline"))}</p>`;
-  const academicFallback = academic
-    ? renderMarkdown(localized(academic, "body_markdown"))
-    : `<p>${escapeHtml(text("rankFallback"))}</p>`;
-  const school = localized(profile, "school");
-  const profileMeta = [school, localized(profile, "grade"), localized(profile, "class_name")].filter(Boolean).join(" · ");
-  const shortTagline = localized(profile, "short_tagline", currentLanguage() === "en"
-    ? "Curious about mathematics, coding and creative problem-solving."
-    : "热爱数学、编程与创造，学习自律、性格开朗，在竞赛、艺术与公益实践中持续成长。");
-  const overviewTitle = text("aboutMe");
-  const slides = [
-    { eyebrow: "PERSONAL PROFILE · 2026", title: displayName, body: "JASON CHEN", detailHref: "/", detailLabel: text("overview"), className: "db-presentation-cover", content: `<div class="db-presentation-cover-grid"><div><p>${escapeHtml(profileMeta)}</p><ul class="db-presentation-highlight-list">${awards.filter((row) => row.is_pinned).sort(sortRows).slice(0, 4).map(presentationCard).join("")}</ul></div><img class="db-presentation-avatar" src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(displayName)}"></div><div class="db-presentation-cover-stats"><div><strong>${awards.length}</strong><span>${currentLanguage() === "en" ? "honors" : "项荣誉"}</span></div><div><strong>${activities.length}</strong><span>${currentLanguage() === "en" ? "study tours" : "段研学"}</span></div><div><strong>2027</strong><span>${currentLanguage() === "en" ? "cohort" : "届小升初"}</span></div></div>` },
-    { eyebrow: "ABOUT ME", title: overviewTitle, detailHref: "/", detailLabel: text("completeOverview"), className: "db-presentation-overview", content: `<div class="db-presentation-overview-grid"><div class="db-presentation-overview-aside"><img class="db-presentation-avatar db-presentation-avatar-large" src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(displayName)}"><strong>${escapeHtml(text("academicStrength"))}</strong><p>${escapeHtml(shortTagline)}</p></div><div class="db-presentation-markdown">${overviewHighlights}</div></div>` },
-    { eyebrow: "ACADEMIC RECORD", title: text("academicRecord"), detailHref: "/school/", detailLabel: text("completeSchool"), className: "", content: `<div class="db-presentation-academic-grid"><div class="db-presentation-markdown">${academicFallback}</div><div class="db-presentation-stat"><strong>1 / 40</strong><span>${escapeHtml(text("academicRank"))}</span><em>${escapeHtml(text("squadLeader"))}</em></div></div>` },
-    { eyebrow: "MATHEMATICS", title: text("mathematics"), detailHref: "/mathematics/", detailLabel: text("completeMathematics"), className: "", content: `<div class="db-presentation-statline"><strong>10+</strong><span>${escapeHtml(text("mathAwards"))}</span></div><ul class="db-presentation-list db-presentation-list-dense">${math.rows.slice(0, 6).map(presentationCard).join("")}</ul>` },
-    { eyebrow: "ENGLISH", title: text("english"), detailHref: "/english/", detailLabel: text("completeEnglish"), className: "", content: `<div class="db-presentation-score"><strong>850</strong><span>${escapeHtml(text("toeflScore"))}</span></div>${englishSection ? `<div class="db-presentation-markdown">${renderMarkdown(localized(englishSection, "body_markdown"))}</div>` : ""}<ul class="db-presentation-list">${english.rows.slice(0, 4).map(presentationCard).join("")}</ul>` },
-    { eyebrow: "CODING & CS", title: text("coding"), detailHref: "/programming/", detailLabel: text("completeCoding"), className: "", content: `<div class="db-presentation-statline"><strong>30+</strong><span>${escapeHtml(text("codingAwards"))}</span></div>${programmingSection ? `<div class="db-presentation-markdown">${renderMarkdown(localized(programmingSection, "body_markdown"))}</div>` : ""}<ul class="db-presentation-list db-presentation-list-dense">${programming.rows.slice(0, 4).map(presentationCard).join("")}</ul>` },
-    { eyebrow: "PRACTICE & STUDY TOUR", title: text("studyPractice"), detailHref: "/activities/", detailLabel: text("completeActivities"), className: "", content: `<div class="db-presentation-activity-grid">${practice.map((row) => `<article><span>${escapeHtml(row.display_date)}</span><strong>${escapeHtml(localized(row, "title"))}</strong><p>${escapeHtml(localized(row, "description"))}</p></article>`).join("")}</div>` },
-    { eyebrow: "WELL-ROUNDED", title: text("wellRounded"), detailHref: "/comprehensive/", detailLabel: text("completeWellRounded"), className: "", content: `${comprehensiveSection ? `<div class="db-presentation-markdown">${renderMarkdown(localized(comprehensiveSection, "body_markdown"))}</div>` : ""}<ul class="db-presentation-list">${comprehensive.rows.slice(0, 6).map(presentationCard).join("")}</ul><p class="db-presentation-hobbies">${escapeHtml(text("hobbies"))}</p>` },
-    { eyebrow: "CONTACT", title: text("contact"), detailHref: "/", detailLabel: text("backOverview"), className: "db-presentation-closing", content: `<p>${escapeHtml(profile?.email || "")}</p><p>${escapeHtml(localized(profile, "location"))}</p>` }
-  ];
-  target.innerHTML = `
-    <div class="db-presentation-stage">
-      <nav class="db-presentation-mininav" aria-label="${escapeHtml(text("presentationTabs"))}">${slides.map((slide, index) => `<button type="button" data-presentation-jump="${index}" class="${index === 0 ? "is-current" : ""}"><span>${String(index + 1).padStart(2, "0")}</span>${escapeHtml(slide.title)}</button>`).join("")}</nav>
-      <div class="db-presentation-slides">${slides.map((slide, index) => `<section class="db-presentation-slide ${slide.className}" data-slide="${index}" ${index ? "hidden" : ""}><div class="db-presentation-title-row"><div><p class="db-presentation-eyebrow">${slide.eyebrow}</p><h2>${escapeHtml(slide.title)}</h2></div>${slide.detailHref ? `<a class="db-presentation-detail-link" href="${escapeHtml(slide.detailHref)}">${escapeHtml(slide.detailLabel || "查看全部")}</a>` : ""}</div>${slide.body ? `<p class="db-presentation-lead">${escapeHtml(slide.body)}</p>` : ""}${slide.content}</section>`).join("")}</div>
-      <div class="db-presentation-controls"><button type="button" data-presentation-prev aria-label="${escapeHtml(text("previous"))}">←</button><span data-presentation-count>1 / ${slides.length}</span><button type="button" data-presentation-next aria-label="${escapeHtml(text("next"))}">→</button><button type="button" data-presentation-fullscreen aria-label="${escapeHtml(text("fullscreen"))}">${escapeHtml(text("fullscreen"))}</button></div>
-    </div>
-  `;
-  const slideNodes = [...target.querySelectorAll("[data-slide]")];
-  let current = 0;
-  const show = (index) => {
-    current = (index + slideNodes.length) % slideNodes.length;
-    slideNodes.forEach((slide, position) => { slide.hidden = position !== current; });
-    const count = target.querySelector("[data-presentation-count]");
-    if (count) count.textContent = `${current + 1} / ${slideNodes.length}`;
-    target.querySelectorAll("[data-presentation-jump]").forEach((button, position) => {
-      button.classList.toggle("is-current", position === current);
-      button.classList.toggle("is-done", position < current);
-    });
-  };
-  target.querySelector("[data-presentation-prev]")?.addEventListener("click", () => show(current - 1));
-  target.querySelector("[data-presentation-next]")?.addEventListener("click", () => show(current + 1));
-  target.querySelector("[data-presentation-fullscreen]")?.addEventListener("click", () => {
-    const fullscreenTarget = target.closest(".db-presentation-page") || target;
-    fullscreenTarget.requestFullscreen?.();
-  });
-  target.querySelectorAll("[data-presentation-jump]").forEach((button) => button.addEventListener("click", () => show(Number(button.dataset.presentationJump))));
-  const previousKeyHandler = presentationKeyHandlers.get(target);
-  if (previousKeyHandler) target.removeEventListener("keydown", previousKeyHandler);
-  const keyHandler = (event) => {
-    if (event.key === "ArrowLeft") show(current - 1);
-    if (event.key === "ArrowRight" || event.key === " ") show(current + 1);
-  };
-  target.addEventListener("keydown", keyHandler);
-  presentationKeyHandlers.set(target, keyHandler);
-  target.tabIndex = 0;
 }
 
 const CONTENT_SPECS = [

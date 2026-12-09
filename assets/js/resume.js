@@ -167,11 +167,60 @@ function renderHead(profile) {
     </header>`;
 }
 
+/* 个人概览：一段自我介绍 + 1.2.3.4 编号要点（家庭背景不再单列，作为第 1 条并入） */
+const SUMMARY_ORDER = [
+  ["family", "成长环境"],
+  ["academic", "学科全优 · 班级第一"],
+  ["mathematics", "数学与算法特长突出"],
+  ["english", "英语能力优异"],
+  ["programming", "编程持续进阶"],
+  ["well-rounded", "全面发展 · 热心实践"]
+];
+
+function plainText(value) {
+  return String(value || "")
+    .split(/\r?\n/).filter((line) => !/^\s*\|/.test(line)).join(" ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/`(.+?)`/g, "")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/\s*([“”‘’《》])\s*/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// 按句子边界截到 max 字，避免把半句话截断
+function digestText(value, max) {
+  const text = plainText(value);
+  if (!text) return "";
+  const parts = text.split(/(?<=[。！？；])/).filter(Boolean);
+  let out = "";
+  for (const part of parts) {
+    if (out && out.length + part.length > max) break;
+    out += part;
+  }
+  if (!out) out = text.slice(0, max) + "…";
+  return out;
+}
+
 function renderSummary(sections, profile) {
   const overview = sectionOf(sections, "overview", "概览", "介绍");
-  const body = overview ? localized(overview, "body_markdown") : localized(profile, "short_tagline");
-  if (!body) return "";
-  return `<section class="resume-section"><h2>个人概览<small>Profile</small></h2>${renderMarkdown(body)}</section>`;
+  const lead = overview ? localized(overview, "body_markdown") : localized(profile, "short_tagline");
+  const items = SUMMARY_ORDER.map(([key, title]) => {
+    const section = sections.find((row) => row.section_key === key);
+    if (!section) return null;
+    const body = digestText(localized(section, "body_markdown"), key === "family" ? 64 : 46);
+    return body ? { title, body } : null;
+  }).filter(Boolean);
+  if (!lead && !items.length) return "";
+  return `
+    <section class="resume-section">
+      <h2>个人概览<small>Profile</small></h2>
+      ${lead ? renderMarkdown(lead) : ""}
+      ${items.length ? `<ol class="resume-overview-list">${items.map((item, index) => `
+        <li class="resume-overview-item"><span class="resume-overview-no">${index + 1}</span><p class="resume-overview-text"><strong>${esc(item.title)}</strong>${esc(item.body)}</p></li>`).join("")}</ol>` : ""}
+    </section>`;
 }
 
 function renderAcademic(sections, profile) {
@@ -193,7 +242,7 @@ function renderAcademic(sections, profile) {
 function renderHonors(categories, awards) {
   if (!awards.length) return "";
   const byCategory = categories
-    .map((category) => ({ category, rows: awards.filter((row) => row.category_id === category.id).sort(sortRows).slice(0, 6) }))
+    .map((category) => ({ category, rows: awards.filter((row) => row.category_id === category.id).sort(sortRows).slice(0, 5) }))
     .filter((group) => group.rows.length);
   const groups = byCategory.map(({ category, rows }) => {
     const total = awards.filter((row) => row.category_id === category.id).length;
@@ -239,14 +288,6 @@ function renderWellRounded(sections) {
   const body = localized(section, "body_markdown");
   if (!body) return "";
   return `<section class="resume-section"><h2>综合素质<small>Well-rounded</small></h2>${renderMarkdown(body)}</section>`;
-}
-
-function renderFamily(sections) {
-  const section = sectionOf(sections, "family", "家庭");
-  if (!section) return "";
-  const body = localized(section, "body_markdown");
-  if (!body) return "";
-  return `<section class="resume-section"><h2>家庭背景<small>Family</small></h2>${renderMarkdown(body)}</section>`;
 }
 
 function renderFoot(rows, pdfMeta) {
@@ -482,7 +523,6 @@ async function render() {
     renderHonors(awardCategories, awards),
     renderActivities(categories, activities),
     renderWellRounded(sections),
-    renderFamily(sections),
     renderFoot([profile, sections, awards, activities], pdfMeta)
   ].join("");
   doc.setAttribute("aria-busy", "false");
@@ -514,7 +554,7 @@ function initPrintMode() {
 
 window.addEventListener("site-language-change", () => { if (paperRendered) render().catch(() => {}); });
 
-// —— 视图切换：纸质简历 / 幻灯片 ——
+// —— 视图切换：A4 版简历 / 幻灯片 ——
 // 纸质版要拉数据并分页，比较重；如果直接打开 #slides，就等用户切回来再渲染。
 let paperRendered = false;
 function ensurePaper() {

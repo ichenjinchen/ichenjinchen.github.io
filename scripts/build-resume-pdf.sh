@@ -46,7 +46,7 @@ trap 'kill "$SERVER_PID" 2>/dev/null || true; rm -rf "$WORK"' EXIT
 # 直接打印会只得到“正在生成简历…”的空页。
 for attempt in 1 2 3; do
   "$CHROME" --headless=old --disable-gpu --virtual-time-budget=20000 \
-    --dump-dom "http://127.0.0.1:$PORT/resume/?print=1" >"$WORK/rendered.html" 2>/dev/null
+    --dump-dom "http://127.0.0.1:$PORT/resume/?print=1&cb=$(date +%s)" >"$WORK/rendered.html" 2>/dev/null
   if grep -q "data-resume-ready" "$WORK/rendered.html"; then break; fi
   echo "第 $attempt 次抓取未完成，重试…"
   sleep 1
@@ -123,9 +123,12 @@ fi
 
 PAGES="$(python3 - "$OUT" <<'PY'
 import re, sys
-raw = open(sys.argv[1], "rb").read()
-counts = [int(m) for m in re.findall(rb"/Count\s+(\d+)", raw)]
-print(max(counts) if counts else 0)
+try:
+    import pymupdf
+    print(pymupdf.open(sys.argv[1]).page_count)
+except Exception:
+    raw = open(sys.argv[1], "rb").read()
+    print(len(re.findall(rb"/Type\s*/Page[^s]", raw)))
 PY
 )"
 BYTES="$(wc -c <"$OUT" | tr -d ' ')"

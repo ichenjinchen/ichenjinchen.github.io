@@ -9,7 +9,7 @@ sitemap: true
 <main class="resume-page" data-resume-page>
   <div class="resume-viewbar">
     <div class="resume-seg" role="tablist" aria-label="简历视图">
-      <button type="button" class="resume-seg-btn is-active" role="tab" aria-selected="true" data-resume-view="paper">纸质简历</button>
+      <button type="button" class="resume-seg-btn is-active" role="tab" aria-selected="true" data-resume-view="paper">A4 版简历</button>
       <button type="button" class="resume-seg-btn" role="tab" aria-selected="false" data-resume-view="slides">幻灯片版</button>
     </div>
     <div class="resume-viewbar-actions">

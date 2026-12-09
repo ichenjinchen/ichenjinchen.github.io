@@ -109,17 +109,17 @@ body{
 .cover-line{width:74px;height:5px;background:var(--gold);border-radius:3px;margin:22px 0 20px}
 .cover-school{font-size:21px;font-weight:500;color:#E6EDF6;letter-spacing:.04em}
 .cover-school .sep{color:var(--gold);margin:0 14px}
-.hl-stack{position:relative;margin-top:24px;max-width:580px}
+.hl-stack{position:relative;margin-top:24px;max-width:600px}
 .cover-highlights{position:relative;z-index:4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px 14px}
 .hl-tree{position:absolute;z-index:1;pointer-events:none;
   top:50%;transform:translateY(-50%);right:-112px;width:158px;height:auto}
-.hl{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.09);
+.hl{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.09);
   border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:8px 13px;
   box-shadow:0 8px 18px rgba(0,0,0,.24)}
 .hl .hl-lvl{font-size:13.5px;font-weight:800;color:#fff;background:var(--gold);border-radius:6px;
   padding:3px 11px;flex:0 0 auto;white-space:nowrap;letter-spacing:.02em}
-.hl .hl-name{font-size:14.5px;color:#EBF1F8;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hl .hl-name{font-size:13.5px;line-height:1.35;color:#EBF1F8;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .cover-contact{margin-top:26px;display:flex;flex-direction:column;gap:13px}
 .ci{display:flex;align-items:center;gap:13px;font-size:16px;color:#C4D3E6}
 .ci .ico{width:19px;height:19px;color:var(--gold)}
@@ -158,8 +158,9 @@ body{
 .ov-tx p{font-size:16.5px;color:var(--muted);line-height:1.6}
 
 /* ===== S3 学业表现 ===== */
-.ac{flex:1;display:flex;gap:44px;align-items:stretch}
+.ac{flex:1;display:flex;gap:40px;align-items:center}
 .grades{flex:1.45;display:flex;flex-direction:column;justify-content:center}
+.ac-lead{font-size:16.5px;line-height:1.75;color:var(--muted);margin-bottom:16px}
 .gtable{width:100%;border-collapse:collapse;font-size:17px;border-radius:12px;overflow:hidden;
   box-shadow:0 6px 22px rgba(14,39,66,.08)}
 .gtable th{background:var(--navy);color:#fff;font-weight:700;padding:15px 12px;font-size:16px;letter-spacing:.05em}
@@ -189,7 +190,7 @@ body{
 .count-badge{display:flex;align-items:baseline;gap:10px}
 .count-badge .n{font-size:52px;font-weight:900;color:var(--gold);line-height:1;font-variant-numeric:tabular-nums}
 .count-badge .t{font-size:16px;color:var(--muted);font-weight:600}
-.math-grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:18px;align-content:center}
+.math-grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:18px;align-content:center}
 .mcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 22px;
   display:flex;flex-direction:column;justify-content:center;gap:14px;box-shadow:0 4px 14px rgba(14,39,66,.05);position:relative;overflow:hidden}
 .mcard.key{background:linear-gradient(155deg,var(--navy),var(--navy-2));border-color:var(--navy);color:#fff}
@@ -223,7 +224,7 @@ body{
 .parrow{flex:0 0 90px;height:2px;background:var(--blue-line);position:relative;margin-bottom:26px}
 .parrow:after{content:"";position:absolute;right:-1px;top:-4px;border-left:8px solid var(--blue-line);
   border-top:5px solid transparent;border-bottom:5px solid transparent}
-.code-grid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:14px;flex:1;min-height:0}
+.code-grid{display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:14px;flex:1;min-height:0}
 .ccard{background:#fff;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:11px;
   padding:18px 16px;box-shadow:0 4px 12px rgba(14,39,66,.05);
   display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
@@ -310,7 +311,86 @@ body{
   display:flex;justify-content:space-between;z-index:2}
 
 @media (max-width:900px){.hint-key{display:none}}
+/* ===== 加载态 ===== */
+.deck-loading{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:11px;
+  background:var(--bg);color:var(--muted);font-size:15px;font-weight:600;letter-spacing:.02em}
+.deck-loading.is-hidden{display:none}
+.deck-loading.is-error{color:#B4453C}
+.spinner{width:16px;height:16px;border:2px solid #C7D0DC;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 
+/* ===== 视觉统一：纸张感卡片 + 单一金色强调 ===== */
+body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9F0 100%)}
+.slide{border-radius:12px;box-shadow:0 30px 70px -36px rgba(14,39,66,.45),0 2px 8px rgba(14,39,66,.06)}
+.pg{background:linear-gradient(180deg,#fff 0%,#FCFDFE 100%)}
+.kicker{color:#C08A33}
+.tag{background:#F1F5FA;color:#2C4C74;border:1px solid #E3EAF3}
+
+.mcard,.ccard,.en-card,.tl-card,.qa-col,.rank-card,.honor-card,.code-extra,.en-mini{
+  border:1px solid rgba(23,58,94,.10);
+  background:linear-gradient(180deg,#fff 0%,#F8FAFD 100%);
+  box-shadow:0 1px 2px rgba(16,38,62,.05),0 14px 28px -20px rgba(16,38,62,.5);
+}
+.mcard{border-radius:14px;padding:22px 20px;gap:12px}
+.mcard .mname{font-size:22px;line-height:1.35;color:#16324F}
+.mcard .mdate{font-size:15px;color:#77849A}
+.mcard.key{background:linear-gradient(150deg,#14375C 0%,#1B4670 62%,#1E4E7C 100%);border-color:#12304F;
+  box-shadow:0 20px 36px -24px rgba(11,30,52,.85)}
+.mcard.key .mname{color:#fff}
+
+.mlevel{border-radius:999px;padding:6px 16px;font-size:15px;letter-spacing:.03em}
+.mlevel.gold{background:linear-gradient(135deg,#E4AC52,#C8892A);color:#fff;box-shadow:0 6px 14px -10px rgba(200,137,42,.9)}
+.mlevel.first{background:#FCF1DE;color:#A9761F;border:1px solid #EFD9B3}
+.mlevel.second{background:#EDF2F8;color:#2B4C73;border:1px solid #DDE6F0}
+.mcard.key .mlevel.second{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.18);color:#E9F1FA}
+
+.ccard{border-radius:12px;border-top:0;padding:18px 16px;position:relative;overflow:hidden}
+.ccard:before{position:absolute;top:0;bottom:0;left:0;width:3px;background:linear-gradient(180deg,#D99A36,#EBD0A0);content:""}
+.ccard .cn{font-size:16px;line-height:1.4}
+.ccard .cl{border-radius:999px;font-size:13.5px;padding:5px 12px}
+.ccard .cl.gold{background:linear-gradient(135deg,#E4AC52,#C8892A);color:#fff}
+.ccard .cl.first{background:#FCF1DE;color:#A9761F}
+.ccard .cl.second{background:#EDF2F8;color:#2B4C73}
+.ccard .cl.third{background:#F1F3F6;color:#6A7686}
+.ccard .cl.grade{background:#173A5E;color:#F0C87E}
+
+.gtable{border:1px solid rgba(23,58,94,.08);border-radius:12px;box-shadow:0 1px 2px rgba(16,38,62,.05),0 14px 28px -20px rgba(16,38,62,.5)}
+.gtable th{background:linear-gradient(180deg,#1C4468,#153A5C)}
+.gtable tr:nth-child(odd) td{background:#F8FAFD}
+.rank-card{border:1px solid #F0DFC0;background:linear-gradient(160deg,#FFF9EE,#FBF1DF)}
+.rank-card .big{color:#B47C22}
+.honor-card{background:linear-gradient(180deg,#F8FAFD,#F2F6FB);border:1px solid rgba(23,58,94,.08)}
+.honor-tags .tag{background:#fff;border:1px solid #E3EAF3;color:#33557D}
+
+.tl-card{border-radius:12px}
+.tl-dot{box-shadow:0 0 0 4px rgba(217,154,54,.14)}
+.tl-date{color:#1B4368}
+
+.qa-col{border-radius:16px;background:linear-gradient(180deg,#fff,#F9FBFD)}
+.qa-col .qh .icbox{background:#FBF1DF;color:#B47C22}
+.qa-li{border-bottom:1px dashed #E7ECF3}
+.qa-li .lvl{background:#FCF1DE;color:#A9761F;border-radius:999px}
+.qa-li .lvl.blue{background:#EDF2F8;color:#2B4C73}
+
+.mcard.more-card{background:linear-gradient(180deg,#F8FBFE,#EEF3F9);border:1px solid #DCE6F1}
+.code-extra{background:linear-gradient(180deg,#FBF6EC,#F7F0E2);border-color:#EFDFC4}
+.en-mini{background:linear-gradient(180deg,#FCF5E8,#F9EFDD);border-color:#EFDFC4}
+.en-hero{background:linear-gradient(150deg,#14375C 0%,#1B4670 60%,#204F7E 100%);box-shadow:0 22px 40px -26px rgba(11,30,52,.85)}
+.en-card .ec-date{color:#B47C22}
+
+/* ===== 导出 PDF：每页 16:9，一页一张 ===== */
+@page{size:1280px 720px;margin:0}
+@media print{
+  html,body{height:auto;overflow:visible;display:block;background:#fff}
+  .stage{display:block;padding:0;min-height:0}
+  .viewport{width:auto !important;height:auto !important;overflow:visible}
+  .deck{position:static;transform:none !important;width:1280px;height:auto}
+  .slide{position:relative;inset:auto;opacity:1 !important;visibility:visible !important;
+    border-radius:0;box-shadow:none;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .mininav,.controls,.deck-loading{display:none !important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -321,330 +401,6 @@ body{
         <div class="mn-bg"></div><div class="mn-fill" id="mnFill"></div>
         <div class="mn-nodes" id="mnNodes"></div>
       </div>
-      <!-- ===== S1 封面 ===== -->
-      <section class="slide cover">
-        <div class="deco"></div><div class="deco2"></div>
-        <div class="cover-badge">PERSONAL PROFILE · 2026</div>
-        <div class="cover-inner">
-          <div class="cover-left">
-            <div class="cover-kicker">个人简历</div>
-            <div class="cover-name">陈瑾辰</div>
-            <div class="cover-en">JASON CHEN</div>
-            <div class="cover-line"></div>
-            <div class="cover-school">浦东新区明珠小学 A 区<span class="sep">|</span>五年级<span class="sep">|</span>中队长</div>
-            <div class="hl-stack">
-              <svg class="hl-tree" viewBox="0 0 200 560" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <filter id="hlshadow" x="-40%" y="-40%" width="200%" height="200%">
-                    <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#000000" flood-opacity="0.28"/>
-                  </filter>
-                </defs>
-                <path d="M30 540 C 44 460, 58 380, 70 300 C 82 220, 86 130, 88 20"
-                  stroke="rgba(255,255,255,.38)" stroke-width="2.5" stroke-linecap="round"/>
-                <g filter="url(#hlshadow)">
-                  <rect x="88" y="56" width="82" height="10" rx="5" fill="rgba(255,255,255,.20)"/>
-                  <rect x="84" y="150" width="92" height="10" rx="5" fill="rgba(255,255,255,.18)"/>
-                  <rect x="78" y="232" width="72" height="10" rx="5" fill="rgba(255,255,255,.17)"/>
-                  <rect x="70" y="320" width="98" height="10" rx="5" fill="rgba(255,255,255,.16)"/>
-                  <rect x="56" y="408" width="64" height="10" rx="5" fill="rgba(255,255,255,.15)"/>
-                  <rect x="42" y="492" width="84" height="10" rx="5" fill="rgba(255,255,255,.14)"/>
-                </g>
-                <g>
-                  <circle cx="176" cy="61" r="4" fill="rgba(255,255,255,.55)"/>
-                  <circle cx="182" cy="155" r="4" fill="rgba(255,255,255,.5)"/>
-                  <circle cx="156" cy="237" r="4.5" fill="#D99A36"/>
-                  <circle cx="174" cy="325" r="4.5" fill="#D99A36"/>
-                  <circle cx="126" cy="413" r="4.5" fill="#D99A36"/>
-                  <circle cx="132" cy="497" r="4" fill="rgba(255,255,255,.45)"/>
-                </g>
-              </svg>
-              <div class="cover-highlights">
-                <div class="hl"><span class="hl-lvl">二等奖</span><span class="hl-name">思维100 决赛</span></div>
-                <div class="hl"><span class="hl-lvl">金奖</span><span class="hl-name">走美杯</span></div>
-                <div class="hl"><span class="hl-lvl">一等奖</span><span class="hl-name">CSP-J 初赛</span></div>
-                <div class="hl"><span class="hl-lvl">850 分</span><span class="hl-name">小托福 TOEFL Jr.</span></div>
-                <div class="hl"><span class="hl-lvl">五级</span><span class="hl-name">GESP C++</span></div>
-                <div class="hl"><span class="hl-lvl">二等奖</span><span class="hl-name">NOC 决赛</span></div>
-              </div>
-            </div>
-            <div class="cover-contact">
-              <div class="ci"><svg class="ico" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg>180 1726 4048</div>
-              <div class="ci"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>ichenjinchen@163.com</div>
-            </div>
-            <div class="cover-qr">
-              <img src="/images/qr-home.png" alt="个人主页二维码">
-              <span>扫码访问个人主页<br><b class="qr-url">ichenjinchen.ai2x.site</b></span>
-            </div>
-          </div>
-          <div class="cover-right">
-            <div class="halo"></div>
-            <img src="/images/portrait.png" alt="陈瑾辰">
-          </div>
-        </div>
-      </section>
-
-      <!-- ===== S2 个人概览 ===== -->
-      <section class="slide">
-        <div class="pg">
-          <div class="pg-head">
-            <div><div class="kicker">About Me</div><div class="pg-title" style="margin-top:10px">个人概览</div></div>
-            <div class="bar"></div>
-          </div>
-          <div class="pg-body">
-            <div class="ov">
-              <div class="ov-left">
-                <div class="kicker">Profile</div>
-                <h3>学业全优<br>数理见长</h3>
-                <div class="goldline"></div>
-                <p>热爱数学、编程与创造，学习自律、性格开朗，在竞赛、艺术与公益实践中持续成长。</p>
-                <div class="ov-family">
-                  <div class="fm-t">家庭背景</div>
-                  <div class="fm-row"><span class="fm-k">父亲</span><span class="fm-v">清华大学博士，某估值超百亿 AI 公司创始人</span></div>
-                  <div class="fm-row"><span class="fm-k">母亲</span><span class="fm-v">浙江大学硕士，某世界 500 强外企经理</span></div>
-                </div>
-              </div>
-              <div class="ov-right">
-                <div class="ov-item"><div class="ov-no">01</div><div class="ov-tx"><h4>学科全优 · 班级第一</h4><p>入学以来学科全优，学习功底扎实、习惯自律，历年总分排名 1/40。</p></div></div>
-                <div class="ov-item"><div class="ov-no">02</div><div class="ov-tx"><h4>数学与算法特长突出</h4><p>自学小学奥数及部分初高中数学，四下裸考进入 XES 竞赛班 MC-A 及夏令营、HZ 科创班。</p></div></div>
-                <div class="ov-item"><div class="ov-no">03</div><div class="ov-tx"><h4>英语能力优异</h4><p>小托福 850 分，自学完成《新概念英语》一、二册，通过新概念 Level 3 考试。</p></div></div>
-                <div class="ov-item"><div class="ov-no">04</div><div class="ov-tx"><h4>编程持续进阶</h4><p>沿 Scratch → Python → C++ 进阶，三年级获 CCF CSP-J 初赛一等奖、通过全国计算机二级 C++。</p></div></div>
-                <div class="ov-item"><div class="ov-no">05</div><div class="ov-tx"><h4>全面发展 · 热心实践</h4><p>热爱绘画、篮球、吉他，热心公益、科技与话剧实践，协作能力与责任感强。</p></div></div>
-              </div>
-            </div>
-          </div>
-          <div class="pg-foot"><span>陈瑾辰 · 个人简历</span><span><b>02</b> / 09</span></div>
-        </div>
-      </section>
-      <!-- ===== S3 学业表现 ===== -->
-      <section class="slide">
-        <div class="pg">
-          <div class="pg-head">
-            <div><div class="kicker">Academic Record</div><div class="pg-title" style="margin-top:10px">学业表现</div></div>
-            <div class="bar"></div>
-          </div>
-          <div class="pg-body">
-            <div class="ac">
-              <div class="grades">
-                <table class="gtable">
-                  <thead><tr><th style="width:27%">年级</th><th>语文</th><th>数学</th><th>英语</th></tr></thead>
-                  <tbody>
-                    <tr>
-                      <td class="gh">四上<span class="rankchip">总分第1</span></td>
-                      <td>97<span class="no1mark">语文第1</span></td>
-                      <td>100<span class="no1mark">数学第1</span></td>
-                      <td>98.5</td>
-                    </tr>
-                    <tr>
-                      <td class="gh">四下<span class="rankchip">总分第1</span></td>
-                      <td>94<span class="no1mark">语文第1</span></td>
-                      <td>99.5</td>
-                      <td>98</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="ac-side">
-                <div class="rank-card">
-                  <div class="big">1<small>/40</small></div>
-                  <div class="lab">历年成绩排名</div>
-                  <div class="duty">中队长</div>
-                </div>
-                <div class="honor-card">
-                  <h4>校内荣誉</h4>
-                  <div class="honor-tags">
-                    <span class="tag">智慧阅读之星 ×3</span>
-                    <span class="tag">红领巾广播员</span>
-                    <span class="tag">行规好少年</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="pg-foot"><span>陈瑾辰 · 个人简历</span><span><b>03</b> / 09</span></div>
-        </div>
-      </section>
-
-      <!-- ===== S4 数学思维 ===== -->
-      <section class="slide">
-        <div class="pg">
-          <div class="pg-head">
-            <div><div class="kicker">Mathematics</div><div class="pg-title" style="margin-top:10px">数学思维</div></div>
-            <div class="bar"></div>
-            <div style="flex:1"></div>
-            <div class="count-badge"><span class="n">10+</span><span class="t">项竞赛奖项</span></div>
-          </div>
-          <div class="pg-body">
-            <div class="math-grid">
-              <div class="mcard key"><span class="starcorner star">★</span><div class="mdate">2026.05 <span class="offline">线下</span></div><div class="mname">“思维100”决赛<br>四年级</div><div class="mlevel second">二等奖</div></div>
-              <div class="mcard key"><span class="starcorner star">★</span><div class="mdate">2026.04 <span class="offline">线下</span></div><div class="mname">“走美杯”<br>陈省身学思奖</div><div class="mlevel gold">金奖</div></div>
-              <div class="mcard"><div class="mdate">2026.04</div><div class="mname">希望杯<br>四年级个人组</div><div class="mlevel first">一等奖</div></div>
-              <div class="mcard"><div class="mdate">2026.04</div><div class="mname">袋鼠数学 G5<br>跨级参赛</div><div class="mlevel gold">超级金奖</div></div>
-              <div class="mcard"><div class="mdate">2026.05</div><div class="mname">SASMO 数学奥赛<br>四年级</div><div class="mlevel gold">金奖</div></div>
-              <div class="mcard"><div class="mdate">2026.04</div><div class="mname">华数国际<br>初级组</div><div class="mlevel first">一等奖</div></div>
-              <div class="mcard"><div class="mdate">2026.07</div><div class="mname">YMO 全国总决赛<br>四年级组</div><div class="mlevel gold">金奖</div></div>
-              <div class="mcard more-card">
-                <img src="/images/qr-home.png" alt="个人主页二维码">
-                <div class="more-tx">扫码查看全部奖项<br><b style="font-size:11px;font-weight:600;color:#3D6194">ichenjinchen.ai2x.site</b></div>
-              </div>
-            </div>
-          </div>
-          <div class="pg-foot"><span>陈瑾辰 · 个人简历</span><span><b>04</b> / 09</span></div>
-        </div>
-      </section>
-      <!-- ===== S5 英语能力 ===== -->
-      <section class="slide">
-        <div class="pg">
-          <div class="pg-head">
-            <div><div class="kicker">English</div><div class="pg-title" style="margin-top:10px">英语能力</div></div>
-            <div class="bar"></div>
-          </div>
-          <div class="pg-body">
-            <div class="en-wrap">
-              <div class="en-hero">
-                <div class="deco"></div>
-                <div class="lab">TOEFL JUNIOR · 小托福</div>
-                <div class="score">850</div>
-                <div class="full">2026.02 · 线下考试</div>
-                <div class="exam">总分 850<span>满分 900</span></div>
-              </div>
-              <div class="en-side">
-                <div class="en-card">
-                  <div class="ec-date">2023.11 · 线下</div>
-                  <h4>NCTE 新概念英语考试 · Level 3</h4>
-                  <p>通过全国新概念英语等级考试第三级，具备扎实的语法与阅读基础。</p>
-                </div>
-                <div class="en-mini">
-                  <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                  自学完成《新概念英语》一、二册
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="pg-foot"><span>陈瑾辰 · 个人简历</span><span><b>05</b> / 09</span></div>
-        </div>
-      </section>
-      <!-- ===== S6 信息学编程 ===== -->
-      <section class="slide">
-        <div class="pg">
-          <div class="pg-head">
-            <div><div class="kicker">Coding & CS</div><div class="pg-title" style="margin-top:10px">信息学编程</div></div>
-            <div class="bar"></div>
-            <div style="flex:1"></div>
-            <div class="count-badge"><span class="n">30+</span><span class="t">项竞赛奖项</span></div>
-          </div>
-          <div class="pg-body">
-            <div class="code-grid">
-              <div class="ccard"><div class="cd">2026.03</div><div class="cn">CCF GESP 等级认证·C++</div><span class="cl grade">五级</span></div>
-              <div class="ccard"><div class="cd">2025.12</div><div class="cn">上海中小学生 AI 算法设计·C++</div><span class="cl third">三等奖</span></div>
-              <div class="ccard"><div class="cd">2025.03</div><div class="cn">全国计算机等级考试·C++</div><span class="cl grade">二级</span></div>
-              <div class="ccard"><div class="cd">2024.10</div><div class="cn">CCF CSP-J 初赛</div><span class="cl first">一等奖</span></div>
-              <div class="ccard"><div class="cd">2024.08</div><div class="cn">NOC 信息技术创新与实践</div><span class="cl second">二等奖</span></div>
-              <div class="ccard"><div class="cd">2026.03</div><div class="cn">电子学会软件编程等级·C++</div><span class="cl grade">六级</span></div>
-              <div class="ccard"><div class="cd">2025.07</div><div class="cn">全国青少年信息素养大赛</div><span class="cl first">一等奖</span></div>
-              <div class="ccard"><div class="cd">2025.01</div><div class="cn">上海青少年编程与机器人挑战</div><span class="cl second">二等奖</span></div>
-              <div class="ccard"><div class="cd">2024.07</div><div class="cn">青科赛 AI+程序算法总决赛</div><span class="cl second">二等奖</span></div>
-              <div class="ccard"><div class="cd">2023.10</div><div class="cn">全国青少年 AI 创新挑战赛</div><span class="cl gold">金奖</span></div>
-            </div>
-            <div class="code-extra">
-              <div class="ce-tx">另获 <b>上海市青少年人工智能创新大赛·Python、上海青少年人工智能与编程实践活动</b> 等 20 余项奖项，完整列表见附页。</div>
-              <img src="/images/qr-home.png" alt="个人主页二维码">
-            </div>
-          </div>
-          <div class="pg-foot"><span>陈瑾辰 · 个人简历</span><span><b>06</b> / 09</span></div>
-        </div>
-      </section>
-
-      <!-- ===== S7 社会实践 ===== -->
-      <section class="slide">
-        <div class="pg">
-          <div class="pg-head">
-            <div><div class="kicker">Practice & Study Tour</div><div class="pg-title" style="margin-top:10px">社会实践 · 研学足迹</div></div>
-            <div class="bar"></div>
-          </div>
-          <div class="pg-body">
-            <div class="tl">
-              <div class="tl-row">
-                <div class="tl-date">2025.11</div>
-                <div class="tl-mid"><div class="tl-dot"></div></div>
-                <div class="tl-card"><h4>AI 人形机器人开发与实践</h4><p>动手参与人形机器人的编程与开发实践，近距离体验具身智能。</p></div>
-              </div>
-              <div class="tl-row">
-                <div class="tl-date">2026.04</div>
-                <div class="tl-mid"><div class="tl-dot"></div></div>
-                <div class="tl-card"><h4>浦东 AI 人工智能编程专项培训</h4><p>参加浦东新区专项培训，系统学习人工智能编程方法。</p></div>
-              </div>
-              <div class="tl-row">
-                <div class="tl-date">2026.05</div>
-                <div class="tl-mid"><div class="tl-dot"></div></div>
-                <div class="tl-card"><h4>复旦大学“科学家精神”研学</h4><p>走进复旦校园，聆听科研故事，感受求真务实的科学家精神。</p></div>
-              </div>
-              <div class="tl-row">
-                <div class="tl-date">2026.06</div>
-                <div class="tl-mid"><div class="tl-dot"></div></div>
-                <div class="tl-card"><h4>上海交通大学 AI 之旅研学</h4><p>参观上海交通大学实验室，了解人工智能前沿科技与应用。</p></div>
-              </div>
-            </div>
-          </div>
-          <div class="pg-foot"><span>陈瑾辰 · 个人简历</span><span><b>07</b> / 09</span></div>
-        </div>
-      </section>
-
-      <!-- ===== S8 综合素质 ===== -->
-      <section class="slide">
-        <div class="pg">
-          <div class="pg-head">
-            <div><div class="kicker">Well-rounded</div><div class="pg-title" style="margin-top:10px">综合素质</div></div>
-            <div class="bar"></div>
-          </div>
-          <div class="pg-body">
-            <div class="qa-grid">
-              <div class="qa-col">
-                <div class="qh"><div class="icbox"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg></div><h4>艺术素养</h4></div>
-                <div class="qa-li"><span class="bd"></span>社会艺术水平考级 · 漫画<span class="lvl">八级</span></div>
-                <div class="qa-li"><span class="bd"></span>朵云杯全国少儿书法绘画 · 绘画<span class="lvl">二等奖</span></div>
-              </div>
-              <div class="qa-col">
-                <div class="qh"><div class="icbox"><svg class="ico" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></div><h4>创新思维</h4></div>
-                <div class="qa-li"><span class="bd"></span>上海市头脑奥林匹克 OM 大赛<span class="lvl">一等奖</span></div>
-                <div class="qa-li"><span class="bd"></span>DI 上海青少年创新思维竞赛<span class="lvl">一等奖</span></div>
-                <div class="qa-li"><span class="bd"></span>中华思想文化术语大赛<span class="lvl">银奖</span></div>
-                <div class="qa-li"><span class="bd"></span>春蕾杯全国小学生科普/阅读邀请赛<span class="lvl blue">一等奖</span></div>
-              </div>
-              <div class="qa-col">
-                <div class="qh"><div class="icbox"><svg class="ico" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 22l7.7-8.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></div><h4>兴趣爱好</h4></div>
-                <div class="hobby-tags">
-                  <span class="tag">绘画</span><span class="tag">篮球</span><span class="tag">吉他</span>
-                  <span class="tag">公益</span><span class="tag">科技</span><span class="tag">话剧</span>
-                </div>
-                <p class="qa-note">热心公益与社会实践，性格开朗进取，具备较强的协作能力与社会责任感。</p>
-              </div>
-            </div>
-          </div>
-          <div class="pg-foot"><span>陈瑾辰 · 个人简历</span><span><b>08</b> / 09</span></div>
-        </div>
-      </section>
-      <!-- ===== S9 结尾 ===== -->
-      <section class="slide end">
-        <div class="deco"></div>
-        <div class="end-inner">
-          <div class="end-left">
-            <div class="end-thanks">感谢聆听</div>
-            <div class="end-en">THANK YOU</div>
-            <div class="end-line"></div>
-            <div class="end-contact">
-              <div class="ci"><svg class="ico" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg>180 1726 4048</div>
-              <div class="ci"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>ichenjinchen@163.com</div>
-            </div>
-          </div>
-          <div class="end-right">
-            <div class="qr-card">
-              <img src="/images/qr-home.png" alt="个人主页二维码">
-              <p>扫码访问个人主页<br><b class="qr-url">ichenjinchen.ai2x.site</b></p>
-            </div>
-          </div>
-        </div>
-        <div class="end-cert"><span>以上荣誉均有证书原件佐证</span><span>2026 年 10 月更新</span></div>
-      </section>
     </div>
   </div>
 </div>
@@ -652,98 +408,723 @@ body{
   <button class="btn" id="prev" aria-label="上一页">
     <svg class="ico" viewBox="0 0 24 24" style="width:22px;height:22px"><polyline points="15 5 8 12 15 19"/></svg>
   </button>
-  <div class="pager"><span id="cur">01</span><span class="total"> / 09</span></div>
+  <div class="pager"><span id="cur">01</span><span class="total" id="total"> / 09</span></div>
   <div class="dots" id="dots"></div>
   <button class="btn" id="next" aria-label="下一页">
     <svg class="ico" viewBox="0 0 24 24" style="width:22px;height:22px"><polyline points="9 5 16 12 9 19"/></svg>
   </button>
   <span class="hint-key">可用键盘 ← → 翻页</span>
 </div>
+<div class="deck-loading" id="loading"><span class="spinner"></span><span id="loadingText">正在生成幻灯片…</span></div>
 <script>
-const slides = Array.from(document.querySelectorAll('.slide'));
-const N = slides.length;
-const deck = document.getElementById('deck');
-const viewport = document.getElementById('viewport');
-const stage = document.querySelector('.stage');
-const prevBtn = document.getElementById('prev');
-const nextBtn = document.getElementById('next');
-const curEl = document.getElementById('cur');
-const dotsBox = document.getElementById('dots');
-let idx = 0;
+/* ==========================================================================
+   简历幻灯片（16:9 × 9 页）
+   全部内容来自 Supabase 公开数据，与站点 /resume/、/honors/ 同步更新。
+   缓存键与站点一致（sb:<url>，localStorage 7 天），从简历页切进来通常是秒开。
+   渲染完成后在 <html> 上写 data-slides-ready="1"，供无头浏览器导出 PDF。
+   ========================================================================== */
+(function () {
+  "use strict";
 
-slides.forEach((_, i) => {
-  const d = document.createElement('button');
-  d.className = 'dot' + (i === 0 ? ' on' : '');
-  d.setAttribute('aria-label', '第 ' + (i + 1) + ' 页');
-  d.addEventListener('click', () => go(i));
-  dotsBox.appendChild(d);
-});
-const dots = Array.from(dotsBox.children);
+  var CFG_DEFAULT = {
+    url: "https://cuvdudkqezbaxvbohhtv.supabase.co",
+    key: "sb_publishable_Fwm_UFnzWOs1hiGA7QlUzQ_QL4te20P"
+  };
 
-/* 顶部进度导航：节点 j 对应 slide idx = j (1..7) */
-const mnLabels = ['概览','校内','数学','英语','信息学','实践','综合素质'];
-const mnNodesBox = document.getElementById('mnNodes');
-const mnFill = document.getElementById('mnFill');
-const mininav = document.getElementById('mininav');
-mnLabels.forEach((lab, k) => {
-  const b = document.createElement('button');
-  b.className = 'mn-node';
-  b.setAttribute('aria-label', lab);
-  b.innerHTML = '<span class="mn-label">' + lab + '</span><span class="mn-dot"></span>';
-  b.addEventListener('click', () => go(k + 1));
-  mnNodesBox.appendChild(b);
-});
-const mnNodes = Array.from(mnNodesBox.children);
+  // 内嵌在站点里时，优先用页面 meta 里的配置（站点换 key 时幻灯片跟着换）
+  function parentConfig() {
+    try {
+      if (!window.parent || window.parent === window) return null;
+      var d = window.parent.document;
+      var u = d.querySelector('meta[name="supabase-project-url"]');
+      var k = d.querySelector('meta[name="supabase-publishable-key"]');
+      return u && k && u.content && k.content ? { url: u.content, key: k.content } : null;
+    } catch (e) { return null; }
+  }
+  var CFG = parentConfig() || CFG_DEFAULT;
 
-function go(i){
-  idx = Math.max(0, Math.min(N - 1, i));
-  slides.forEach((s, k) => s.classList.toggle('active', k === idx));
-  dots.forEach((d, k) => d.classList.toggle('on', k === idx));
-  /* 进度导航状态 */
-  mininav.style.display = (idx === 0 || idx === N - 1) ? 'none' : 'block';
-  mnNodes.forEach((node, k) => {
-    const p = k + 1;
-    node.classList.toggle('done', p < idx);
-    node.classList.toggle('cur', p === idx);
+  /* ---------- 取数与缓存 ---------- */
+  var TTL = 7 * 24 * 60 * 60 * 1000;
+
+  function cacheKey(url) { return "sb:" + url; }
+  function cacheGet(url) {
+    try {
+      var raw = localStorage.getItem(cacheKey(url));
+      if (!raw) return null;
+      var entry = JSON.parse(raw);
+      if (!entry || Date.now() - entry.t > TTL) return null;
+      return entry.d;
+    } catch (e) { return null; }
+  }
+  function cacheSet(url, data) {
+    try { localStorage.setItem(cacheKey(url), JSON.stringify({ t: Date.now(), d: data })); } catch (e) { /* 配额满就跳过 */ }
+  }
+
+  function rows(table, filters) {
+    var query = new URLSearchParams(Object.assign({ select: "*" }, filters || {}));
+    var url = CFG.url.replace(/\/$/, "") + "/rest/v1/" + table + "?" + query;
+    var cached = cacheGet(url);
+    if (cached) return Promise.resolve(cached);
+    return fetch(url, { headers: { apikey: CFG.key, Authorization: "Bearer " + CFG.key } })
+      .then(function (r) {
+        if (!r.ok) throw new Error("Supabase " + r.status);
+        return r.json();
+      })
+      .then(function (data) { cacheSet(url, data); return data; });
+  }
+
+  /* ---------- 文本工具 ---------- */
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+
+  // Markdown → 纯文本（去掉表格行、标题符号、加粗与链接语法）
+  function plain(v) {
+    return String(v == null ? "" : v)
+      .split(/\r?\n/).filter(function (line) { return !/^\s*\|/.test(line); }).join(" ")
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/\*\*(.+?)\*\*/g, "$1")
+      .replace(/`(.+?)`/g, "$1")
+      .replace(/^#{1,6}\s+/gm, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // 取前几句，超过 max 字就在句子边界停
+  function digest(v, max) {
+    var s = plain(v);
+    if (!s) return "";
+    var limit = max || 80;
+    var parts = s.split(/(?<=[。！？；])/).filter(Boolean);
+    var out = "";
+    for (var i = 0; i < parts.length; i++) {
+      if (out && out.length + parts[i].length > limit) break;
+      out += parts[i];
+    }
+    if (!out) out = s.slice(0, limit) + "…";
+    return out;
+  }
+
+  function parseTable(md) {
+    var lines = String(md || "").split(/\r?\n/).filter(function (line) { return /^\s*\|/.test(line); });
+    if (lines.length < 2) return null;
+    function cells(line) {
+      return line.trim().replace(/^\||\|$/g, "").split("|").map(function (c) { return c.trim(); });
+    }
+    var head = cells(lines[0]);
+    var body = lines.slice(1)
+      .filter(function (line) { return !/^\s*\|?[\s:|-]+\|?\s*$/.test(line); })
+      .map(cells);
+    return body.length ? { head: head, body: body } : null;
+  }
+
+  /* ---------- 数据整理 ---------- */
+  function dateKey(row) { return String(row.sort_date || row.display_date || ""); }
+
+  function order(a, b) {
+    return (Number(b.is_pinned) - Number(a.is_pinned)) ||
+      (Number(a.pin_order || 1000) - Number(b.pin_order || 1000)) ||
+      dateKey(b).localeCompare(dateKey(a)) ||
+      (Number(a.sort_order || 1000) - Number(b.sort_order || 1000));
+  }
+
+  function levelWeight(text) {
+    var s = String(text || "");
+    if (/国际|international/i.test(s)) return 5;
+    if (/全国|national/i.test(s)) return 4;
+    if (/市|city|municipal/i.test(s)) return 3;
+    if (/区|district/i.test(s)) return 2;
+    if (/校|school/i.test(s)) return 1;
+    return 0;
+  }
+
+  function sectionOf(sections) {
+    var keys = Array.prototype.slice.call(arguments, 1);
+    return sections.find(function (section) {
+      var scope = (String(section.section_key) + " " + String(section.title)).toLowerCase();
+      return keys.some(function (key) { return scope.indexOf(String(key).toLowerCase()) >= 0; });
+    }) || null;
+  }
+
+  function resultOf(row) {
+    return String(row.result || "").trim();
+  }
+
+  function mathLevel(row) {
+    var r = resultOf(row);
+    if (/金奖|超级金奖|特等奖/.test(r)) return "gold";
+    if (/一等奖/.test(r)) return "first";
+    return "second";
+  }
+
+  function codeLevel(row) {
+    var r = resultOf(row);
+    if (/金奖|超级金奖|特等奖/.test(r)) return "gold";
+    if (/一等奖/.test(r)) return "first";
+    if (/二等奖/.test(r)) return "second";
+    if (/三等奖|优秀奖/.test(r)) return "third";
+    return "grade";
+  }
+
+  function formatPhone(value) {
+    var digits = String(value || "").replace(/\D/g, "");
+    return digits.length === 11 ? digits.slice(0, 3) + " " + digits.slice(3, 7) + " " + digits.slice(7) : String(value || "");
+  }
+
+  /* ---------- 页面骨架 ---------- */
+  var ICON_PHONE = '<svg class="ico" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg>';
+  var ICON_MAIL = '<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>';
+  var QR_URL = "ichenjinchen.ai2x.site";
+
+  function page(opts) {
+    return '<section class="slide ' + (opts.cls || "") + '">' +
+      '<div class="pg">' +
+      '<div class="pg-head">' +
+      '<div><div class="kicker">' + esc(opts.kicker) + '</div><div class="pg-title" style="margin-top:10px">' + esc(opts.title) + '</div></div>' +
+      '<div class="bar"></div>' +
+      (opts.badge ? '<div style="flex:1"></div><div class="count-badge"><span class="n">' + esc(opts.badge.n) + '</span><span class="t">' + esc(opts.badge.t) + '</span></div>' : "") +
+      '</div>' +
+      '<div class="pg-body">' + opts.body + '</div>' +
+      '<div class="pg-foot"><span class="pf-name"></span><span class="pf-no"></span></div>' +
+      '</div></section>';
+  }
+
+  /* ---------- 各页 ---------- */
+  function buildDeck(data) {
+    var p = data.profile || {};
+    var sections = data.sections || [];
+    var awards = data.awards || [];
+    var activities = data.activities || [];
+    var bySlug = {};
+    (data.categories || []).forEach(function (c) { bySlug[c.slug] = c; });
+    (data.activityCategories || []).forEach(function (c) { if (!bySlug[c.slug]) bySlug[c.slug] = c; });
+
+    function awardsOf(slug) {
+      var cat = bySlug[slug];
+      if (!cat) return [];
+      return awards.filter(function (row) { return row.category_id === cat.id; }).sort(order);
+    }
+    function countOf(slug) { return awardsOf(slug).length; }
+
+    var name = p.name || "陈瑾辰";
+    var englishName = p.english_name || "";
+    var overview = sectionOf(sections, "overview", "概览");
+    var family = sectionOf(sections, "family", "家庭");
+    var academic = sectionOf(sections, "academic", "学业");
+    var english = sectionOf(sections, "english", "英语");
+    var wellRounded = sectionOf(sections, "well-rounded", "综合", "艺术");
+    var portrait = p.avatar_url || "/images/portrait.png";
+
+    var dutyMatch = plain(overview ? overview.body_markdown : "").match(/担任([^，。；、]+)/);
+    var duty = dutyMatch ? dutyMatch[1].trim() : "";
+
+    var slides = [];
+
+    /* S1 封面 */
+    var coverAwards = awards.slice().sort(function (a, b) {
+      return (Number(b.is_pinned) - Number(a.is_pinned)) ||
+        (levelWeight(b.level) - levelWeight(a.level)) ||
+        dateKey(b).localeCompare(dateKey(a));
+    }).slice(0, 6);
+
+    var highlights = coverAwards.map(function (row) {
+      return '<div class="hl"><span class="hl-lvl">' + esc(resultOf(row) || row.level || "获奖") + '</span>' +
+        '<span class="hl-name">' + esc(row.title || "") + '</span></div>';
+    }).join("");
+
+    var coverMeta = [p.school, p.grade, duty].filter(Boolean)
+      .map(function (item) { return esc(item); }).join('<span class="sep">|</span>');
+
+    var contacts = [
+      p.phone ? '<div class="ci">' + ICON_PHONE + esc(formatPhone(p.phone)) + '</div>' : "",
+      p.email ? '<div class="ci">' + ICON_MAIL + esc(p.email) + '</div>' : ""
+    ].filter(Boolean).join("");
+
+    slides.push({
+      html: '<section class="slide cover">' +
+        '<div class="deco"></div><div class="deco2"></div>' +
+        '<div class="cover-badge">PERSONAL PROFILE · 2027</div>' +
+        '<div class="cover-inner">' +
+        '<div class="cover-left">' +
+        '<div class="cover-kicker">个人简历</div>' +
+        '<div class="cover-name">' + esc(name) + '</div>' +
+        (englishName ? '<div class="cover-en">' + esc(englishName) + '</div>' : "") +
+        '<div class="cover-line"></div>' +
+        '<div class="cover-school">' + coverMeta + '</div>' +
+        '<div class="hl-stack"><div class="cover-highlights">' + highlights + '</div></div>' +
+        '<div class="cover-contact">' + contacts + '</div>' +
+        '<div class="cover-qr"><img src="/images/qr-home.png" alt="个人主页二维码">' +
+        '<span>扫码访问个人主页<br><b class="qr-url">' + QR_URL + '</b></span></div>' +
+        '</div>' +
+        '<div class="cover-right"><div class="halo"></div><img src="' + esc(portrait) + '" alt="' + esc(name) + '"></div>' +
+        '</div></section>'
+    });
+
+    /* S2 个人概览 */
+    var familyRows = [];
+    var familyText = plain(family ? family.body_markdown : "");
+    var fa = familyText.match(/父亲([^；。]+)/);
+    var mo = familyText.match(/母亲([^；。]+)/);
+    if (fa) familyRows.push(['父亲', fa[1].replace(/^为/, "").trim()]);
+    if (mo) familyRows.push(['母亲', mo[1].replace(/^为/, "").trim()]);
+
+    var familyCard = "";
+    if (familyRows.length) {
+      familyCard = '<div class="ov-family"><div class="fm-t">家庭背景</div>' +
+        familyRows.map(function (row) {
+          return '<div class="fm-row"><span class="fm-k">' + esc(row[0]) + '</span><span class="fm-v">' + esc(row[1]) + '</span></div>';
+        }).join("") + '</div>';
+    } else if (familyText) {
+      familyCard = '<div class="ov-family"><div class="fm-t">家庭背景</div>' +
+        '<div class="fm-row"><span class="fm-v">' + esc(digest(familyText, 60)) + '</span></div></div>';
+    }
+
+    var summaryItems = sections
+      .filter(function (s) { return ["overview", "family", "practice"].indexOf(s.section_key) < 0; })
+      .slice(0, 5);
+
+    slides.push({
+      nav: "概览",
+      html: page({
+        kicker: "About Me",
+        title: "个人概览",
+        body: '<div class="ov">' +
+          '<div class="ov-left">' +
+          '<div class="kicker">Profile</div>' +
+          '<h3>学业全优<br>数理见长</h3>' +
+          '<div class="goldline"></div>' +
+          '<p>' + esc(p.short_tagline || "热爱数学、编程与创造") + '</p>' +
+          familyCard +
+          '</div>' +
+          '<div class="ov-right">' +
+          summaryItems.map(function (s, i) {
+            return '<div class="ov-item"><div class="ov-no">' + String(i + 1).padStart(2, "0") + '</div>' +
+              '<div class="ov-tx"><h4>' + esc(s.title || "") + '</h4>' +
+              '<p>' + esc(digest(s.body_markdown, 58)) + '</p></div></div>';
+          }).join("") +
+          '</div></div>'
+      })
+    });
+
+    /* S3 学业表现 */
+    var academicText = plain(academic ? academic.body_markdown : "");
+    var table = parseTable(academic ? academic.body_markdown : "");
+    var rank = academicText.match(/(\d+)\s*\/\s*(\d+)/);
+
+    var tableHtml = "";
+    if (table) {
+      tableHtml = '<table class="gtable"><thead><tr>' +
+        table.head.map(function (cell, i) {
+          return '<th' + (i === 0 ? ' style="width:27%"' : "") + '>' + esc(cell) + '</th>';
+        }).join("") +
+        '</tr></thead><tbody>' +
+        table.body.map(function (row) {
+          return '<tr>' + row.map(function (cell, i) {
+            return '<td' + (i === 0 ? ' class="gh"' : "") + '>' + esc(cell) + '</td>';
+          }).join("") + '</tr>';
+        }).join("") +
+        '</tbody></table>';
+    } else {
+      tableHtml = '<p style="font-size:17px;line-height:1.8;color:var(--muted)">' + esc(digest(academicText, 120)) + '</p>';
+    }
+
+    var honorTags = [];
+    var honorMatch = academicText.match(/校内荣誉(?:包括|有|[:：])?([^。]+)/);
+    if (honorMatch) {
+      honorTags = honorMatch[1].split(/[、和及]/).map(function (item) {
+        return item.replace(/[“”"“”\s]/g, "").trim();
+      }).filter(Boolean).slice(0, 4);
+    }
+    if (!honorTags.length) {
+      honorTags = awardsOf("school").slice(0, 3).map(function (row) { return row.title || ""; });
+    }
+
+    slides.push({
+      nav: "校内",
+      html: page({
+        kicker: "Academic Record",
+        title: academic ? (academic.title || "学业表现") : "学业表现",
+        body: '<div class="ac">' +
+          '<div class="grades">' +
+          (academicText ? '<p class="ac-lead">' + esc(digest(academicText, 60)) + '</p>' : "") +
+          tableHtml + '</div>' +
+          '<div class="ac-side">' +
+          '<div class="rank-card"><div class="big">' + esc(rank ? rank[1] : "1") +
+          '<small>/' + esc(rank ? rank[2] : "40") + '</small></div>' +
+          '<div class="lab">历年成绩排名</div>' +
+          (duty ? '<div class="duty">' + esc(duty) + '</div>' : "") + '</div>' +
+          (honorTags.length ? '<div class="honor-card"><h4>校内荣誉</h4><div class="honor-tags">' +
+            honorTags.map(function (tag) { return '<span class="tag">' + esc(tag) + '</span>'; }).join("") +
+            '</div></div>' : "") +
+          '</div></div>'
+      })
+    });
+
+    /* S4 数学 */
+    var mathRows = awardsOf("mathematics");
+    var mathCards = mathRows.slice(0, 7).map(function (row, i) {
+      var isKey = row.is_pinned && i < 2;
+      return '<div class="mcard' + (isKey ? " key" : "") + '">' +
+        (isKey ? '<span class="starcorner star">★</span>' : "") +
+        '<div class="mdate">' + esc(row.display_date || "") + (row.is_offline ? ' <span class="offline">线下</span>' : "") + '</div>' +
+        '<div class="mname">' + esc(row.title || "") + '</div>' +
+        (resultOf(row) ? '<div class="mlevel ' + mathLevel(row) + '">' + esc(resultOf(row)) + '</div>' : "") +
+        '</div>';
+    }).join("");
+
+    slides.push({
+      nav: "数学",
+      html: page({
+        kicker: "Mathematics",
+        title: "数学思维",
+        badge: { n: mathRows.length + " 项", t: "竞赛奖项" },
+        body: '<div class="math-grid">' + mathCards +
+          '<div class="mcard more-card"><img src="/images/qr-home.png" alt="个人主页二维码">' +
+          '<div class="more-tx">扫码查看全部奖项<br><b style="font-size:11px;font-weight:600;color:#3D6194">' + QR_URL + '</b></div></div>' +
+          '</div>'
+      })
+    });
+
+    /* S5 英语 */
+    var englishRows = awardsOf("english");
+    var toefl = englishRows.find(function (row) { return /TOEFL|小托福/i.test(row.title || ""); });
+    var englishText2 = plain(english ? english.body_markdown : "");
+    var scoreMatch = (toefl ? resultOf(toefl) : "").match(/(\d{2,3})/) || englishText2.match(/(\d{3})\s*分/);
+    var fullMatch = englishText2.match(/满分\s*(\d{3})/);
+    var englishOthers = englishRows.filter(function (row) { return row !== toefl; }).slice(0, 2);
+    var englishMini = "";
+    var miniSentence = englishText2.split(/(?<=[。！？])/).find(function (s) { return /新概念/.test(s); });
+    if (miniSentence) englishMini = '<div class="en-mini">' +
+      '<svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' +
+      esc(miniSentence) + '</div>';
+
+    slides.push({
+      nav: "英语",
+      html: page({
+        kicker: "English",
+        title: "英语能力",
+        body: '<div class="en-wrap">' +
+          '<div class="en-hero"><div class="deco"></div>' +
+          '<div class="lab">TOEFL JUNIOR · 小托福</div>' +
+          '<div class="score">' + esc(scoreMatch ? scoreMatch[1] : "—") + '</div>' +
+          '<div class="full">' + esc(toefl ? (toefl.display_date || "") + (toefl.is_offline ? " · 线下考试" : "") : "") + '</div>' +
+          '<div class="exam">总分 ' + esc(scoreMatch ? scoreMatch[1] : "—") +
+          '<span>满分 ' + esc(fullMatch ? fullMatch[1] : "900") + '</span></div>' +
+          '</div>' +
+          '<div class="en-side">' +
+          englishOthers.map(function (row) {
+            return '<div class="en-card"><div class="ec-date">' + esc(row.display_date || "") + (row.is_offline ? " · 线下" : "") + '</div>' +
+              '<h4>' + esc(row.title || "") + '</h4>' +
+              (resultOf(row) || row.description ? '<p>' + esc(resultOf(row) || row.description) + '</p>' : "") +
+              '</div>';
+          }).join("") +
+          englishMini +
+          '</div></div>'
+      })
+    });
+
+    /* S6 信息学 */
+    var codeRows = awardsOf("programming");
+    var codeCards = codeRows.slice(0, 10).map(function (row) {
+      return '<div class="ccard"><div class="cd">' + esc(row.display_date || "") + '</div>' +
+        '<div class="cn">' + esc(row.title || "") + '</div>' +
+        (resultOf(row) ? '<span class="cl ' + codeLevel(row) + '">' + esc(resultOf(row)) + '</span>' : "") +
+        '</div>';
+    }).join("");
+    var codeRest = Math.max(0, codeRows.length - 10);
+
+    slides.push({
+      nav: "信息学",
+      html: page({
+        kicker: "Coding & CS",
+        title: "信息学编程",
+        badge: { n: codeRows.length + " 项", t: "竞赛奖项" },
+        body: '<div class="code-grid">' + codeCards + '</div>' +
+          '<div class="code-extra"><div class="ce-tx">' +
+          (codeRest ? '另获 <b>' + codeRest + ' 项</b>编程与人工智能相关奖项，完整列表见个人主页。' : '完整奖项列表与获奖证明见个人主页荣誉页。') +
+          '</div><img src="/images/qr-home.png" alt="个人主页二维码"></div>'
+      })
+    });
+
+    /* S7 社会实践 */
+    var byDate = function (a, b) { return dateKey(b).localeCompare(dateKey(a)); };
+    var practiceRows = activities.filter(function (row) { return row.is_pinned; }).sort(byDate);
+    if (practiceRows.length < 4) {
+      activities.filter(function (row) { return practiceRows.indexOf(row) < 0; })
+        .sort(byDate)
+        .slice(0, 4 - practiceRows.length)
+        .forEach(function (row) { practiceRows.push(row); });
+    }
+    practiceRows = practiceRows.slice(0, 4);
+
+    slides.push({
+      nav: "实践",
+      html: page({
+        kicker: "Practice & Study Tour",
+        title: "社会实践 · 研学足迹",
+        body: '<div class="tl">' + practiceRows.map(function (row) {
+          return '<div class="tl-row"><div class="tl-date">' + esc(row.display_date || "") + '</div>' +
+            '<div class="tl-mid"><div class="tl-dot"></div></div>' +
+            '<div class="tl-card"><h4>' + esc(row.title || "") + '</h4>' +
+            (row.description ? '<p>' + esc(digest(row.description, 46)) + '</p>' : "") +
+            '</div></div>';
+        }).join("") + '</div>'
+      })
+    });
+
+    /* S8 综合素质 */
+    var artRows = awardsOf("arts-and-well-rounded");
+    var artItems = artRows.filter(function (row) { return /漫画|绘画|书法|美术|艺术|摄影/.test(row.title || ""); }).slice(0, 3);
+    var creativeItems = artRows.filter(function (row) { return artItems.indexOf(row) < 0; }).slice(0, 4);
+    var wellText = plain(wellRounded ? wellRounded.body_markdown : "");
+    var hobbyMatch = wellText.match(/热爱([^。；，]+)/);
+    var hobbyTags = hobbyMatch
+      ? hobbyMatch[1].split(/[、，,和与及]/).map(function (s) { return s.trim(); }).filter(Boolean)
+      : ["绘画", "篮球", "吉他"];
+    var practiceMatch = wellText.match(/参与([^。；]+)/);
+    if (practiceMatch) {
+      practiceMatch[1].split(/[、，,和与及]/).map(function (s) {
+        return s.replace(/实践$/, "").trim();
+      }).filter(Boolean).forEach(function (tag) {
+        if (hobbyTags.indexOf(tag) < 0) hobbyTags.push(tag);
+      });
+    }
+    hobbyTags = hobbyTags.slice(0, 6);
+    var wellNote = wellText.split(/(?<=[。！？])/).filter(function (s) {
+      return /性格|责任|协作/.test(s) && !/热爱/.test(s);
+    }).join("");
+
+    slides.push({
+      nav: "综合素质",
+      html: page({
+        kicker: "Well-rounded",
+        title: "综合素质",
+        body: '<div class="qa-grid">' +
+          '<div class="qa-col"><div class="qh"><div class="icbox"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg></div><h4>艺术素养</h4></div>' +
+          artItems.map(function (row) {
+            return '<div class="qa-li"><span class="bd"></span>' + esc(row.title || "") +
+              (resultOf(row) ? '<span class="lvl">' + esc(resultOf(row)) + '</span>' : "") + '</div>';
+          }).join("") + '</div>' +
+          '<div class="qa-col"><div class="qh"><div class="icbox"><svg class="ico" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></div><h4>创新思维</h4></div>' +
+          creativeItems.map(function (row) {
+            return '<div class="qa-li"><span class="bd"></span>' + esc(row.title || "") +
+              (resultOf(row) ? '<span class="lvl blue">' + esc(resultOf(row)) + '</span>' : "") + '</div>';
+          }).join("") + '</div>' +
+          '<div class="qa-col"><div class="qh"><div class="icbox"><svg class="ico" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 22l7.7-8.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></div><h4>兴趣爱好</h4></div>' +
+          '<div class="hobby-tags">' + hobbyTags.map(function (tag) { return '<span class="tag">' + esc(tag) + '</span>'; }).join("") + '</div>' +
+          (wellNote ? '<p class="qa-note">' + esc(digest(wellNote, 60)) + '</p>' : "") +
+          '</div></div>'
+      })
+    });
+
+    /* S9 结尾 */
+    var updated = data.updatedAt ? new Date(data.updatedAt) : null;
+    var updatedLabel = updated && !isNaN(updated)
+      ? updated.getFullYear() + " 年 " + (updated.getMonth() + 1) + " 月更新"
+      : "";
+
+    slides.push({
+      html: '<section class="slide end"><div class="deco"></div>' +
+        '<div class="end-inner">' +
+        '<div class="end-left">' +
+        '<div class="end-thanks">感谢聆听</div>' +
+        '<div class="end-en">THANK YOU</div>' +
+        '<div class="end-line"></div>' +
+        '<div class="end-contact">' + contacts + '</div>' +
+        '</div>' +
+        '<div class="end-right"><div class="qr-card"><img src="/images/qr-home.png" alt="个人主页二维码">' +
+        '<p>扫码访问个人主页<br><b class="qr-url">' + QR_URL + '</b></p></div></div>' +
+        '</div>' +
+        '<div class="end-cert"><span>以上荣誉均有证书原件佐证</span><span>' + esc(updatedLabel) + '</span></div>' +
+        '</section>'
+    });
+
+    return slides;
+  }
+
+  /* ---------- 渲染与交互 ---------- */
+  var deck = document.getElementById("deck");
+  var viewport = document.getElementById("viewport");
+  var stage = document.querySelector(".stage");
+  var loading = document.getElementById("loading");
+  var loadingText = document.getElementById("loadingText");
+  var prevBtn = document.getElementById("prev");
+  var nextBtn = document.getElementById("next");
+  var curEl = document.getElementById("cur");
+  var totalEl = document.getElementById("total");
+  var dotsBox = document.getElementById("dots");
+  var mnNodesBox = document.getElementById("mnNodes");
+  var mnFill = document.getElementById("mnFill");
+  var mininav = document.getElementById("mininav");
+
+  var slides = [];
+  var dots = [];
+  var mnNodes = [];
+  var idx = 0;
+
+  function paint() {
+    var total = slides.length;
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    deck.querySelectorAll(".slide").forEach(function (node, i) {
+      var no = node.querySelector(".pf-no");
+      if (no) no.innerHTML = "<b>" + pad(i + 1) + "</b> / " + pad(total);
+      var name = node.querySelector(".pf-name");
+      if (name) name.textContent = deck.dataset.name + " · 个人简历";
+    });
+    totalEl.textContent = " / " + pad(total);
+  }
+
+  function go(i) {
+    if (!slides.length) return;
+    idx = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (node, k) { node.classList.toggle("active", k === idx); });
+    dots.forEach(function (dot, k) { dot.classList.toggle("on", k === idx); });
+    mininav.style.display = (idx === 0 || idx === slides.length - 1) ? "none" : "block";
+    mnNodes.forEach(function (node, k) {
+      var position = k + 1;
+      node.classList.toggle("done", position < idx);
+      node.classList.toggle("cur", position === idx);
+    });
+    var w = Math.max(0, (Math.min(idx, 7) - 1) / 7);
+    mnFill.style.width = (w * 100) + "%";
+    curEl.textContent = String(idx + 1).padStart(2, "0");
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === slides.length - 1;
+    syncHash();
+  }
+
+  // 让 iframe 外层的 #p=3 也能定位（旧链接兼容）；只有用户真的翻过页才改地址栏
+  var interacted = false;
+  function syncHash() {
+    if (!interacted || window.parent !== window) return;
+    var hash = "#p=" + (idx + 1);
+    if (location.hash !== hash) history.replaceState(null, "", hash);
+  }
+
+  function fit() {
+    if (window.matchMedia("print").matches) return;
+    var box = stage.getBoundingClientRect();
+    var pad = 26;
+    var scale = Math.min((box.width - pad * 2) / 1280, (box.height - pad * 2 - 4) / 720);
+    scale = Math.max(scale, 0.1);
+    deck.style.transform = "translate(-50%,-50%) scale(" + scale + ")";
+    viewport.style.width = (1280 * scale + pad * 2) + "px";
+    viewport.style.height = (720 * scale + pad * 2) + "px";
+  }
+
+  function mount(list) {
+    slides = list.map(function (item) {
+      var holder = document.createElement("div");
+      holder.innerHTML = item.html;
+      var node = holder.firstElementChild;
+      deck.appendChild(node);
+      return node;
+    });
+    deck.dataset.name = deck.dataset.name || "陈瑾辰";
+    paint();
+
+    slides.forEach(function (_, i) {
+      var dot = document.createElement("button");
+      dot.className = "dot" + (i === 0 ? " on" : "");
+      dot.setAttribute("aria-label", "第 " + (i + 1) + " 页");
+      dot.addEventListener("click", function () { manualGo(i); });
+      dotsBox.appendChild(dot);
+    });
+    dots = Array.from(dotsBox.children);
+
+    list.forEach(function (item, k) {
+      if (!item.nav) return;
+      var node = document.createElement("button");
+      node.className = "mn-node";
+      node.setAttribute("aria-label", item.nav);
+      node.innerHTML = '<span class="mn-label">' + esc(item.nav) + '</span><span class="mn-dot"></span>';
+      node.addEventListener("click", function () { manualGo(k); });
+      mnNodesBox.appendChild(node);
+    });
+    mnNodes = Array.from(mnNodesBox.children);
+
+    go(0);
+    fit();
+  }
+
+  function manualGo(i) { interacted = true; go(i); }
+  prevBtn.addEventListener("click", function () { manualGo(idx - 1); });
+  nextBtn.addEventListener("click", function () { manualGo(idx + 1); });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); manualGo(idx + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); manualGo(idx - 1); }
+    else if (e.key === "Home") { manualGo(0); }
+    else if (e.key === "End") { manualGo(slides.length - 1); }
   });
-  const w = Math.max(0, (Math.min(idx, 7) - 1) / 7);
-  mnFill.style.width = (w * 100) + '%';
-  curEl.textContent = String(idx + 1).padStart(2, '0');
-  prevBtn.disabled = idx === 0;
-  nextBtn.disabled = idx === N - 1;
-}
-prevBtn.addEventListener('click', () => go(idx - 1));
-nextBtn.addEventListener('click', () => go(idx + 1));
 
-document.addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(idx + 1); }
-  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(idx - 1); }
-  else if (e.key === 'Home') { go(0); }
-  else if (e.key === 'End') { go(N - 1); }
-});
+  var touchX = 0;
+  stage.addEventListener("touchstart", function (e) { touchX = e.changedTouches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    var dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) manualGo(idx + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 
-/* 触摸滑动 */
-let tx = 0;
-stage.addEventListener('touchstart', e => tx = e.changedTouches[0].clientX, {passive:true});
-stage.addEventListener('touchend', e => {
-  const dx = e.changedTouches[0].clientX - tx;
-  if (Math.abs(dx) > 50) go(idx + (dx < 0 ? 1 : -1));
-}, {passive:true});
+  window.addEventListener("resize", fit);
+  window.addEventListener("beforeprint", function () { deck.style.transform = "none"; });
 
-/* 自适应缩放：设计稿 1280×720，四周留阴影余量 */
-const PAD = 26;
-function fit(){
-  const r = stage.getBoundingClientRect();
-  const scale = Math.min((r.width - PAD * 2) / 1280, (r.height - PAD * 2 - 4) / 720);
-  deck.style.transform = 'translate(-50%,-50%) scale(' + scale + ')';
-  viewport.style.width = (1280 * scale + PAD * 2) + 'px';
-  viewport.style.height = (720 * scale + PAD * 2) + 'px';
-}
-window.addEventListener('resize', fit);
-fit();
-const hm = location.hash.match(/p=(\d+)/);
-go(hm ? parseInt(hm[1]) - 1 : 0);
+  /* ---------- 启动 ---------- */
+  var initialHash = location.hash.match(/p=(\d+)/);
+  var initialSlide = initialHash ? parseInt(initialHash[1], 10) - 1 : 0;
+  function done() {
+    if (loading) loading.classList.add("is-hidden");
+    document.documentElement.setAttribute("data-slides-ready", "1");
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        document.documentElement.setAttribute("data-slides-settled", "1");
+      });
+    });
+  }
 
+  function fail(error) {
+    if (loadingText) {
+      loadingText.textContent = "幻灯片加载失败：" + (error && error.message ? error.message : "请刷新重试");
+      loading.classList.add("is-error");
+    }
+  }
+
+  Promise.all([
+    rows("site_profile", { id: "eq.1", limit: "1" }).then(function (r) { return r[0] || null; }),
+    rows("profile_sections", { is_visible: "eq.true", order: "sort_order.asc" }),
+    rows("awards", { is_visible: "eq.true", is_published: "eq.true" }),
+    rows("activities", { is_visible: "eq.true", is_published: "eq.true" }),
+    rows("categories", { content_type: "eq.award", is_visible: "eq.true", order: "sort_order.asc" }),
+    rows("categories", { content_type: "eq.activity", is_visible: "eq.true", order: "sort_order.asc" })
+  ]).then(function (result) {
+    var profile = result[0];
+    var awards = result[2] || [];
+    var activities = result[3] || [];
+    var updatedAt = [profile].concat(result[1] || [], awards, activities)
+      .map(function (row) { return row && row.updated_at; })
+      .filter(Boolean)
+      .map(function (value) { return { value: value, time: Date.parse(value) }; })
+      .filter(function (item) { return !isNaN(item.time); })
+      .sort(function (a, b) { return b.time - a.time; })[0];
+
+    deck.dataset.name = (profile && profile.name) || "陈瑾辰";
+
+    mount(buildDeck({
+      profile: profile,
+      sections: result[1] || [],
+      awards: awards,
+      activities: activities,
+      categories: result[4] || [],
+      activityCategories: result[5] || [],
+      updatedAt: updatedAt ? updatedAt.value : ""
+    }));
+
+    if (initialSlide > 0) go(initialSlide);
+    done();
+  }).catch(fail);
+})();
 </script>
 </body>
 </html>
