@@ -1945,12 +1945,10 @@ html[data-theme="dark"] .db-award-pinned {
   .page__title { margin-bottom: 10px; }
   #main { gap: 16px; }
 
-  /* 顶部导航：品牌名让位给“概览”，4 个入口 + 3 个快捷按钮在 390 下放得下 */
-  .greedy-nav .visible-links > li.masthead__menu-item--lg { display: none; }
-  .greedy-nav .visible-links > li.db-mobile-home { display: block; }
-  .greedy-nav .visible-links > li.db-mobile-home a {
-    color: var(--global-text-color) !important;
-    font-weight: 700;
+  /* 顶部导航：只保留品牌名一个首页入口，收窄字距放下 4 个栏目 + 3 个快捷按钮 */
+  .greedy-nav .visible-links > li.masthead__menu-item--lg a {
+    padding: 6px 6px 6px 0;
+    font-size: .96rem;
   }
   .greedy-nav .visible-links { gap: 0; }
   .greedy-nav .visible-links a {
@@ -2511,3 +2509,326 @@ table.awards-table td:nth-child(2) { line-height: 1.48; }
 /* 卡片里的日期/说明这类小字，行高稍微松一点更好读 */
 .db-feature-card p,
 .db-activity-card p { line-height: 1.55; }
+
+/* ==========================================================================
+   17. 全站刷新层（2026-12）
+   目标：白纸底色、单列紧凑排版、统一页脚。
+   —— 页面底色已在 palettes.css 里改为 #ffffff，层次只靠细描边 + 极浅阴影。
+   ========================================================================== */
+
+/* 去掉浅色模式下的彩色光晕，白底更干净；深色仍保留一点点氛围光 */
+:root:not([data-theme="dark"]) body {
+  background-image: none;
+}
+
+/* 没有侧栏的页面走单列，内容不再被挤在 264px 之后 */
+#main:not(:has(> .sidebar)) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  max-width: 1120px;
+  padding-top: clamp(18px, 2.4vw, 26px);
+  padding-bottom: clamp(24px, 3vw, 34px);
+}
+
+/* 页面标题条更紧凑 */
+.page__title,
+.archive .page__title {
+  font-size: clamp(1.45rem, 2.2vw, 1.75rem);
+  margin: 0 0 0.2em;
+}
+
+.page__title::after {
+  width: 34px;
+  height: 2px;
+  margin-top: 10px;
+}
+
+.page__content {
+  font-size: 0.95rem;
+  line-height: 1.62;
+}
+
+/* 首页身份卡：头像 + 姓名 + 信息 + 一张小图，一行高度 */
+.db-overview-identity {
+  grid-template-columns: 68px minmax(0, 1fr) minmax(120px, 190px);
+  align-items: center;
+  gap: 16px 18px;
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border-radius: var(--rf-radius);
+  background: var(--rf-surface);
+  border: 1px solid color-mix(in srgb, var(--global-text-color) 10%, var(--global-bg-color));
+  box-shadow: none;
+}
+
+.db-overview-identity::before { display: none; }
+
+.db-overview-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 22%;
+  border: 1px solid color-mix(in srgb, var(--global-text-color) 12%, var(--global-bg-color));
+}
+
+.db-overview-identity h1 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: clamp(1.35rem, 2vw, 1.6rem) !important;
+  margin: 0 0 4px;
+  line-height: 1.2;
+}
+
+.db-overview-identity h1 small {
+  color: var(--rf-subtle);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.db-overview-meta {
+  font-size: 0.84rem !important;
+  margin: 0 0 2px !important;
+}
+
+.db-overview-tagline {
+  font-size: 0.9rem !important;
+  margin: 4px 0 0 !important;
+}
+
+.db-overview-feature-image {
+  width: 100%;
+  height: 100%;
+  max-height: 84px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* 分区：更小的标题、更紧的间距、去掉重复的英文副标题 */
+[data-profile-sections] .db-profile-section:first-child { margin-top: 4px; }
+
+[data-profile-sections] .db-profile-section {
+  margin: 0 0 18px;
+  padding-top: 0;
+}
+
+[data-profile-sections] .db-profile-section h2 {
+  padding: 0 0 7px;
+  font-size: 1rem;
+  gap: 8px;
+}
+
+.db-profile-section .db-section-subtitle { display: none; }
+
+.db-profile-section .db-markdown {
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+
+.db-profile-section .db-markdown p { margin-bottom: 0.45em; }
+
+/* 表格：等宽数字 + 更紧的行高，宽屏下一行放下事件名 */
+.db-table-wrap {
+  border-radius: var(--rf-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--global-text-color) 10%, var(--global-bg-color));
+  background: var(--rf-surface);
+}
+
+.db-awards-table thead th {
+  padding: 9px 12px;
+  font-size: 0.78rem;
+}
+
+.db-awards-table tbody td {
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.db-awards-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--rf-accent) 5%, transparent);
+}
+
+.db-page-intro {
+  margin: 0 0 14px;
+  color: var(--rf-muted);
+  font-size: 0.9rem;
+}
+
+.db-category-nav { margin-bottom: 16px; }
+
+/* 首页功能卡：去掉厚重玻璃效果，改成白卡 + 细边 + 悬停微抬 */
+.db-feature-card {
+  border: 1px solid color-mix(in srgb, var(--global-text-color) 10%, var(--global-bg-color));
+  background: var(--rf-surface);
+  box-shadow: none;
+  border-radius: var(--rf-radius);
+}
+
+.db-feature-card:hover {
+  border-color: color-mix(in srgb, var(--rf-accent) 38%, transparent);
+  box-shadow: 0 12px 28px -22px color-mix(in srgb, var(--rf-black) 55%, transparent);
+  transform: translateY(-2px);
+}
+
+/* 统一页脚：姓名 / 学校 / 联系方式 / 版本时间 + 二维码 */
+.page__footer {
+  padding: 0;
+  border-top: 1px solid color-mix(in srgb, var(--global-text-color) 9%, var(--global-bg-color));
+  background: color-mix(in srgb, var(--global-text-color) 2%, var(--global-bg-color));
+}
+
+.page__footer .db-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 18px clamp(16px, 3vw, 32px) 20px;
+}
+
+.db-footer-main { min-width: 0; }
+
+.db-footer-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 3px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--global-text-color);
+  letter-spacing: 0.01em;
+}
+
+.db-footer-en {
+  color: var(--rf-subtle);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.db-footer-line,
+.db-footer-contact,
+.db-footer-meta {
+  margin: 0 0 2px;
+  color: var(--rf-muted);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.db-footer-contact a,
+.page__footer .db-footer-contact a {
+  color: var(--rf-muted) !important;
+  border-bottom: 0;
+}
+
+.db-footer-contact a:hover {
+  color: var(--rf-accent) !important;
+}
+
+.db-footer-dot {
+  margin: 0 6px;
+  color: var(--rf-subtle);
+}
+
+.db-footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  color: var(--rf-subtle);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.db-footer-meta > span + span::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--rf-subtle);
+}
+
+.db-footer-side {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--rf-subtle);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+
+.db-footer-side img {
+  width: 54px;
+  height: 54px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--global-text-color) 10%, var(--global-bg-color));
+  background: var(--rf-surface);
+}
+
+/* 窄屏：页脚改为左对齐两行，二维码缩到 44px */
+@media (max-width: 700px) {
+  .db-footer-main { width: 100%; }
+  #main:not(:has(> .sidebar)) {
+    padding-top: 14px;
+  }
+  .db-overview-identity {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+  .db-overview-avatar { width: 54px; height: 54px; }
+  .db-overview-feature-image { display: none; }
+  .db-overview-identity h1 { font-size: 1.28rem !important; }
+  .db-footer-side { display: none; }
+  .page__footer .db-footer-inner { padding: 16px 16px 18px; }
+}
+
+/* 首页两个入口按钮：去掉玻璃拟态，恢复“主按钮实色 + 次按钮描边”的清晰层级 */
+.db-overview-links {
+  gap: 10px;
+  margin: 4px 0 20px;
+}
+
+.db-overview-links .btn {
+  min-height: 38px;
+  padding: 0 18px;
+  border: 1px solid var(--rf-border-strong) !important;
+  background: var(--global-bg-color) !important;
+  color: var(--global-text-color) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.db-overview-links .btn--primary {
+  border-color: var(--rf-accent) !important;
+  background: var(--rf-accent) !important;
+  color: var(--rf-on-accent) !important;
+}
+
+.db-overview-links .btn:hover {
+  border-color: var(--rf-accent) !important;
+  color: var(--rf-accent) !important;
+}
+
+.db-overview-links .btn--primary:hover {
+  color: var(--rf-on-accent) !important;
+  background: color-mix(in srgb, var(--rf-accent) 88%, var(--rf-black)) !important;
+}
+
+/* 窄屏荣誉卡再收紧一档：日期 / 标题 / 奖项三行贴紧，卡片间距减半 */
+@media (max-width: 640px) {
+  .db-awards-table tr {
+    margin-bottom: 8px !important;
+    padding: 10px 12px !important;
+  }
+  .db-awards-table td:nth-child(1),
+  .db-awards-table td:nth-child(4) { margin-bottom: 3px !important; }
+  .db-awards-table td:nth-child(2) { line-height: 1.45 !important; }
+  .db-awards-table td:nth-child(3) { margin-top: 1px !important; }
+  .db-category-nav { gap: 6px; }
+}

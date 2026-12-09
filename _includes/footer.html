@@ -1,26 +1,33 @@
 {% include base_path %}
-
-{% if site.author.github or site.author.bitbucket or site.atom_feed.hide != true %}
-<div class="page__footer-follow">
-  <ul class="social-icons">
-    {% if site.data.ui-text[site.locale].follow_label %}
-      <li><strong data-i18n-key="follow">{{ site.data.ui-text[site.locale].follow_label }}</strong></li>
-    {% endif %}
-    {% if site.author.github %}
-      <li><a href="https://github.com/{{ site.author.github }}"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a></li>
-    {% endif %}
-    {% if site.author.bitbucket %}
-      <li><a href="https://bitbucket.org/{{ site.author.bitbucket }}"><i class="fab fa-bitbucket" aria-hidden="true"></i> Bitbucket</a></li>
-    {% endif %}
-    {% if site.atom_feed.hide != true %}
-      <li><a href="{% if site.atom_feed.path %}{{ site.atom_feed.path }}{% else %}{{ base_path }}/feed.xml{% endif %}"><i class="fa fa-fw fa-rss-square" aria-hidden="true"></i> <span data-i18n-key="feed">{{ site.data.ui-text[site.locale].feed_label | default: "Feed" }}</span></a></li>
-    {% endif %}
-  </ul>
-</div>
-{% endif %}
-
-<div class="page__footer-copyright">
-  &copy; {{ site.time | date: '%Y' }} {{ site.name | default: site.title }}, <span data-i18n-key="poweredBy">{{ site.data.ui-text[site.locale].powered_by | default: "Powered by" }}</span> <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://github.com/academicpages/academicpages.github.io">AcademicPages</a>, a fork of <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.<br />
-  <span class="db-site-meta" data-site-meta data-version="{{ site.site_version | escape }}" data-release-date="{{ site.release_date | escape }}">版本 {{ site.site_version }} · 发布日期 {{ site.release_date }}</span><br />
-  <span class="db-site-meta" data-data-updated hidden></span>
-</div>
+{% comment %}
+站内统一页脚：姓名 / 学校 / 邮箱 / 手机 / 内容更新时间，右侧二维码。
+静态文案是首屏兜底，页面加载后由 assets/js/supabase-content.js 的
+renderSiteFooter() 用 Supabase 里的最新 profile 覆盖（含内容更新时间）。
+版本号与上线时间来自 _config.yml 的 site_version / release_date。
+{% endcomment %}
+<footer class="page__footer db-footer" role="contentinfo">
+  <div class="db-footer-inner">
+    <div class="db-footer-main">
+      <p class="db-footer-title">
+        <span data-footer-name>{{ site.nav_title | default: "陈瑾辰" }}</span>
+        <span class="db-footer-en" data-footer-english>JASON CHEN</span>
+      </p>
+      <p class="db-footer-line" data-footer-school>浦东新区明珠小学A区 · 五年级 · 小升初 · 上海</p>
+      <p class="db-footer-contact">
+        <a data-footer-email href="mailto:ichenjinchen@163.com">ichenjinchen@163.com</a>
+        <span class="db-footer-dot" aria-hidden="true">·</span>
+        <a data-footer-phone href="tel:18017264048">18017264048</a>
+        <span class="db-footer-dot" aria-hidden="true">·</span>
+        <a href="https://ichenjinchen.ai2x.site">ichenjinchen.ai2x.site</a>
+      </p>
+      <p class="db-footer-meta">
+        <span class="db-site-meta" data-data-updated data-footer-updated hidden>内容更新于 2026-10-20</span>
+        <span class="db-site-meta" data-site-meta data-version="{{ site.site_version | escape }}" data-release-date="{{ site.release_date | date: '%Y-%m-%d %H:%M' }}">版本 {{ site.site_version }} · 上线 {{ site.release_date | date: "%Y-%m-%d %H:%M" }}</span>
+      </p>
+    </div>
+    <div class="db-footer-side">
+      <img src="{{ base_path }}/images/qr-home.png" alt="扫码打开个人主页" width="54" height="54" loading="lazy" decoding="async">
+      <span>扫码打开</span>
+    </div>
+  </div>
+</footer>

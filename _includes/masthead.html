@@ -14,10 +14,6 @@ data-theme 与 data-palette，避免首屏闪烁。
         <li class="masthead__menu-item masthead__menu-item--lg{% if is_home %} selected{% endif %}">
           <a href="{{ base_path }}/"{% if is_home %} aria-current="page"{% endif %} data-i18n-key="brand">{{ site.nav_title | default: "陈瑾辰" }}</a>
         </li>
-        {% comment %}窄屏隐藏品牌名，改用“概览”回首页：两种宽度下都不重复出现两个首页入口。{% endcomment %}
-        <li class="masthead__menu-item db-mobile-home{% if is_home %} selected{% endif %}">
-          <a href="{{ base_path }}/"{% if is_home %} aria-current="page"{% endif %} data-i18n-key="navOverview">概览</a>
-        </li>
         {% for link in site.data.navigation.main %}
           {% if link.url contains 'http' %}
             {% assign domain = '' %}
@@ -25,7 +21,7 @@ data-theme 与 data-palette，避免首屏闪烁。
             {% assign domain = base_path %}
           {% endif %}
           {% comment %}导航不使用主题的 #site-nav 折叠脚本：它会把按钮和菜单项塞进隐藏列表，窄屏下“简历/演示”无处可点。{% endcomment %}
-          {% comment %}“概览”与品牌名都指向首页，当前页判断排除根路径，避免每个页面都高亮“概览”。{% endcomment %}
+          {% comment %}首页入口只有品牌名一个，避免“姓名 / 概览”两个入口指向同一页面。{% endcomment %}
           {% assign is_current = false %}
           {% if link.url != '/' and page.url contains link.url %}{% assign is_current = true %}{% endif %}
           <li class="masthead__menu-item{% if is_current %} selected{% endif %}{% if is_home and link.url == '/' %} home-link{% endif %}">

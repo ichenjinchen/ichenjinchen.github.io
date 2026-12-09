@@ -2,7 +2,7 @@
 layout: archive
 title: "校内成长"
 permalink: /school/
-author_profile: true
+author_profile: false
 ---
 
 <div class="db-content-status" data-db-status hidden></div>

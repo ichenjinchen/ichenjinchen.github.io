@@ -2,7 +2,7 @@
 layout: archive
 title: "信息学编程"
 permalink: /programming/
-author_profile: true
+author_profile: false
 ---
 
 <div class="db-content-status" data-db-status hidden></div>

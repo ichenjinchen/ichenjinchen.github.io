@@ -9,12 +9,18 @@ sitemap: true
 <main class="resume-page" data-resume-page>
   <div class="resume-viewbar">
     <div class="resume-seg" role="tablist" aria-label="简历视图">
-      <button type="button" class="resume-seg-btn is-active" role="tab" aria-selected="true" data-resume-view="paper">A4 版简历</button>
-      <button type="button" class="resume-seg-btn" role="tab" aria-selected="false" data-resume-view="slides">幻灯片版</button>
+      <button type="button" class="resume-seg-btn is-active" role="tab" aria-selected="true" data-resume-view="paper">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v4h4M10 12h5M10 16h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        A4 版简历
+      </button>
+      <button type="button" class="resume-seg-btn" role="tab" aria-selected="false" data-resume-view="slides">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 17v3M9 21h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        幻灯片版<em>9 页</em>
+      </button>
     </div>
     <div class="resume-viewbar-actions">
+      <a class="resume-viewbar-link" href="{{ '/files/resume-jinchen-chen.pdf' | relative_url }}" download>A4 PDF</a>
       <a class="resume-viewbar-link" href="{{ '/files/resume-slides.pdf' | relative_url }}" download>幻灯片 PDF</a>
-      <a class="resume-viewbar-link" href="{{ '/files/resume-jinchen-chen.pdf' | relative_url }}" download>A4 简历 PDF</a>
     </div>
   </div>
 

@@ -23,7 +23,7 @@ OUT = ROOT / "assets" / "css" / "palettes.css"
 PALETTES: dict[str, dict] = {
     "navy": {
         "label": ("海军蓝", "Navy"),
-        "light": dict(accent="#1e3a8a", hover="#172f75", visited="#6d28d9", bg="#f3f5fa", text="#15203a",
+        "light": dict(accent="#1e3a8a", hover="#172f75", visited="#6d28d9", bg="#ffffff", text="#15203a",
                       text_light="#56627e", border="#d9dfea", border_dark="#b7c1d6", footer_bg="#e8ecf5",
                       masthead_link="#3d4b6c", masthead_hover="#15203a", code_bg="#e8ecf5", code_text="#1e3a8a",
                       thead="#e6ebf7", ink="#0e2742", hi="#b9770a"),
@@ -34,7 +34,7 @@ PALETTES: dict[str, dict] = {
     },
     "forest": {
         "label": ("森林绿", "Forest"),
-        "light": dict(accent="#166534", hover="#134e2a", visited="#0f766e", bg="#f2f7f3", text="#13261c",
+        "light": dict(accent="#166534", hover="#134e2a", visited="#0f766e", bg="#ffffff", text="#13261c",
                       text_light="#52665a", border="#d4e3d8", border_dark="#b1c8b8", footer_bg="#e5f0e8",
                       masthead_link="#3a5443", masthead_hover="#13261c", code_bg="#e5f0e8", code_text="#166534",
                       thead="#e2efe6", ink="#0d3a26", hi="#c27a0c"),
@@ -45,7 +45,7 @@ PALETTES: dict[str, dict] = {
     },
     "sakura": {
         "label": ("樱花粉", "Sakura"),
-        "light": dict(accent="#be185d", hover="#9d174d", visited="#a21caf", bg="#fdf4f7", text="#2a1620",
+        "light": dict(accent="#be185d", hover="#9d174d", visited="#a21caf", bg="#ffffff", text="#2a1620",
                       text_light="#704f5d", border="#f0d4dd", border_dark="#dcb3c1", footer_bg="#f9e6ee",
                       masthead_link="#6a4555", masthead_hover="#2a1620", code_bg="#f9e6ee", code_text="#be185d",
                       thead="#fbe6ee", ink="#4a1330", hi="#a8690f"),
@@ -56,7 +56,7 @@ PALETTES: dict[str, dict] = {
     },
     "crimson": {
         "label": ("中国红", "Crimson"),
-        "light": dict(accent="#b91c1c", hover="#991b1b", visited="#9a3412", bg="#fbf4f3", text="#2a1615",
+        "light": dict(accent="#b91c1c", hover="#991b1b", visited="#9a3412", bg="#ffffff", text="#2a1615",
                       text_light="#725654", border="#eed7d3", border_dark="#dab5b0", footer_bg="#f6e6e3",
                       masthead_link="#6c4643", masthead_hover="#2a1615", code_bg="#f6e6e3", code_text="#b91c1c",
                       thead="#f8e4e1", ink="#4a0f12", hi="#b9770a"),
@@ -67,7 +67,7 @@ PALETTES: dict[str, dict] = {
     },
     "violet": {
         "label": ("紫罗兰", "Violet"),
-        "light": dict(accent="#6d28d9", hover="#5b21b6", visited="#a21caf", bg="#f5f3fb", text="#1d1630",
+        "light": dict(accent="#6d28d9", hover="#5b21b6", visited="#a21caf", bg="#ffffff", text="#1d1630",
                       text_light="#5c5575", border="#dfd9ee", border_dark="#c6bbdd", footer_bg="#ebe6f6",
                       masthead_link="#4a4268", masthead_hover="#1d1630", code_bg="#ebe6f6", code_text="#6d28d9",
                       thead="#ebe5f9", ink="#251046", hi="#b9770a"),
@@ -78,7 +78,7 @@ PALETTES: dict[str, dict] = {
     },
     "amber": {
         "label": ("琥珀橙", "Amber"),
-        "light": dict(accent="#9a3412", hover="#7c2d12", visited="#854d0e", bg="#fbf6f1", text="#2a1d12",
+        "light": dict(accent="#9a3412", hover="#7c2d12", visited="#854d0e", bg="#ffffff", text="#2a1d12",
                       text_light="#71604f", border="#eeddd0", border_dark="#d9c3ae", footer_bg="#f6eadd",
                       masthead_link="#6c5140", masthead_hover="#2a1d12", code_bg="#f6eadd", code_text="#9a3412",
                       thead="#f9ecdd", ink="#3d2406", hi="#0f766e"),
@@ -89,7 +89,7 @@ PALETTES: dict[str, dict] = {
     },
     "mint": {
         "label": ("薄荷青", "Mint"),
-        "light": dict(accent="#0a6f73", hover="#085a5e", visited="#0f5f5a", bg="#f3f6f6", text="#15261f",
+        "light": dict(accent="#0a6f73", hover="#085a5e", visited="#0f5f5a", bg="#ffffff", text="#15261f",
                       text_light="#46594f", border="#dde5e4", border_dark="#c7d3d2", footer_bg="#e4eeee",
                       masthead_link="#3c504b", masthead_hover="#0a6f73", code_bg="#ffffff", code_text="#074447",
                       thead="#e7f2f2", ink="#0b3b46", hi="#b9770a"),

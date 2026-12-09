@@ -208,11 +208,34 @@ function digestText(value, max) {
   return out;
 }
 
+// 个人概览的“手写优先”通道：
+// 在 Supabase 的 profile_sections 里加一条 section_key = "resume_summary" 的记录，
+// 一行一条，写成「标题｜内容」；没有竖线的行会被当作开头简介。
+// 这样概览文案可以在后台直接改，页面与 PDF 都原样使用，不再被摘要规则截断。
+function summaryOverride(sections) {
+  const row = sections.find((section) => section.section_key === "resume_summary");
+  const raw = row ? localized(row, "body_markdown") : "";
+  if (!raw.trim()) return null;
+  const lead = [];
+  const items = [];
+  String(raw).split(/\r?\n/).map((line) => line.trim()).filter(Boolean).forEach((line) => {
+    const text = line.replace(/^[-*·]\s*/, "");
+    const at = text.search(/[｜|]/);
+    if (at > 0 && at <= 20) {
+      items.push({ title: text.slice(0, at).trim(), body: text.slice(at + 1).trim() });
+    } else {
+      lead.push(text);
+    }
+  });
+  return items.length ? { lead: lead.join(" "), items } : null;
+}
+
 function renderSummary(sections, profile) {
+  const override = summaryOverride(sections);
   const overview = sectionOf(sections, "overview", "概览", "介绍");
   const leadRaw = overview ? localized(overview, "body_markdown") : localized(profile, "short_tagline");
-  const lead = digestText(leadRaw, 58);
-  const items = SUMMARY_ORDER.map(([key, title]) => {
+  const lead = override ? override.lead : digestText(leadRaw, 58);
+  const items = override ? override.items : SUMMARY_ORDER.map(([key, title]) => {
     const section = sections.find((row) => row.section_key === key);
     if (!section) return null;
     // 每条控制在单行：可用字数 ≈ 50 减去标题长度，尽量保留关键数字与奖项

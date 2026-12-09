@@ -2,7 +2,7 @@
 layout: archive
 title: "数学思维"
 permalink: /mathematics/
-author_profile: true
+author_profile: false
 ---
 
 <div class="db-content-status" data-db-status hidden></div>

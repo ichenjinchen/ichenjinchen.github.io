@@ -6,7 +6,7 @@
 
 :root {
   --global-base-color: #1e3a8a;
-  --global-bg-color: #f3f5fa;
+  --global-bg-color: #ffffff;
   --global-footer-bg-color: #e8ecf5;
   --global-border-color: #d9dfea;
   --global-dark-border-color: #b7c1d6;
@@ -52,7 +52,7 @@ html[data-theme="dark"] {
 
 :root[data-palette="navy"] {
   --global-base-color: #1e3a8a;
-  --global-bg-color: #f3f5fa;
+  --global-bg-color: #ffffff;
   --global-footer-bg-color: #e8ecf5;
   --global-border-color: #d9dfea;
   --global-dark-border-color: #b7c1d6;
@@ -103,7 +103,7 @@ html[data-theme="dark"][data-palette="navy"] {
 
 :root[data-palette="forest"] {
   --global-base-color: #166534;
-  --global-bg-color: #f2f7f3;
+  --global-bg-color: #ffffff;
   --global-footer-bg-color: #e5f0e8;
   --global-border-color: #d4e3d8;
   --global-dark-border-color: #b1c8b8;
@@ -154,7 +154,7 @@ html[data-theme="dark"][data-palette="forest"] {
 
 :root[data-palette="sakura"] {
   --global-base-color: #be185d;
-  --global-bg-color: #fdf4f7;
+  --global-bg-color: #ffffff;
   --global-footer-bg-color: #f9e6ee;
   --global-border-color: #f0d4dd;
   --global-dark-border-color: #dcb3c1;
@@ -205,7 +205,7 @@ html[data-theme="dark"][data-palette="sakura"] {
 
 :root[data-palette="crimson"] {
   --global-base-color: #b91c1c;
-  --global-bg-color: #fbf4f3;
+  --global-bg-color: #ffffff;
   --global-footer-bg-color: #f6e6e3;
   --global-border-color: #eed7d3;
   --global-dark-border-color: #dab5b0;
@@ -256,7 +256,7 @@ html[data-theme="dark"][data-palette="crimson"] {
 
 :root[data-palette="violet"] {
   --global-base-color: #6d28d9;
-  --global-bg-color: #f5f3fb;
+  --global-bg-color: #ffffff;
   --global-footer-bg-color: #ebe6f6;
   --global-border-color: #dfd9ee;
   --global-dark-border-color: #c6bbdd;
@@ -307,7 +307,7 @@ html[data-theme="dark"][data-palette="violet"] {
 
 :root[data-palette="amber"] {
   --global-base-color: #9a3412;
-  --global-bg-color: #fbf6f1;
+  --global-bg-color: #ffffff;
   --global-footer-bg-color: #f6eadd;
   --global-border-color: #eeddd0;
   --global-dark-border-color: #d9c3ae;
@@ -358,7 +358,7 @@ html[data-theme="dark"][data-palette="amber"] {
 
 :root[data-palette="mint"] {
   --global-base-color: #0a6f73;
-  --global-bg-color: #f3f6f6;
+  --global-bg-color: #ffffff;
   --global-footer-bg-color: #e4eeee;
   --global-border-color: #dde5e4;
   --global-dark-border-color: #c7d3d2;

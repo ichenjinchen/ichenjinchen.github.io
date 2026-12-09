@@ -2,7 +2,7 @@
 layout: archive
 title: "英语能力"
 permalink: /english/
-author_profile: true
+author_profile: false
 ---
 
 <div class="db-content-status" data-db-status hidden></div>

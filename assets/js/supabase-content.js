@@ -15,6 +15,7 @@ function renderAllContent() {
   if (!renderedContent) return;
   const { profile, sections, awards, activities, awardCategories, activityCategories } = renderedContent;
   renderSidebarProfile(profile);
+  renderSiteFooter(profile);
   renderProfileSummary(profile, sections);
   renderProfileSections(sections, profile);
   renderFeaturedAwards(awardCategories, awards);
@@ -225,12 +226,57 @@ function renderSidebarProfile(profile) {
   }
 }
 
-async function loadSidebarProfile() {
-  if (!document.querySelector("[data-sidebar-profile]") || !config.projectUrl || !config.publishableKey) return;
+// 全站页脚：姓名 / 学校 / 邮箱 / 手机，数据来自 Supabase 的 profile
+function renderSiteFooter(profile) {
+  if (!profile) return;
+  const name = document.querySelector("[data-footer-name]");
+  if (name && profile.name) name.textContent = profile.name;
+
+  const english = document.querySelector("[data-footer-english]");
+  if (english && profile.english_name) english.textContent = profile.english_name;
+
+  const school = document.querySelector("[data-footer-school]");
+  if (school) {
+    const parts = [
+      localized(profile, "school"),
+      localized(profile, "grade"),
+      localized(profile, "class_name"),
+      localized(profile, "location")
+    ].filter(Boolean);
+    if (parts.length) school.textContent = parts.join(" · ");
+  }
+
+  const email = document.querySelector("[data-footer-email]");
+  if (email && profile.email) {
+    email.textContent = profile.email;
+    email.href = `mailto:${profile.email}`;
+  }
+
+  const phone = document.querySelector("[data-footer-phone]");
+  if (phone && profile.phone) {
+    phone.textContent = profile.phone;
+    phone.href = `tel:${String(profile.phone).replace(/[^\d+]/g, "")}`;
+  }
+
+  const updated = document.querySelector("[data-data-updated]");
+  if (updated && !updated.dataset.timestamp && profile.updated_at) {
+    updated.dataset.timestamp = formatDataUpdatedAt(profile.updated_at);
+    updated.hidden = !updated.dataset.timestamp;
+    window.dispatchEvent(new CustomEvent("site-data-updated"));
+  }
+}
+
+// 侧栏（如果页面有）与页脚共用同一次 profile 请求
+async function loadSiteProfile() {
+  const hasSidebar = Boolean(document.querySelector("[data-sidebar-profile]"));
+  const hasFooter = Boolean(document.querySelector("[data-footer-name]"));
+  if ((!hasSidebar && !hasFooter) || !config.projectUrl || !config.publishableKey) return;
   try {
-    renderSidebarProfile(await getSiteProfile());
+    const profile = await getSiteProfile();
+    if (hasSidebar) renderSidebarProfile(profile);
+    renderSiteFooter(profile);
   } catch {
-    // Keep the static Jekyll-rendered sidebar as a fallback when the API is unavailable.
+    // 接口不可用时保留 Jekyll 渲染的静态文案
   }
 }
 
@@ -374,13 +420,14 @@ function renderProfileSummary(profile, sections = []) {
   const displayName = currentLanguage() === "en"
     ? (profile.english_name || profile.name)
     : profile.name;
+  const avatar = profile.avatar_url || "/images/portrait.png";
+  const metaBits = [localized(profile, "school"), localized(profile, "grade"), localized(profile, "class_name"), localized(profile, "location")].filter(Boolean);
   target.innerHTML = `
     <div class="db-overview-identity">
+      <img class="db-overview-avatar" src="${escapeHtml(avatar)}" alt="${escapeHtml(displayName || "陈瑾辰")}" width="68" height="68">
       <div class="db-overview-identity-copy">
-        <p class="db-overview-eyebrow">PERSONAL PROFILE · 2026</p>
-        <h1>${escapeHtml(displayName || "陈瑾辰")}</h1>
-        ${profile.english_name && currentLanguage() !== "en" ? `<p class="db-overview-english">${escapeHtml(profile.english_name)}</p>` : ""}
-        <p class="db-overview-meta">${[localized(profile, "school"), localized(profile, "grade"), localized(profile, "class_name")].filter(Boolean).map((item) => `<span>${escapeHtml(item)}</span>`).join("")}</p>
+        <h1>${escapeHtml(displayName || "陈瑾辰")}${profile.english_name && currentLanguage() !== "en" ? `<small>${escapeHtml(profile.english_name)}</small>` : ""}</h1>
+        <p class="db-overview-meta">${metaBits.map((item) => `<span>${escapeHtml(item)}</span>`).join("")}</p>
         ${localized(profile, "short_tagline") ? `<p class="db-overview-tagline">${escapeHtml(localized(profile, "short_tagline"))}</p>` : ""}
       </div>
       <img class="db-overview-feature-image" src="${escapeHtml(overviewImage)}" alt="${escapeHtml(text("guitarAlt", "弹吉他"))}">
@@ -667,5 +714,5 @@ async function loadContent() {
   }
 }
 
-loadSidebarProfile();
+loadSiteProfile();
 loadContent().catch((error) => setStatus(error.message || text("unknownError"), "error"));
