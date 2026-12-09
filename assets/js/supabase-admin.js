@@ -63,6 +63,20 @@ if (app) {
     }, stay + 420);
   };
 
+  const setButtonLoading = (button, loading) => {
+    if (!button) return;
+    if (loading) {
+      if (button.classList.contains("is-loading")) return;
+      button.classList.add("is-loading");
+      button.setAttribute("aria-busy", "true");
+      button.disabled = true;
+    } else {
+      button.classList.remove("is-loading");
+      button.removeAttribute("aria-busy");
+      button.disabled = false;
+    }
+  };
+
   const field = (label, name, value = "", type = "text", extra = "") => `
     <label>${label}<input name="${name}" type="${type}" value="${escapeHtml(value)}" ${extra}></label>
   `;
@@ -879,6 +893,10 @@ if (app) {
     event.preventDefault();
     const form = event.target.closest("form[data-form]");
     if (!form) return;
+    const button = event.submitter instanceof HTMLElement
+      ? event.submitter
+      : form.querySelector('button[type="submit"], button:not([type])');
+    setButtonLoading(button, true);
     try {
       if (form.dataset.form === "login") {
         const data = new FormData(form);
@@ -890,6 +908,8 @@ if (app) {
       }
     } catch (error) {
       status(formatSupabaseError(error), "error");
+    } finally {
+      setButtonLoading(button, false);
     }
   });
 

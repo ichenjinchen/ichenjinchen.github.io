@@ -3684,3 +3684,77 @@ body > .db-content-status.db-admin-toast {
 body > .db-content-status.db-admin-toast.is-visible { transform: translate(0, 0); }
 
 body > .db-content-status.db-admin-toast.is-leaving { transform: translate(0, -150%); }
+
+/* --------------------------------------------------------------------------
+   34. 提示条兜底 + 按钮转圈
+   -------------------------------------------------------------------------- */
+/* 用 inset 一次性重置四边，杜绝 top/bottom 同时生效把提示条拉成竖条 */
+body > .db-content-status.db-admin-toast {
+  inset: calc(var(--rf-masthead-height, 56px) + 16px) 24px auto auto;
+  width: fit-content;
+  height: fit-content;
+  min-height: 40px;
+  max-height: none;
+  align-self: flex-start;
+  flex: 0 0 auto;
+}
+
+body > .db-content-status.db-admin-toast[hidden],
+body > .db-content-status.db-admin-toast:empty { display: none; }
+
+body > .db-content-status.db-admin-toast.is-visible { transform: translate(0, 0); }
+
+@media (max-width: 700px) {
+  body > .db-content-status.db-admin-toast {
+    inset: calc(var(--rf-masthead-height, 56px) + 10px) 12px auto 12px;
+    width: auto;
+  }
+}
+
+/* 保存中：按钮原地转圈，文字暂时隐藏但宽度不变，避免布局跳动 */
+[data-admin-app] .btn,
+.db-admin-login .btn { position: relative; }
+
+[data-admin-app] .btn.is-loading,
+.db-admin-login .btn.is-loading {
+  color: transparent !important;
+  pointer-events: none;
+  cursor: progress;
+}
+
+[data-admin-app] .btn.is-loading::after,
+.db-admin-login .btn.is-loading::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-top-color: color-mix(in srgb, var(--global-text-color, #fff) 88%, transparent);
+  animation: rf-admin-spin 0.68s linear infinite;
+}
+
+[data-admin-app] .btn.is-loading::after { border-color: color-mix(in srgb, var(--global-text-color) 26%, transparent); border-top-color: var(--global-text-color); }
+
+@keyframes rf-admin-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-admin-app] .btn.is-loading::after,
+  .db-admin-login .btn.is-loading::after { animation-duration: 1.6s; }
+}
+
+/* --------------------------------------------------------------------------
+   35. 表单操作按钮靠右：取消在左、保存在最右
+   -------------------------------------------------------------------------- */
+[data-admin-app] .db-form-actions {
+  justify-content: flex-end;
+}
+
+[data-admin-app] .db-form-actions .btn[type="submit"] { order: 2; }
+[data-admin-app] .db-form-actions .btn--inverse { order: 1; }
+
+/* 只有「保存概览」「保存基本资料」这类单个按钮时也贴右边，保持一致 */
+.db-admin-login .db-form-actions { justify-content: flex-end; }
