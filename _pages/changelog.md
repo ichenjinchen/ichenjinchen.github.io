@@ -10,11 +10,22 @@ sitemap: true
   <p class="db-page-intro">这个站点每次上线的改动都记在这里，最新的在最上面。</p>
   <p class="db-admin-note" data-admin-note hidden>当前显示维护细节（仅管理员可见的条目）。</p>
 
-  <article class="db-release is-latest" data-release="v1.1.0">
+  <article class="db-release is-latest" data-release="v1.1.1">
+    <header class="db-release-head">
+      <span class="db-release-version">v1.1.1</span>
+      <time datetime="2026-12-10">2026-12-10</time>
+      <span class="db-release-badge">最新</span>
+    </header>
+    <ul>
+      <li>简历页新增「完整版 PDF」：前两页仍是标准简历，第三页起附获奖统计饼图与全部奖项明细，两个版本都能直接下载。</li>
+      <li>幻灯片封面细节调整：圆头像稍大并落在姓名右侧，右侧生活照改为白色相纸边框。</li>
+    </ul>
+  </article>
+
+  <article class="db-release" data-release="v1.1.0">
     <header class="db-release-head">
       <span class="db-release-version">v1.1.0</span>
       <time datetime="2026-12-09">2026-12-09</time>
-      <span class="db-release-badge">最新</span>
     </header>
     <ul>
       <li>简历二维码文案改为「扫码查看最新版」。</li>

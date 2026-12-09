@@ -2,8 +2,9 @@
 # 从已构建的 _site 生成简历 PDF（A4，白底），并写入 _site/files/。
 # 依赖本机 Google Chrome 与 python3（只用标准库起静态服务器）。
 #
-# 用法：bash scripts/build-resume-pdf.sh
-# 环境变量：SITE_DIR（默认 _site）、OUT（默认 _site/files/resume-jinchen-chen.pdf）、PORT（默认 4123）
+# 用法：bash scripts/build-resume-pdf.sh            # 标准版（2 页）
+#       FULL=1 bash scripts/build-resume-pdf.sh     # 完整版（标准版 + 获奖总览 + 全量明细）
+# 环境变量：SITE_DIR（默认 _site）、OUT（默认按版本自动）、PORT（默认自动）、FULL（0/1）
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -15,7 +16,15 @@ if [[ "$PORT" == "0" ]]; then
   done
 fi
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
-OUT="${OUT:-$SITE_DIR/files/resume-jinchen-chen.pdf}"
+FULL="${FULL:-0}"
+if [[ "$FULL" == "1" ]]; then
+  OUT="${OUT:-$SITE_DIR/files/resume-jinchen-chen-full.pdf}"
+  PAGE_QUERY="print=1&full=1"
+  echo "==> 生成完整版（含附件）"
+else
+  OUT="${OUT:-$SITE_DIR/files/resume-jinchen-chen.pdf}"
+  PAGE_QUERY="print=1"
+fi
 
 if [[ ! -d "$SITE_DIR" ]]; then
   echo "找不到 $SITE_DIR，请先运行 jekyll build" >&2
@@ -53,7 +62,11 @@ if os.path.isfile(path):
         data = json.load(open(path, encoding="utf-8"))
     except Exception:
         data = {}
-data.update({"file": "resume-jinchen-chen.pdf", "generatedAt": generated})
+if os.environ.get("FULL") == "1":
+    data["fullGeneratedAt"] = generated
+else:
+    data["file"] = "resume-jinchen-chen.pdf"
+    data["generatedAt"] = generated
 json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 PY
 
@@ -62,7 +75,7 @@ PY
 # 直接打印会只得到“正在生成简历…”的空页。
 for attempt in 1 2 3; do
   "$CHROME" --headless=old --disable-gpu --user-data-dir="$WORK/dump-profile" --virtual-time-budget=20000 \
-    --dump-dom "http://127.0.0.1:$PORT/resume/?print=1&cb=$(date +%s)" >"$WORK/rendered.html" 2>/dev/null
+    --dump-dom "http://127.0.0.1:$PORT/resume/?${PAGE_QUERY}&cb=$(date +%s)" >"$WORK/rendered.html" 2>/dev/null
   if grep -q "data-resume-ready" "$WORK/rendered.html"; then break; fi
   echo "第 $attempt 次抓取未完成，重试…"
   sleep 1
@@ -149,15 +162,30 @@ PY
 )"
 BYTES="$(wc -c <"$OUT" | tr -d ' ')"
 
-python3 - "$SITE_DIR/files/resume-pdf.json" "$PAGES" "$BYTES" "$GENERATED_AT" <<'PY'
-import json, sys
-path, pages, size, generated = sys.argv[1:5]
-json.dump({
-    "file": "resume-jinchen-chen.pdf",
-    "pages": int(pages),
-    "bytes": int(size),
-    "generatedAt": generated,
-}, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+python3 - "$SITE_DIR/files/resume-pdf.json" "$PAGES" "$BYTES" "$GENERATED_AT" "$FULL" <<'PY'
+import json, os, sys
+path, pages, size, generated, full = sys.argv[1:6]
+data = {}
+if os.path.isfile(path):
+    try:
+        data = json.load(open(path, encoding="utf-8"))
+    except Exception:
+        data = {}
+if full == "1":
+    data.update({
+        "fullFile": "resume-jinchen-chen-full.pdf",
+        "fullPages": int(pages),
+        "fullBytes": int(size),
+        "fullGeneratedAt": generated,
+    })
+else:
+    data.update({
+        "file": "resume-jinchen-chen.pdf",
+        "pages": int(pages),
+        "bytes": int(size),
+        "generatedAt": generated,
+    })
+json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 PY
 
 echo "==> 完成：${OUT}（${PAGES} 页，$((BYTES / 1024)) KB）"

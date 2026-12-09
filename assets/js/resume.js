@@ -362,6 +362,74 @@ function renderWellRounded(sections) {
   return `<section class="resume-section"><h2>综合素质<small>Well-rounded</small></h2>${renderMarkdown(body)}</section>`;
 }
 
+// 完整版附件（从新一页开始）：获奖统计图 + 全量获奖明细，rows 紧凑排列
+const APPENDIX_COLORS = ["#173A5E", "#D99A36", "#3D6194", "#2F7F73", "#7A5AA8", "#8A94A6"];
+
+function renderAppendix(awardCategories, awards) {
+  if (!awards.length) return "";
+  const groups = awardCategories
+    .map((category) => ({ category, rows: awards.filter((row) => row.category_id === category.id).sort(sortRows) }))
+    .filter((group) => group.rows.length);
+  if (!groups.length) return "";
+
+  const total = awards.length;
+  const gold = awards.filter((row) => isGoldAward(row)).length;
+  const topResult = awards.filter((row) => /特等奖|超级金奖|金奖|一等奖|第一名|冠军|晋级/.test(
+    [localized(row, "result"), localized(row, "level"), localized(row, "title")].join(" ")
+  )).length;
+  const national = awards.filter((row) => ["international", "national"].includes(levelKey(localized(row, "level")))).length;
+
+  const stats = [
+    [total, "获奖总数"],
+    [gold, "重点（金标）"],
+    [topResult, "一等奖及以上"],
+    [national, "国家级 / 国际级"]
+  ].map(([value, label]) => `
+    <div class="resume-stat"><b>${value}</b><span>${esc(label)}</span></div>`).join("");
+
+  // 饼图用 conic-gradient 画，完全不依赖外部库，打印也不会掉
+  let cursor = 0;
+  const slices = groups.map((group, index) => {
+    const color = APPENDIX_COLORS[index % APPENDIX_COLORS.length];
+    const from = (cursor / total) * 100;
+    cursor += group.rows.length;
+    const to = (cursor / total) * 100;
+    return `${color} ${from.toFixed(2)}% ${to.toFixed(2)}%`;
+  }).join(", ");
+
+  const legend = groups.map((group, index) => {
+    const color = APPENDIX_COLORS[index % APPENDIX_COLORS.length];
+    const pct = Math.round((group.rows.length / total) * 100);
+    return `<li><i style="background:${color}"></i><span class="lg-name">${esc(localized(group.category, "name"))}</span>
+      <span class="lg-num">${group.rows.length} 项 · ${pct}%</span></li>`;
+  }).join("");
+
+  const detail = groups.map(({ category, rows }) => `
+    <div class="resume-honor-group">
+      <p class="resume-honor-title">${esc(localized(category, "name"))}<em>${rows.length} 项</em></p>
+      ${rows.map((row) => `
+        <div class="resume-row">
+          <span class="resume-row-date">${esc(row.display_date || "")}</span>
+          <span class="resume-row-main">${esc(localized(row, "title"))}${localized(row, "description") ? `<small>${esc(localized(row, "description"))}</small>` : ""}</span>
+          <span class="resume-row-tag" data-level="${levelKey(localized(row, "level"))}" data-gold="${isGoldAward(row) ? "true" : "false"}">${esc([localized(row, "result"), localized(row, "level")].filter(Boolean).join(" · "))}</span>
+        </div>`).join("")}
+    </div>`).join("");
+
+  return `
+    <section class="resume-section resume-appendix" data-page-break="before">
+      <h2>附件 · 获奖统计与全量明细<small>Awards</small></h2>
+      <div class="resume-stat-grid">${stats}</div>
+      <div class="resume-chart">
+        <div class="resume-pie" style="background:conic-gradient(${slices})">
+          <span class="resume-pie-center"><b>${total}</b><em>项</em></span>
+        </div>
+        <ul class="resume-legend">${legend}</ul>
+      </div>
+      ${detail}
+      <p class="resume-note">统计与明细均覆盖上简历的全部 ${total} 项荣誉，按分类与时间排列；获奖证明可在站点“荣誉”页查看。</p>
+    </section>`;
+}
+
 function renderFoot(rows, pdfMeta) {
   const latest = rows.flatMap((row) => Array.isArray(row) ? row : [row])
     .map((row) => row?.updated_at).filter(Boolean)
@@ -419,6 +487,7 @@ function stampText(pages, generatedAt, sizeBytes) {
 function renderPdfCard(meta) {
   const metaNode = document.querySelector("[data-resume-pdf-meta]");
   const download = document.querySelector("[data-resume-pdf-download]");
+  const fullDownload = document.querySelector("[data-resume-full-download]");
   const slidesMeta = document.querySelector("[data-resume-slides-meta]");
   const slidesDownload = document.querySelector("[data-resume-slides-download]");
 
@@ -434,6 +503,16 @@ function renderPdfCard(meta) {
   } else if (metaNode) {
     metaNode.textContent = "PDF 待下次部署生成";
     metaNode.hidden = false;
+  }
+
+  // 完整版：标准 2 页 + 获奖统计与全量明细
+  if (fullDownload && meta?.fullFile) {
+    fullDownload.href = `/files/${meta.fullFile}`;
+    fullDownload.setAttribute("download", "陈瑾辰-简历-完整版.pdf");
+    if (meta.fullPages) {
+      fullDownload.dataset.pages = String(meta.fullPages);
+      fullDownload.title = `共 ${meta.fullPages} 页：前两页同标准版，另附获奖统计与全部奖项明细`;
+    }
   }
 
   // 幻灯片那一组：build-slides-pdf.sh 会把页数写进同一个 json
@@ -544,6 +623,7 @@ function paginateResume() {
   };
 
   blocks.forEach((block) => {
+    if (block.dataset.pageBreak === "before" && page.body.childElementCount) newPage();
     if (!block.classList.contains("resume-section")) {
       if (!page.body.appendChild(block.cloneNode(true)) || overflow()) {
         page.body.removeChild(page.body.lastElementChild);
@@ -625,6 +705,8 @@ async function render() {
   const rAwards = awards.filter(onResume);
   const rActivities = activities.filter(onResume);
 
+  const fullVersion = new URLSearchParams(location.search).get("full") === "1";
+
   doc.innerHTML = [
     renderHead(profile, rSections),
     renderSummary(rSections, profile),
@@ -632,6 +714,7 @@ async function render() {
     renderHonors(awardCategories, rAwards),
     renderActivities(categories, rActivities),
     renderWellRounded(rSections),
+    fullVersion ? renderAppendix(awardCategories, rAwards) : "",
     renderFoot([profile, rSections, rAwards, rActivities], pdfMeta)
   ].join("");
   doc.setAttribute("aria-busy", "false");
@@ -745,17 +828,23 @@ function initDownloadConfirm() {
   const open = (link) => {
     current = { href: link.getAttribute("href"), name: link.getAttribute("download") || "" };
     const isSlides = link.dataset.resumeDownload === "slides";
-    titleNode.textContent = isSlides ? "下载幻灯片版 PDF" : "下载 A4 版简历 PDF";
+    const isFull = link.hasAttribute("data-resume-full-download");
+    const fullPages = link.dataset.pages || "";
+    titleNode.textContent = isSlides ? "下载幻灯片版 PDF" : isFull ? "下载完整版 A4 PDF" : "下载 A4 版简历 PDF";
     if (tips[0]) {
       tips[0].textContent = isSlides
         ? "16:9 横版共 9 页，适合投屏演示或线上转发。"
-        : "A4 版式共 2 页，可直接打印或作为附件发送。";
+        : isFull
+          ? `A4 版式共 ${fullPages || "若干"} 页：前两页同标准版，第三页起是获奖统计与全部奖项明细。`
+          : "A4 版式共 2 页，可直接打印或作为附件发送。";
     }
     const stamp = document.querySelector("[data-resume-pdf-meta]");
     const detail = stamp && !stamp.hidden ? stamp.textContent.trim() : "";
     metaNode.textContent = isSlides
       ? `幻灯片 PDF · ${detail || "演示版简历"}`
-      : `A4 PDF · ${detail || "简历正文"}`;
+      : isFull
+        ? "A4 完整版 · 含获奖统计与全量明细"
+        : `A4 PDF · ${detail || "简历正文"}`;
     okNode.setAttribute("href", current.href);
     if (current.name) okNode.setAttribute("download", current.name); else okNode.removeAttribute("download");
     lastFocus = document.activeElement;
@@ -773,7 +862,7 @@ function initDownloadConfirm() {
   document.addEventListener("click", (event) => {
     const cancel = event.target.closest("[data-resume-modal-cancel]");
     if (cancel) { event.preventDefault(); close(); return; }
-    const trigger = event.target.closest("[data-resume-pdf-download],[data-resume-download]");
+    const trigger = event.target.closest("[data-resume-pdf-download],[data-resume-full-download],[data-resume-download]");
     if (!trigger) return;
     event.preventDefault();
     open(trigger);

@@ -563,7 +563,7 @@ if (app) {
   }
 
   function renderPdfMeta(meta) {
-    const rows = [["a4", "A4 版"], ["slides", "幻灯片"]];
+    const rows = [["a4", "A4 版"], ["full", "完整版"], ["slides", "幻灯片"]];
     rows.forEach(([key]) => {
       const node = app.querySelector(`[data-pdf-meta="${key}"]`);
       if (!node) return;
@@ -621,6 +621,7 @@ if (app) {
         <div>
           <h2>简历 PDF</h2>
           <p class="db-pdf-row"><span class="db-pdf-tag">A4 版</span><span class="db-pdf-card-meta" data-pdf-meta="a4">读取中…</span></p>
+          <p class="db-pdf-row"><span class="db-pdf-tag">完整版</span><span class="db-pdf-card-meta" data-pdf-meta="full">读取中…</span></p>
           <p class="db-pdf-row"><span class="db-pdf-tag">幻灯片</span><span class="db-pdf-card-meta" data-pdf-meta="slides">读取中…</span></p>
           <p class="db-pdf-card-hint">改了内容点一次重建，A4 版和幻灯片会一起更新；没改就不用点。 <a class="db-pdf-log-link" href="/changelog/?full=1" target="_blank" rel="noopener">查看完整更新记录（含维护项）</a></p>
           <p class="db-pdf-card-error" data-pdf-error hidden></p>

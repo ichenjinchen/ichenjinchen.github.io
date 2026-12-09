@@ -21,6 +21,7 @@ sitemap: true
     <div class="resume-viewbar-actions" data-resume-actions="paper">
       <span class="resume-viewbar-meta" data-resume-pdf-meta hidden></span>
       <button class="resume-viewbar-btn is-ghost" type="button" data-resume-print title="打印时选 A4、勾选“背景图形”">打印 A4</button>
+      <a class="resume-viewbar-btn is-ghost" data-resume-full-download href="{{ '/files/resume-jinchen-chen-full.pdf' | relative_url }}" download title="前两页同标准版，另附获奖统计与全部奖项明细">完整版 PDF</a>
       <a class="resume-viewbar-btn is-primary" data-resume-pdf-download href="{{ '/files/resume-jinchen-chen.pdf' | relative_url }}" download>下载 A4 PDF</a>
     </div>
     <div class="resume-viewbar-actions" data-resume-actions="slides" hidden>

@@ -1,4 +1,11 @@
 {
+  "v1.1.1": [
+    "新增完整版 A4 PDF（/files/resume-jinchen-chen-full.pdf）：标准两页 + 附件页（4 张统计卡、conic 饼图、按分类全量明细），分页由 data-page-break=\"before\" 强制从第 3 页开始。",
+    "scripts/build-resume-pdf.sh 支持 FULL=1，写出 fullFile/fullPages/fullBytes/fullGeneratedAt，不覆盖标准版的 generatedAt。",
+    "PDF 服务新增 /api/pdf/full 与 meta.full，重建时依次出 A4 标准版 → 完整版 → 幻灯片；deploy-ecs.sh 串入 FULL=1 构建。",
+    "后台 PDF 卡片新增「完整版」状态行；前台简历页新增「完整版 PDF」按钮，确认弹窗按版本显示页数与说明。",
+    "幻灯片封面：圆头像 88→104px 移到姓名右侧，生活照 400×500 白相纸边框（不旋转），内部圆角 5px。"
+  ],
   "v1.1.0": [
     "后台新增「重建 PDF」按钮：二次确认后由服务器用最新内容重出 A4 版和幻灯片版 PDF（约 20 秒），不用再找开发者发版。",
     "后台卡片分开显示 A4 版与幻灯片版的页数、体积和更新时间。",
