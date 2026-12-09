@@ -51,10 +51,16 @@ if (app) {
     node.setAttribute("role", type === "error" ? "alert" : "status");
     node.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
     node.hidden = false;
-    if (type === "success") {
-      statusFadeTimer = window.setTimeout(() => node.classList.add("is-leaving"), 2300);
-      statusHideTimer = window.setTimeout(() => { node.hidden = true; }, 2650);
-    }
+    // 重新触发从顶部滑入的动画（同一提示连续出现时也要有反馈）
+    node.classList.remove("is-visible", "is-leaving");
+    void node.offsetWidth;
+    node.classList.add("is-visible");
+    const stay = type === "error" ? 5600 : type === "info" ? 3600 : 2600;
+    statusFadeTimer = window.setTimeout(() => node.classList.add("is-leaving"), stay);
+    statusHideTimer = window.setTimeout(() => {
+      node.hidden = true;
+      node.classList.remove("is-visible", "is-leaving");
+    }, stay + 420);
   };
 
   const field = (label, name, value = "", type = "text", extra = "") => `
@@ -75,6 +81,14 @@ if (app) {
       <span class="db-check-label"><input name="${name}" type="checkbox" ${checked ? "checked" : ""}>${label}</span>
       <small class="db-check-hint">${hint}</small>
     </label>
+  `;
+
+  // 带说明的普通输入框：输入框和说明并排一行，说明写清这个字段到底影响哪里
+  const fieldInline = (label, name, value = "", type = "text", extra = "", hint = "") => `
+    <div class="db-field-full db-field-inline">
+      <label>${label}<input name="${name}" type="${type}" value="${escapeHtml(value)}" ${extra}></label>
+      ${hint ? `<small class="db-check-hint">${hint}</small>` : ""}
+    </div>
   `;
 
   // 文件上传区：真正的值仍然放在隐藏的 textarea 里（每行一个路径），
@@ -311,7 +325,7 @@ if (app) {
           ${field("一句话简介", "short_tagline", siteProfile.short_tagline || "")}
           ${field("一句话简介（英文）", "short_tagline_en", siteProfile.short_tagline_en || "")}
           ${field("生日显示", "birthday_label", siteProfile.birthday_label || "")}
-          ${field("概览个人描述数量（0 为全部）", "overview_profile_sections_limit", siteProfile.overview_profile_sections_limit ?? 3, "number", "required min=\"0\" max=\"50\" step=\"1\"")}
+          ${fieldInline("首页概览区块显示数量（0 为全部）", "overview_profile_sections_limit", siteProfile.overview_profile_sections_limit ?? 0, "number", "required min=\"0\" max=\"50\" step=\"1\"", "只控制首页「个人概览 / 学业表现 / 数学与算法…」这些区块显示几个（按顺序取前 N 个），不影响 A4 简历和 PDF；改完刷新首页即可看到。")}
           <h3 class="db-form-section-title db-field-full">左侧栏</h3>
           ${field("显示名称", "sidebar_name", siteProfile.sidebar_name || "")}
           ${field("显示名称（英文）", "sidebar_name_en", siteProfile.sidebar_name_en || "")}
@@ -469,27 +483,48 @@ if (app) {
   }
 
   function renderPdfMeta(meta) {
-    const node = app.querySelector("[data-pdf-meta]");
-    if (!node) return;
-    if (!meta) {
-      node.textContent = "读不到 PDF 状态，服务可能没起来。";
-      node.dataset.state = "error";
-      return;
+    const rows = [["a4", "A4 版"], ["slides", "幻灯片"]];
+    rows.forEach(([key]) => {
+      const node = app.querySelector(`[data-pdf-meta="${key}"]`);
+      if (!node) return;
+      if (meta === null) {
+        node.textContent = "读不到状态";
+        node.dataset.state = "error";
+        return;
+      }
+      const item = (meta && meta[key]) || {};
+      let text = pdfMetaText(item);
+      if (meta.building && (!meta.buildingKind || meta.buildingKind === key)) {
+        text += " · 正在重建…";
+        node.dataset.state = "building";
+      } else if (item.stale) {
+        text += " · 内容有更新，建议重建";
+        node.dataset.state = "stale";
+      } else {
+        node.dataset.state = "fresh";
+      }
+      node.textContent = text;
+    });
+    const error = app.querySelector("[data-pdf-error]");
+    if (error) {
+      const message = (meta && meta.lastError) || "";
+      error.textContent = message ? `上次重建的提示：${message}` : "";
+      error.hidden = !message;
     }
+  }
+
+  function pdfMetaText(item) {
+    if (!item) return "还没有生成过";
     const parts = [];
-    if (meta.pages) parts.push(`${meta.pages} 页`);
-    if (meta.bytes) parts.push(`${(meta.bytes / 1048576).toFixed(1)} MB`);
-    if (meta.generatedAt) parts.push(`更新于 ${formatPdfTime(meta.generatedAt)}`);
-    let text = parts.join(" · ") || "还没有生成过 PDF";
-    if (meta.building) text += " · 正在重建…";
-    else if (meta.stale) text += " · 内容有更新，建议重建";
-    node.textContent = text;
-    node.dataset.state = meta.building ? "building" : meta.stale ? "stale" : "fresh";
+    if (item.pages) parts.push(`${item.pages} 页`);
+    if (item.bytes) parts.push(`${(item.bytes / 1048576).toFixed(1)} MB`);
+    if (item.generatedAt) parts.push(`更新于 ${formatPdfTime(item.generatedAt)}`);
+    return parts.join(" · ") || "还没有生成过";
   }
 
   async function loadPdfMeta() {
     try {
-      const response = await fetch(`${PDF_API}/a4/meta`, { cache: "no-store" });
+      const response = await fetch(`${PDF_API}/meta`, { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const meta = await response.json();
       renderPdfMeta(meta);
@@ -504,9 +539,11 @@ if (app) {
     return `
       <section class="db-pdf-card">
         <div>
-          <h2>A4 简历 PDF</h2>
-          <p class="db-pdf-card-meta" data-pdf-meta>读取中…</p>
-          <p class="db-pdf-card-hint">改了内容点一次重建，下载到的就是最新版；没改就不用点。</p>
+          <h2>简历 PDF</h2>
+          <p class="db-pdf-row"><span class="db-pdf-tag">A4 版</span><span class="db-pdf-card-meta" data-pdf-meta="a4">读取中…</span></p>
+          <p class="db-pdf-row"><span class="db-pdf-tag">幻灯片</span><span class="db-pdf-card-meta" data-pdf-meta="slides">读取中…</span></p>
+          <p class="db-pdf-card-hint">改了内容点一次重建，A4 版和幻灯片会一起更新；没改就不用点。</p>
+          <p class="db-pdf-card-error" data-pdf-error hidden></p>
         </div>
         <button class="btn btn--inverse" type="button" data-pdf-rebuild>重建 PDF</button>
       </section>
@@ -517,8 +554,8 @@ if (app) {
     return `
       <div class="db-modal" data-pdf-modal hidden>
         <div class="db-modal-box" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
-          <h3 id="pdf-modal-title">重建 A4 简历 PDF？</h3>
-          <p>会用当前最新内容重新生成一遍，大约 15–30 秒。重建期间别人下载到的还是旧文件，完成后自动换成新的。</p>
+          <h3 id="pdf-modal-title">重建简历 PDF？</h3>
+          <p>会用当前最新内容重新生成 A4 版和幻灯片版，大约 20–40 秒。重建期间别人下载到的还是旧文件，完成后自动换成新的。</p>
           <div class="db-modal-actions">
             <button class="btn btn--small" type="button" data-pdf-cancel>先不重建</button>
             <button class="btn btn--inverse btn--small" type="button" data-pdf-confirm>开始重建</button>
@@ -529,13 +566,15 @@ if (app) {
   }
 
   async function pollPdf() {
-    for (let attempt = 0; attempt < 40; attempt += 1) {
+    for (let attempt = 0; attempt < 50; attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, 2500));
       const meta = await loadPdfMeta();
-      if (meta && !meta.building && !meta.stale) {
-        status(`PDF 已重建：${meta.pages} 页 · ${(meta.bytes / 1048576).toFixed(1)} MB`, "success");
+      if (!meta) continue;
+      if (!meta.building && !(meta.a4 && meta.a4.stale) && !(meta.slides && meta.slides.stale)) {
+        status(`PDF 已重建：A4 ${meta.a4?.pages || "?"} 页 · 幻灯片 ${meta.slides?.pages || "?"} 页`, "success");
         return;
       }
+      if (!meta.building && meta.lastError) return;
     }
     status("重建还在进行，过一会儿刷新看看。", "info");
   }
@@ -544,8 +583,7 @@ if (app) {
     const modal = app.querySelector("[data-pdf-modal]");
     if (modal) modal.hidden = true;
     const { data: { session } } = await supabase.auth.getSession();
-    renderPdfMeta({ building: true });
-    status("已提交重建，正在生成…（约 15–30 秒）", "info");
+    status("已提交重建，正在生成…（A4 版 + 幻灯片，约 20–40 秒）", "info");
     try {
       const response = await fetch(`${PDF_API}/rebuild`, {
         method: "POST",
@@ -704,7 +742,7 @@ if (app) {
       }, { onConflict: "section_key" }).select("section_key");
       if (result.error) throw result.error;
       if (!result.data || !result.data.length) throw new Error("写入被数据库权限拦截，请确认当前账号是管理员。");
-      status("简历概览已保存；重新部署后 PDF 同步更新。", "success");
+      status("简历概览已保存。要让 PDF 同步，点上方「重建 PDF」。", "success");
       await refreshAfterWrite();
       return;
     }
