@@ -154,6 +154,7 @@ function renderHead(profile) {
   const contact = [
     `<a class="resume-contact-home" href="https://ichenjinchen.ai2x.site/">${lang() === "en" ? "Portfolio" : "个人主页"} · ichenjinchen.ai2x.site</a>`,
     profile.email ? `<a href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>` : "",
+    profile.phone ? `<a href="tel:${esc(profile.phone)}">${esc(profile.phone)}</a>` : "",
     localized(profile, "location")
   ].filter(Boolean);
   return `
@@ -220,7 +221,9 @@ function renderSummary(sections, profile) {
     if (key === "family") {
       // 成长环境放最后，且父母双方都保留，压缩成单行
       const both = plainText(raw).match(/父亲[\s\S]*?母亲[\s\S]*?。/);
-      body = both ? both[0] : digestText(raw, Math.max(20, 50 - title.length));
+      body = (both ? both[0] : digestText(raw, Math.max(20, 50 - title.length)))
+        .replace(/创办\s*AI\s*企业/, "创办 AI“独角兽”企业");
+      body = body.replace(/创办\s*AI\s*企业/, "创办 AI “独角兽” 企业");
     } else if (key === "well-rounded") {
       // 综合素质到「绘画二等奖等」即收尾，不再拖出 OM 等后续奖项
       const t = plainText(raw);
@@ -316,11 +319,16 @@ function renderFoot(rows, pdfMeta) {
     .sort((a, b) => b.time - a.time)[0];
   const updated = latest ? formatDate(latest.value) : "";
   const generated = pdfMeta?.generatedAt ? formatDate(pdfMeta.generatedAt, true) : "";
+  const profile = Array.isArray(rows[0]) ? rows[0][0] : rows[0];
+  const fname = profile ? (lang() === "en" ? (profile.english_name || profile.name) : profile.name) : "";
+  const fschool = profile ? [localized(profile, "school"), localized(profile, "grade")].filter(Boolean).join(" · ") : "";
+  const fcontact = profile ? [profile.email, profile.phone].filter(Boolean).join(" · ") : "";
   return `
     <footer class="resume-foot">
       <div class="resume-foot-copy">
-        <p class="resume-foot-title">${lang() === "en" ? "Portfolio" : "个人主页"}<small>ichenjinchen.ai2x.site</small></p>
-        <p class="resume-foot-meta">${[updated ? `${t("resumeUpdated", "内容更新于")} ${esc(updated)}` : "", generated ? `${t("resumeGenerated", "PDF 生成于")} ${esc(generated)}` : ""].filter(Boolean).join(" · ")}</p>
+        <p class="resume-foot-title">${esc(fname)}<small>${esc(fschool)}</small></p>
+        <p class="resume-foot-meta">${[fcontact, updated ? `${t("resumeUpdated", "内容更新于")} ${esc(updated)}` : ""].filter(Boolean).join(" · ")}</p>
+        <p class="resume-foot-meta">${lang() === "en" ? "Portfolio" : "个人主页"} ichenjinchen.ai2x.site${generated ? ` · ${t("resumeGenerated", "PDF 生成于")} ${esc(generated)}` : ""}</p>
       </div>
       <figure class="resume-foot-qr">
         <img src="/images/qr-home.png" alt="${lang() === "en" ? "QR code to homepage" : "个人主页二维码"}" decoding="async">
