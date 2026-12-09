@@ -3975,12 +3975,20 @@ body > .db-content-status.db-admin-toast.is-visible { transform: translate(0, 0)
    39. 首页身份区配图：竖向放高一点，把卡片右侧的空白用起来
    （前面几处旧规则把 max-height 压到 84/130，这里在最后统一覆盖）
    -------------------------------------------------------------------------- */
+.db-overview-identity {
+  align-items: stretch;
+}
+
+/* 照片跟着卡片高度走：右侧列拉满内容高度，四周留出卡片内边距，圆角独立 */
 .db-overview-identity .db-overview-feature-image {
   width: 100%;
-  height: clamp(210px, 21vw, 270px);
+  height: 100%;
+  min-height: 0;
   max-height: none;
   aspect-ratio: auto;
+  align-self: stretch;
   object-fit: cover;
+  border-radius: var(--rf-radius) !important;
 }
 
 @media (max-width: 900px) {
