@@ -311,16 +311,24 @@ function renderAcademic(sections, profile) {
     </section>`;
 }
 
+const HONOR_CAP = 10;
+
 function renderHonors(categories, awards) {
   if (!awards.length) return "";
+  // 第 2 层「主简历推荐」：只有置顶（is_pinned）的那几条才进标准版 A4；
+  // 整类一条都没推荐时兜底取最新 3 条，免得某一类整块消失。
   const byCategory = categories
-    .map((category) => ({ category, rows: awards.filter((row) => row.category_id === category.id).sort(sortRows).slice(0, 5) }))
+    .map((category) => {
+      const all = awards.filter((row) => row.category_id === category.id);
+      const recommended = all.filter((row) => row.is_pinned);
+      const pool = recommended.length ? recommended : all.slice(0, 3);
+      return { category, rows: pool.sort(sortRows).slice(0, HONOR_CAP), total: all.length };
+    })
     .filter((group) => group.rows.length);
-  const groups = byCategory.map(({ category, rows }) => {
-    const total = awards.filter((row) => row.category_id === category.id).length;
+  const groups = byCategory.map(({ category, rows, total }) => {
     return `
-      <div class="resume-honor-group">
-        <p class="resume-honor-title">${esc(localized(category, "name"))}<em>${total} 项</em></p>
+      <div class="resume-honor-group" data-gtotal="${total}">
+        <p class="resume-honor-title">${esc(localized(category, "name"))}<em>${rows.length} 项 · 共 ${total}</em></p>
         ${rows.map((row) => `
           <div class="resume-row">
             <span class="resume-row-date">${esc(row.display_date || "")}</span>
@@ -333,7 +341,7 @@ function renderHonors(categories, awards) {
     <section class="resume-section">
       <h2>荣誉与奖项<small>Honors</small></h2>
       ${groups}
-      <p class="resume-note">共 ${awards.length} 项荣誉，完整清单与获奖证明见站点“荣誉”页。</p>
+      <p class="resume-note">共 ${awards.length} 项荣誉。标准版只列每个分类里「主简历推荐」的（每类最多 ${HONOR_CAP} 条，整类未推荐时取最新 3 条）；其余见“完整版 PDF”，获奖证明见站点“荣誉”页。</p>
     </section>`;
 }
 
@@ -365,7 +373,95 @@ function renderWellRounded(sections) {
 // 完整版附件（从新一页开始）：获奖统计图 + 全量获奖明细，rows 紧凑排列
 const APPENDIX_COLORS = ["#173A5E", "#D99A36", "#3D6194", "#2F7F73", "#7A5AA8", "#8A94A6"];
 
-function renderAppendix(awardCategories, awards) {
+/* 环形图 + 引线标签：颜色直接贴着类别写，不用再去右边图例里对 */
+function appendixPie(groups, total) {
+  const W = 660, H = 214, CX = W / 2, CY = 106, R = 76, RIN = 47;
+  const pt = (angle, radius) => [CX + radius * Math.cos(angle), CY + radius * Math.sin(angle)];
+  let acc = -Math.PI / 2;
+  const slices = groups.map((group, index) => {
+    const frac = group.rows.length / total;
+    const startAngle = acc;
+    const endAngle = acc + frac * Math.PI * 2;
+    acc = endAngle;
+    return {
+      index,
+      frac,
+      start: startAngle,
+      end: endAngle,
+      mid: (startAngle + endAngle) / 2,
+      color: APPENDIX_COLORS[index % APPENDIX_COLORS.length],
+      label: localized(group.category, "name"),
+      count: group.rows.length
+    };
+  });
+
+  const sectorPath = (slice) => {
+    const [x0, y0] = pt(slice.start, R);
+    const [x1, y1] = pt(slice.end, R);
+    const [x2, y2] = pt(slice.end, RIN);
+    const [x3, y3] = pt(slice.start, RIN);
+    const large = slice.end - slice.start > Math.PI ? 1 : 0;
+    return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`
+      + `L${x2.toFixed(1)} ${y2.toFixed(1)}A${RIN} ${RIN} 0 ${large} 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z`;
+  };
+
+  const body = slices.map((slice) => {
+    if (slice.frac > 0.999) {
+      return `<circle cx="${CX}" cy="${CY}" r="${R}" fill="${slice.color}"/>`
+        + `<circle cx="${CX}" cy="${CY}" r="${RIN}" fill="var(--paper)"/>`;
+    }
+    return `<path d="${sectorPath(slice)}" fill="${slice.color}"/>`;
+  }).join("");
+
+  // 标签分左右两列，同一列里按 y 排开，避免重叠
+  const groupsBySide = { left: [], right: [] };
+  slices.forEach((slice) => {
+    const [ax, ay] = pt(slice.mid, R + 3);
+    const side = Math.cos(slice.mid) >= 0 ? "right" : "left";
+    groupsBySide[side].push({ slice, ax, ay, y: ay });
+  });
+
+  const GAP = 28, TOP = 15, BOTTOM = H - 17;
+  const leaders = [];
+  ["left", "right"].forEach((side) => {
+    const list = groupsBySide[side].sort((a, b) => a.y - b.y);
+    if (!list.length) return;
+    let prev = TOP - GAP;
+    list.forEach((item) => {
+      item.ly = Math.max(item.y, prev + GAP);
+      prev = item.ly;
+    });
+    const overflow = list[list.length - 1].ly - BOTTOM;
+    if (overflow > 0) list.forEach((item) => { item.ly -= overflow; });
+    const under = TOP - list[0].ly;
+    if (under > 0) list.forEach((item) => { item.ly += under; });
+
+    list.forEach((item) => {
+      const sign = side === "right" ? 1 : -1;
+      const elbowX = CX + sign * (R + 30);
+      const textX = side === "right" ? CX + R + 46 : CX - R - 46;
+      const lineX = side === "right" ? textX - 8 : textX + 8;
+      const anchor = side === "right" ? "start" : "end";
+      leaders.push(`
+        <polyline points="${item.ax.toFixed(1)},${item.ay.toFixed(1)} ${elbowX.toFixed(1)},${item.ly.toFixed(1)} ${lineX.toFixed(1)},${item.ly.toFixed(1)}"
+          fill="none" stroke="${item.slice.color}" stroke-width="1.3" stroke-linejoin="round" opacity=".85"/>
+        <circle cx="${item.ax.toFixed(1)}" cy="${item.ay.toFixed(1)}" r="2.6" fill="${item.slice.color}"/>
+        <text x="${textX.toFixed(1)}" y="${(item.ly - 1).toFixed(1)}" text-anchor="${anchor}"
+          class="pie-name" fill="${item.slice.color}">${esc(item.slice.label)}</text>
+        <text x="${textX.toFixed(1)}" y="${(item.ly + 13).toFixed(1)}" text-anchor="${anchor}"
+          class="pie-num">${item.slice.count} 项 · ${Math.round(item.slice.frac * 100)}%</text>`);
+    });
+  });
+
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="获奖分类占比">`
+    + body
+    + `<text x="${CX}" y="${CY - 2}" text-anchor="middle" class="pie-total">${total}</text>`
+    + `<text x="${CX}" y="${CY + 15}" text-anchor="middle" class="pie-total-unit">项</text>`
+    + leaders.join("")
+    + `</svg>`;
+}
+
+function renderAppendix(awardCategories, awards, tailNote = "") {
   if (!awards.length) return "";
   const groups = awardCategories
     .map((category) => ({ category, rows: awards.filter((row) => row.category_id === category.id).sort(sortRows) }))
@@ -373,61 +469,52 @@ function renderAppendix(awardCategories, awards) {
   if (!groups.length) return "";
 
   const total = awards.length;
-  const gold = awards.filter((row) => isGoldAward(row)).length;
-  const topResult = awards.filter((row) => /特等奖|超级金奖|金奖|一等奖|第一名|冠军|晋级/.test(
-    [localized(row, "result"), localized(row, "level"), localized(row, "title")].join(" ")
-  )).length;
-  const national = awards.filter((row) => ["international", "national"].includes(levelKey(localized(row, "level")))).length;
 
-  const stats = [
-    [total, "获奖总数"],
-    [gold, "重点（金标）"],
-    [topResult, "一等奖及以上"],
-    [national, "国家级 / 国际级"]
-  ].map(([value, label]) => `
-    <div class="resume-stat"><b>${value}</b><span>${esc(label)}</span></div>`).join("");
-
-  // 饼图用 conic-gradient 画，完全不依赖外部库，打印也不会掉
-  let cursor = 0;
-  const slices = groups.map((group, index) => {
+  // 数字卡片按类别走，和饼图颜色一一对应
+  const stats = groups.map((group, index) => {
     const color = APPENDIX_COLORS[index % APPENDIX_COLORS.length];
-    const from = (cursor / total) * 100;
-    cursor += group.rows.length;
-    const to = (cursor / total) * 100;
-    return `${color} ${from.toFixed(2)}% ${to.toFixed(2)}%`;
-  }).join(", ");
-
-  const legend = groups.map((group, index) => {
-    const color = APPENDIX_COLORS[index % APPENDIX_COLORS.length];
-    const pct = Math.round((group.rows.length / total) * 100);
-    return `<li><i style="background:${color}"></i><span class="lg-name">${esc(localized(group.category, "name"))}</span>
-      <span class="lg-num">${group.rows.length} 项 · ${pct}%</span></li>`;
+    return `<div class="resume-stat" style="--cat-color:${color}"><b>${group.rows.length}</b><span>${esc(localized(group.category, "name"))}</span></div>`;
   }).join("");
 
+  let seq = 0;
   const detail = groups.map(({ category, rows }) => `
     <div class="resume-honor-group">
       <p class="resume-honor-title">${esc(localized(category, "name"))}<em>${rows.length} 项</em></p>
-      ${rows.map((row) => `
+      ${rows.map((row) => {
+        seq += 1;
+        return `
         <div class="resume-row">
+          <span class="resume-row-no">${seq}</span>
           <span class="resume-row-date">${esc(row.display_date || "")}</span>
           <span class="resume-row-main">${esc(localized(row, "title"))}${localized(row, "description") ? `<small>${esc(localized(row, "description"))}</small>` : ""}</span>
           <span class="resume-row-tag" data-level="${levelKey(localized(row, "level"))}" data-gold="${isGoldAward(row) ? "true" : "false"}">${esc([localized(row, "result"), localized(row, "level")].filter(Boolean).join(" · "))}</span>
-        </div>`).join("")}
+        </div>`;
+      }).join("")}
     </div>`).join("");
 
   return `
     <section class="resume-section resume-appendix" data-page-break="before">
       <h2>附件 · 获奖统计与全量明细<small>Awards</small></h2>
-      <div class="resume-stat-grid">${stats}</div>
-      <div class="resume-chart">
-        <div class="resume-pie" style="background:conic-gradient(${slices})">
-          <span class="resume-pie-center"><b>${total}</b><em>项</em></span>
-        </div>
-        <ul class="resume-legend">${legend}</ul>
-      </div>
+      <div class="resume-stat-grid" style="grid-template-columns:repeat(${groups.length},minmax(0,1fr))">${stats}</div>
+      <div class="resume-chart">${appendixPie(groups, total)}</div>
       ${detail}
-      <p class="resume-note">统计与明细均覆盖上简历的全部 ${total} 项荣誉，按分类与时间排列；获奖证明可在站点“荣誉”页查看。</p>
+      <p class="resume-note">统计与明细均覆盖上简历的全部 ${total} 项荣誉，按分类与时间排列；获奖证明可在站点“荣誉”页查看。${tailNote ? `<span class="resume-note-tail">${tailNote}</span>` : ""}</p>
     </section>`;
+}
+
+/* 完整版尾注里的更新时间，不再单独占一块/一页 */
+function appendixTailNote(rows, pdfMeta) {
+  const latest = rows.flatMap((row) => Array.isArray(row) ? row : [row])
+    .map((row) => row?.updated_at).filter(Boolean)
+    .map((value) => ({ value, time: Date.parse(value) }))
+    .filter(({ time }) => !Number.isNaN(time))
+    .sort((a, b) => b.time - a.time)[0];
+  const updated = latest ? formatDate(latest.value) : "";
+  const generated = pdfMeta?.generatedAt ? formatDate(pdfMeta.generatedAt, true) : "";
+  return [
+    updated ? `${t("resumeUpdated", "内容更新于")} ${updated}` : "",
+    generated ? `${t("resumeGenerated", "PDF 生成于")} ${generated}` : ""
+  ].filter(Boolean).join(" · ");
 }
 
 function renderFoot(rows, pdfMeta) {
@@ -447,7 +534,7 @@ function renderFoot(rows, pdfMeta) {
       <div class="resume-foot-copy">
         <p class="resume-foot-title">${esc(fname)}<small>${esc(fschool)}</small></p>
         <p class="resume-foot-meta">${[fcontact, updated ? `${t("resumeUpdated", "内容更新于")} ${esc(updated)}` : ""].filter(Boolean).join(" · ")}</p>
-        <p class="resume-foot-meta">${lang() === "en" ? "Portfolio" : "个人主页"} ichenjinchen.ai2x.site${generated ? ` · ${t("resumeGenerated", "PDF 生成于")} ${esc(generated)}` : ""}</p>
+        <p class="resume-foot-meta">${lang() === "en" ? "Portfolio" : "个人主页"} <a href="https://ichenjinchen.ai2x.site">https://ichenjinchen.ai2x.site</a>${generated ? ` · ${t("resumeGenerated", "PDF 生成于")} ${esc(generated)}` : ""}</p>
       </div>
       <figure class="resume-foot-qr">
         <img src="/images/qr-home.png" alt="${lang() === "en" ? "QR code to homepage" : "个人主页二维码"}" decoding="async">
@@ -480,40 +567,44 @@ function stampText(pages, generatedAt, sizeBytes) {
     sizeBytes
       ? (sizeBytes >= 1048576 ? `${(sizeBytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(sizeBytes / 1024))} KB`)
       : "",
-    shortStamp(generatedAt) ? `更新于 ${shortStamp(generatedAt)}` : ""
+    shortStamp(generatedAt) ? shortStamp(generatedAt) : ""
   ].filter(Boolean).join(" · ");
 }
 
 function renderPdfCard(meta) {
   const metaNode = document.querySelector("[data-resume-pdf-meta]");
   const download = document.querySelector("[data-resume-pdf-download]");
-  const fullDownload = document.querySelector("[data-resume-full-download]");
   const slidesMeta = document.querySelector("[data-resume-slides-meta]");
   const slidesDownload = document.querySelector("[data-resume-slides-download]");
 
-  if (meta?.file) {
+  // 预览哪个版本，下载的就是哪个版本
+  const pack = previewFull
+    ? { file: meta?.fullFile, pages: meta?.fullPages, bytes: meta?.fullBytes, generatedAt: meta?.fullGeneratedAt, label: "完整版" }
+    : { file: meta?.file, pages: meta?.pages, bytes: meta?.bytes, generatedAt: meta?.generatedAt, label: "标准版" };
+
+  if (pack.file) {
     if (metaNode) {
-      metaNode.textContent = stampText(meta.pages, meta.generatedAt, meta.bytes) || "A4 PDF 已生成";
+      metaNode.textContent = stampText(pack.pages, pack.generatedAt, pack.bytes) || `A4 ${pack.label} PDF 已生成`;
+      metaNode.title = `${pack.label} · ${pack.pages || "?"} 页 · 生成于 ${pack.generatedAt || "未知"}`;
       metaNode.hidden = false;
     }
     if (download) {
-      download.href = `/files/${meta.file}`;
-      download.setAttribute("download", "陈瑾辰-简历.pdf");
+      download.href = `/files/${pack.file}`;
+      download.dataset.resumeVersion = previewFull ? "full" : "standard";
+      download.dataset.pages = String(pack.pages || "");
+      download.textContent = previewFull ? "下载完整版 PDF" : "下载 A4 PDF";
+      download.setAttribute("download", previewFull ? "陈瑾辰-简历-完整版.pdf" : "陈瑾辰-简历.pdf");
     }
   } else if (metaNode) {
     metaNode.textContent = "PDF 待下次部署生成";
     metaNode.hidden = false;
   }
 
-  // 完整版：标准 2 页 + 获奖统计与全量明细
-  if (fullDownload && meta?.fullFile) {
-    fullDownload.href = `/files/${meta.fullFile}`;
-    fullDownload.setAttribute("download", "陈瑾辰-简历-完整版.pdf");
-    if (meta.fullPages) {
-      fullDownload.dataset.pages = String(meta.fullPages);
-      fullDownload.title = `共 ${meta.fullPages} 页：前两页同标准版，另附获奖统计与全部奖项明细`;
-    }
-  }
+  document.querySelectorAll("[data-resume-version]").forEach((button) => {
+    const active = (button.dataset.resumeVersion === "full") === previewFull;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  });
 
   // 幻灯片那一组：build-slides-pdf.sh 会把页数写进同一个 json
   if (slidesMeta) {
@@ -544,6 +635,22 @@ function canPaginate() {
     || window.matchMedia(`(min-width: ${SHEET_MIN_WIDTH}px)`).matches;
 }
 
+const SITE_HOME = "https://ichenjinchen.ai2x.site";
+
+/* 每页页脚：身份信息 +「个人主页」标签 + 可点击链接（打印出来也能顺着网址找回来） */
+function fillPageFoot(foot, text) {
+  foot.textContent = "";
+  foot.appendChild(document.createTextNode(`${text} · `));
+  const chip = document.createElement("span");
+  chip.className = "resume-foot-chip";
+  chip.textContent = lang() === "en" ? "HOME" : "个人主页";
+  foot.appendChild(chip);
+  const link = document.createElement("a");
+  link.href = SITE_HOME;
+  link.textContent = "https://ichenjinchen.ai2x.site";
+  foot.appendChild(link);
+}
+
 function paginateResume() {
   if (!doc) return;
 
@@ -562,115 +669,212 @@ function paginateResume() {
   const template = document.createElement("div");
   template.innerHTML = sourceHtml;
   const blocks = Array.from(template.children);
+
+  // 给每个荣誉分组打上稳定编号，跨页后还能认出是同一组
+  let groupSeq = 0;
+  blocks.forEach((block) => {
+    if (!block.classList || !block.classList.contains("resume-section")) return;
+    Array.from(block.querySelectorAll(".resume-honor-group")).forEach((group) => {
+      groupSeq += 1;
+      group.dataset.gkey = `g${groupSeq}`;
+    });
+  });
+
   doc.innerHTML = "";
   doc.classList.add("is-paginated");
 
-  const makeSheet = () => {
+  let page = null;
+  let sectionShell = null;
+  let groupShell = null;
+
+  const openPage = () => {
     const sheet = document.createElement("article");
     sheet.className = "resume-sheet";
-    sheet.innerHTML = '<span class="resume-sheet-num" aria-hidden="true"></span><div class="resume-sheet-body"></div>';
+    sheet.innerHTML = '<span class="resume-sheet-num" aria-hidden="true"></span>'
+      + '<div class="resume-sheet-body"></div>'
+      + '<footer class="resume-page-foot" aria-hidden="true"></footer>';
     doc.appendChild(sheet);
-    return { sheet, body: sheet.querySelector(".resume-sheet-body") };
+    page = { sheet, body: sheet.querySelector(".resume-sheet-body") };
+    // 页脚现在就把文字填进去，否则量高度时页脚是空的，最后一行会压到页脚上
+    const foot = sheet.querySelector(".resume-page-foot");
+    if (foot) {
+      if (doc.dataset.pageFoot) {
+        fillPageFoot(foot, doc.dataset.pageFoot);
+      } else {
+        foot.remove();
+      }
+    }
+    sectionShell = null;
+    groupShell = null;
+    return page;
   };
 
-  let page = makeSheet();
-  const overflow = () => page.body.scrollHeight > page.body.clientHeight + 1;
-  const newPage = () => { page = makeSheet(); };
+  // 溢出判断：除了 scrollHeight，还要拿最后一个块的底边和正文内容区底边比一次。
+  // 只比 scrollHeight 会漏掉末块的 margin-bottom（浏览器不计入），
+  // 结果就是最后一行"量着放得下、实际被页脚压住"。
+  const overflow = () => {
+    const body = page.body;
+    if (body.scrollHeight > body.clientHeight + 1) return true;
+    const kids = body.children;
+    if (!kids.length) return false;
+    const cs = window.getComputedStyle(body);
+    const padBottom = parseFloat(cs.paddingBottom) || 0;
+    const limit = body.getBoundingClientRect().bottom - padBottom;
+    const last = kids[kids.length - 1].getBoundingClientRect();
+    return last.bottom > limit + 0.5;
+  };
 
-  const appendHeading = (shell, heading) => {
-    if (!heading) return;
-    const clone = heading.cloneNode(true);
-    clone.classList.add("is-continued");
+  const contBadge = () => {
     const badge = document.createElement("span");
     badge.className = "resume-cont";
     badge.textContent = lang() === "en" ? "cont." : "续";
-    clone.insertBefore(badge, clone.querySelector("small"));
-    shell.appendChild(clone);
+    return badge;
   };
 
-  const openHonorGroup = (shell, group, title) => {
-    const node = group.cloneNode(false);
-    if (title) node.appendChild(title.cloneNode(true));
-    shell.appendChild(node);
-    return node;
+  const headingClone = (heading, continued) => {
+    const clone = heading.cloneNode(true);
+    if (!continued) return clone;
+    const small = clone.querySelector("small");
+    if (small) clone.insertBefore(contBadge(), small); else clone.appendChild(contBadge());
+    return clone;
   };
 
-  const splitHonorGroup = (group, shell, section, heading) => {
-    const title = group.querySelector(".resume-honor-title");
-    const rows = Array.from(group.querySelectorAll(".resume-row"));
-    let holder = openHonorGroup(shell, group, title);
-    if (overflow()) {
-      shell.removeChild(holder);
-      newPage();
-      shell = section.cloneNode(false);
-      page.body.appendChild(shell);
-      appendHeading(shell, heading);
-      holder = openHonorGroup(shell, group, title);
-    }
-    rows.forEach((row) => {
-      const clone = row.cloneNode(true);
-      holder.appendChild(clone);
-      if (!overflow()) return;
-      holder.removeChild(clone);
-      newPage();
-      shell = section.cloneNode(false);
-      page.body.appendChild(shell);
-      appendHeading(shell, heading);
-      holder = openHonorGroup(shell, group, title);
-      holder.appendChild(clone);
-    });
+  const openSection = (block, continued) => {
+    const shell = block.cloneNode(false);
+    page.body.appendChild(shell);
+    const heading = block.querySelector("h2");
+    if (heading) shell.appendChild(headingClone(heading, continued));
+    sectionShell = shell;
+    groupShell = null;
     return shell;
   };
 
+  const openGroup = (group, continued) => {
+    if (!sectionShell) {
+      const shell = document.createElement("section");
+      shell.className = "resume-section";
+      page.body.appendChild(shell);
+      sectionShell = shell;
+    }
+    const node = group.cloneNode(false);
+    const title = group.querySelector(".resume-honor-title");
+    if (title) {
+      const titleClone = title.cloneNode(true);
+      if (continued) titleClone.insertBefore(contBadge(), titleClone.firstChild);
+      node.appendChild(titleClone);
+    }
+    sectionShell.appendChild(node);
+    groupShell = node;
+    return node;
+  };
+
   blocks.forEach((block) => {
-    if (block.dataset.pageBreak === "before" && page.body.childElementCount) newPage();
+    if (!page) openPage();
+    if (block.dataset.pageBreak === "before" && page.body.childElementCount) openPage();
+
     if (!block.classList.contains("resume-section")) {
-      if (!page.body.appendChild(block.cloneNode(true)) || overflow()) {
-        page.body.removeChild(page.body.lastElementChild);
-        newPage();
-        page.body.appendChild(block.cloneNode(true));
+      const clone = block.cloneNode(true);
+      page.body.appendChild(clone);
+      if (overflow()) {
+        page.body.removeChild(clone);
+        openPage();
+        page.body.appendChild(clone);
       }
       return;
     }
 
-    let shell = block.cloneNode(false);
-    page.body.appendChild(shell);
+    openSection(block, false);
     if (overflow()) {
-      page.body.removeChild(shell);
-      newPage();
-      shell = block.cloneNode(false);
-      page.body.appendChild(shell);
+      page.body.removeChild(sectionShell);
+      openPage();
+      openSection(block, false);
     }
 
     const heading = block.querySelector("h2");
-    if (heading) shell.appendChild(heading.cloneNode(true));
+    const children = Array.from(block.children).filter((child) => child !== heading);
 
-    const children = Array.from(block.children).filter((node) => node !== heading);
     children.forEach((child) => {
-      const clone = child.cloneNode(true);
-      shell.appendChild(clone);
-      if (!overflow()) return;
+      if (!sectionShell) openSection(block, true);
 
-      shell.removeChild(clone);
-      if (child.classList.contains("resume-honor-group")) {
-        shell = splitHonorGroup(child, shell, block, heading);
+      if (!child.classList.contains("resume-honor-group")) {
+        const clone = child.cloneNode(true);
+        sectionShell.appendChild(clone);
+        if (overflow()) {
+          sectionShell.removeChild(clone);
+          openPage();
+          openSection(block, true);
+          sectionShell.appendChild(clone);
+        }
         return;
       }
 
-      newPage();
-      shell = block.cloneNode(false);
-      page.body.appendChild(shell);
-      appendHeading(shell, heading);
-      shell.appendChild(clone);
+      // 荣誉分组：标题跟着第一行走，行放不下就换页并把标题带过去
+      const rows = Array.from(child.querySelectorAll(".resume-row"));
+      openGroup(child, false);
+      if (overflow()) {
+        sectionShell.removeChild(groupShell);
+        openPage();
+        openSection(block, true);
+        openGroup(child, false);
+      }
+
+      rows.forEach((row) => {
+        const clone = row.cloneNode(true);
+        groupShell.appendChild(clone);
+        if (!overflow()) return;
+        groupShell.removeChild(clone);
+        openPage();
+        openSection(block, true);
+        openGroup(child, true);
+        groupShell.appendChild(clone);
+      });
     });
 
-    if (!shell.children.length) shell.remove();
+    if (sectionShell && !sectionShell.children.length) sectionShell.remove();
   });
 
   const sheets = Array.from(doc.querySelectorAll(".resume-sheet"));
+
+  // 同一分组被拆到多页时，每段标题标明「第几–第几 / 共几项」，续页带「续」
+  const segments = new Map();
+  sheets.forEach((sheet) => {
+    sheet.querySelectorAll(".resume-honor-group").forEach((group) => {
+      const key = group.dataset.gkey;
+      if (!key) return;
+      if (!segments.has(key)) segments.set(key, []);
+      segments.get(key).push({ group, count: group.querySelectorAll(".resume-row").length });
+    });
+  });
+  segments.forEach((list) => {
+    if (list.length < 2) return;
+    // “共 N”是该分类的真实总数（可能大于本页实际排入的行数），别用本页行数去顶替
+    const rendered = list.reduce((sum, item) => sum + item.count, 0);
+    const declared = Number(list[0].group.dataset.gtotal);
+    const total = Number.isFinite(declared) && declared > 0 ? declared : rendered;
+    let start = 0;
+    list.forEach(({ group, count }) => {
+      const em = group.querySelector(".resume-honor-title em");
+      if (em) {
+        em.textContent = count > 1
+          ? `${start + 1}–${start + count} · 共 ${total}`
+          : `${start + 1} · 共 ${total}`;
+      }
+      start += count;
+    });
+  });
+
+  const footText = doc.dataset.pageFoot || "";
   sheets.forEach((sheet, index) => {
     const num = sheet.querySelector(".resume-sheet-num");
     if (num) num.textContent = `${index + 1} / ${sheets.length}`;
+    // 每页留一行身份信息：单页被单独转发出去也能看出这是谁的简历
+    const foot = sheet.querySelector(".resume-page-foot");
+    if (!foot) return;
+    if (!footText || sheet.querySelector(".resume-foot, .resume-foot-mini")) {
+      foot.remove();
+      return;
+    }
+    fillPageFoot(foot, footText);
   });
 }
 
@@ -680,6 +884,62 @@ window.addEventListener("resize", () => {
   window.clearTimeout(paginateResizeTimer);
   paginateResizeTimer = window.setTimeout(paginateResume, 180);
 });
+
+let resumeCache = null;
+let previewFull = new URLSearchParams(location.search).get("full") === "1";
+
+function setPreviewFull(flag, { updateUrl = true } = {}) {
+  previewFull = Boolean(flag);
+  if (updateUrl) {
+    const url = new URL(location.href);
+    if (previewFull) url.searchParams.set("full", "1"); else url.searchParams.delete("full");
+    history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  }
+  if (resumeCache) paintPreview().catch(() => {});
+}
+
+async function paintPreview() {
+  if (!doc || !resumeCache) return;
+  const { profile, rSections, categories, awardCategories, rAwards, rActivities, pdfMeta } = resumeCache;
+
+  doc.innerHTML = [
+    renderHead(profile, rSections),
+    renderSummary(rSections, profile),
+    renderAcademic(rSections, profile),
+    renderHonors(awardCategories, rAwards),
+    renderActivities(categories, rActivities),
+    renderWellRounded(rSections),
+    previewFull ? renderAppendix(awardCategories, rAwards, appendixTailNote([profile, rSections, rAwards, rActivities], pdfMeta)) : "",
+    previewFull ? "" : renderFoot([profile, rSections, rAwards, rActivities], pdfMeta)
+  ].join("");
+  // 重新渲染后旧的扁平快照必须作废，否则分页器会继续用上一版内容
+  doc.__flatHtml = null;
+  doc.classList.remove("is-paginated");
+  doc.setAttribute("aria-busy", "false");
+  doc.dataset.pageFoot = [
+    profile ? (lang() === "en" ? (profile.english_name || profile.name) : profile.name) : "",
+    profile ? [localized(profile, "school"), localized(profile, "grade")].filter(Boolean).join(" ") : "",
+    profile?.email,
+    profile?.phone
+  ].filter(Boolean).join(" · ");
+  renderPdfCard(pdfMeta);
+
+  // 等字体就位再量高度，避免切页位置抖动
+  try { await document.fonts.ready; } catch { /* 忽略 */ }
+  paginateResume();
+
+  const avatar = doc.querySelector(".resume-avatar");
+  const markReady = () => document.documentElement.setAttribute("data-resume-ready", "1");
+  // 分页完成即可打印；头像另外等一等，加载完成后补一个标记
+  markReady();
+  if (avatar && !avatar.complete) {
+    const markImage = () => document.documentElement.setAttribute("data-resume-image", "1");
+    avatar.addEventListener("load", markImage, { once: true });
+    avatar.addEventListener("error", markImage, { once: true });
+  } else {
+    document.documentElement.setAttribute("data-resume-image", "1");
+  }
+}
 
 async function render() {
   if (!page || !doc) return;
@@ -701,41 +961,29 @@ async function render() {
 
   // 「上简历」开关：数据库有 show_in_resume 字段时以它为准；没有这个字段（值为 undefined）时一律当作要上
   const onResume = (row) => row.show_in_resume !== false;
-  const rSections = sections.filter(onResume);
-  const rAwards = awards.filter(onResume);
-  const rActivities = activities.filter(onResume);
+  resumeCache = {
+    profile,
+    sections,
+    categories,
+    awardCategories,
+    rSections: sections.filter(onResume),
+    rAwards: awards.filter(onResume),
+    rActivities: activities.filter(onResume),
+    pdfMeta
+  };
 
-  const fullVersion = new URLSearchParams(location.search).get("full") === "1";
-
-  doc.innerHTML = [
-    renderHead(profile, rSections),
-    renderSummary(rSections, profile),
-    renderAcademic(rSections, profile),
-    renderHonors(awardCategories, rAwards),
-    renderActivities(categories, rActivities),
-    renderWellRounded(rSections),
-    fullVersion ? renderAppendix(awardCategories, rAwards) : "",
-    renderFoot([profile, rSections, rAwards, rActivities], pdfMeta)
-  ].join("");
-  doc.setAttribute("aria-busy", "false");
-  renderPdfCard(pdfMeta);
-
-  // 等字体就位再量高度，避免切页位置抖动
-  try { await document.fonts.ready; } catch { /* 忽略 */ }
-  paginateResume();
-
-  const avatar = doc.querySelector(".resume-avatar");
-  const markReady = () => document.documentElement.setAttribute("data-resume-ready", "1");
-  // 分页完成即可打印；头像另外等一等，加载完成后补一个标记
-  markReady();
-  if (avatar && !avatar.complete) {
-    const markImage = () => document.documentElement.setAttribute("data-resume-image", "1");
-    avatar.addEventListener("load", markImage, { once: true });
-    avatar.addEventListener("error", markImage, { once: true });
-  } else {
-    document.documentElement.setAttribute("data-resume-image", "1");
-  }
+  await paintPreview();
   window.dispatchEvent(new CustomEvent("site-data-updated"));
+}
+
+function initVersionSwitch() {
+  document.querySelectorAll("[data-resume-version]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const next = button.dataset.resumeVersion === "full";
+      if (next === previewFull) return;
+      setPreviewFull(next);
+    });
+  });
 }
 
 function initPrintMode() {
@@ -828,7 +1076,7 @@ function initDownloadConfirm() {
   const open = (link) => {
     current = { href: link.getAttribute("href"), name: link.getAttribute("download") || "" };
     const isSlides = link.dataset.resumeDownload === "slides";
-    const isFull = link.hasAttribute("data-resume-full-download");
+    const isFull = link.dataset.resumeVersion === "full";
     const fullPages = link.dataset.pages || "";
     titleNode.textContent = isSlides ? "下载幻灯片版 PDF" : isFull ? "下载完整版 A4 PDF" : "下载 A4 版简历 PDF";
     if (tips[0]) {
@@ -862,7 +1110,7 @@ function initDownloadConfirm() {
   document.addEventListener("click", (event) => {
     const cancel = event.target.closest("[data-resume-modal-cancel]");
     if (cancel) { event.preventDefault(); close(); return; }
-    const trigger = event.target.closest("[data-resume-pdf-download],[data-resume-full-download],[data-resume-download]");
+    const trigger = event.target.closest("[data-resume-pdf-download],[data-resume-download]");
     if (!trigger) return;
     event.preventDefault();
     open(trigger);
@@ -916,6 +1164,7 @@ function initDownloadConfirm() {
 
 initPrintMode();
 initDownloadConfirm();
+initVersionSwitch();
 // 工具条的两组元信息（2 页 / 9 页、更新时间）与当前看哪一版无关，先拉一次填好
 loadPdfMeta().then((meta) => { if (meta) renderPdfCard(meta); }).catch(() => {});
 const wantsSlides = location.hash === "#slides" || new URLSearchParams(location.search).get("view") === "slides";

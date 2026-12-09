@@ -518,6 +518,47 @@ function headerLinkChips(profile) {
   return chips.length ? `<p class="db-link-chips">${chips.join("")}</p>` : "";
 }
 
+// 通用图片灯箱：点背景、右上角叉、Esc 都能关；打开时锁住页面滚动
+function openImageLightbox(src, alt = "") {
+  if (!src) return;
+  const overlay = document.createElement("div");
+  overlay.className = "db-image-lightbox";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", alt || "放大查看图片");
+  overlay.innerHTML = `
+    <button type="button" class="db-image-lightbox-close" aria-label="关闭（Esc）">✕</button>
+    <img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" decoding="async">
+  `;
+  const previous = document.activeElement;
+  const onKey = (event) => {
+    if (event.key === "Escape") close();
+  };
+  function close() {
+    overlay.remove();
+    document.removeEventListener("keydown", onKey);
+    document.body.classList.remove("is-lightbox-open");
+    if (previous && typeof previous.focus === "function") previous.focus();
+  }
+  // 只有点在背景（不是图片、也不是关闭键）时才关
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) close();
+  });
+  overlay.querySelector(".db-image-lightbox-close").addEventListener("click", close);
+  document.addEventListener("keydown", onKey);
+  document.body.classList.add("is-lightbox-open");
+  document.body.appendChild(overlay);
+  overlay.querySelector(".db-image-lightbox-close").focus({ preventScroll: true });
+}
+
+// 事件委托：任何带 data-zoom-src 的缩略图都能点开
+document.addEventListener("click", (event) => {
+  const trigger = event.target.closest("[data-zoom-src]");
+  if (!trigger) return;
+  event.preventDefault();
+  openImageLightbox(trigger.dataset.zoomSrc, trigger.querySelector("img")?.alt || "");
+});
+
 function renderProfileSummary(profile, sections = []) {
   const target = document.querySelector("[data-profile-summary]");
   if (!target || !profile) return;
@@ -541,17 +582,7 @@ function renderProfileSummary(profile, sections = []) {
     </div>
   `;
   const image = target.querySelector(".db-overview-feature-image");
-  image?.addEventListener("click", () => {
-    const overlay = document.createElement("div");
-    overlay.className = "db-image-lightbox";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-label", image.alt || text("guitarAlt", "弹吉他"));
-    overlay.innerHTML = `<img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}">`;
-    const close = () => overlay.remove();
-    overlay.addEventListener("click", close);
-    overlay.querySelector("img")?.addEventListener("click", (event) => event.stopPropagation());
-    document.body.appendChild(overlay);
-  });
+  image?.addEventListener("click", () => openImageLightbox(image.src, image.alt || text("guitarAlt", "弹吉他")));
   target.hidden = false;
 }
 
@@ -743,7 +774,11 @@ function renderActivities(categories, activities) {
           <div class="timeline-time">${escapeHtml(row.display_date)}</div>
           <div class="timeline-title">${escapeHtml(localized(row, "title"))}${row.is_offline ? `<span class="db-offline-label">${escapeHtml(text("offline"))}</span>` : ""}</div>
           ${localized(row, "description") ? `<div class="db-activity-description">${escapeHtml(localized(row, "description"))}</div>` : ""}
-          ${row.image_paths?.length ? `<div class="timeline-img-container">${row.image_paths.map((image) => `<img class="pub-img-content" src="${escapeHtml(assetUrl(image))}" alt="" loading="lazy" decoding="async">`).join("")}</div>` : ""}
+          ${row.image_paths?.length ? `<div class="timeline-img-container">${row.image_paths.map((image, index) => {
+    const url = assetUrl(image);
+    const alt = `${localized(row, "title")} 照片 ${index + 1}`;
+    return `<button type="button" class="timeline-img-shot" data-zoom-src="${escapeHtml(url)}" aria-label="放大查看：${escapeHtml(alt)}"><img class="pub-img-content" src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async"><span class="timeline-img-hint" aria-hidden="true">点击放大</span></button>`;
+  }).join("")}</div>` : ""}
         </article>
       `).join("")}</div>
     </section>

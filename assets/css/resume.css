@@ -92,7 +92,8 @@
   width: 210mm;
   max-width: 100%;
   min-height: 297mm;
-  padding: 15mm 16mm 13mm;
+  /* 页脚压到 8.6mm：多让出一行正文，页脚整体更贴底边 */
+  padding: 12.5mm 16mm 8.6mm;
   overflow: hidden;
   border: 1px solid var(--paper-line);
   border-radius: 6px;
@@ -108,6 +109,9 @@
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
+  /* 兜底：正文底部留 1.8mm，既保住白边又尽量多放一行 */
+  overflow: hidden;
+  padding-bottom: 1.8mm;
 }
 
 /* 纸张顶部的配色识别条（每页都有，像信笺抬头） */
@@ -474,7 +478,7 @@
   grid-template-columns: 58px minmax(0, 1fr) auto;
   gap: 4px 10px;
   align-items: baseline;
-  padding: 1.6px 0;
+  padding: 0.9px 0;
   border-bottom: 1px dotted var(--paper-line);
   break-inside: avoid;
 }
@@ -490,7 +494,7 @@
   color: var(--paper-ink);
   font-size: 9.6pt;
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 .resume-row-main small {
   display: block;
@@ -753,10 +757,10 @@ html[data-print="1"] .resume-doc {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px 14px;
+  flex-wrap: nowrap;
+  gap: 10px;
   margin: 0 0 16px;
-  padding: 8px 10px;
+  padding: 6px 8px 6px 10px;
   border: 1px solid var(--rf-border);
   border-radius: 999px;
   background: color-mix(in srgb, var(--global-bg-color) 86%, transparent);
@@ -820,7 +824,25 @@ html[data-print="1"] .resume-doc {
   color: var(--rf-on-accent);
 }
 
-.resume-viewbar-actions { display: flex; align-items: center; gap: 8px; }
+.resume-viewbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.resume-viewbar-meta {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resume-seg,
+.resume-version,
+.resume-viewbar-btn { flex: none; }
 .resume-viewbar-actions[hidden] { display: none !important; }
 
 .resume-viewbar-btn {
@@ -829,12 +851,12 @@ html[data-print="1"] .resume-doc {
   gap: 6px;
   appearance: none;
   cursor: pointer;
-  padding: 6px 14px;
+  padding: 5px 13px;
   border: 1px solid var(--rf-border);
   border-radius: 999px;
   background: transparent;
   font: inherit;
-  font-size: .78rem;
+  font-size: .76rem;
   font-weight: 650;
   color: var(--rf-muted);
   text-decoration: none !important;
@@ -919,10 +941,15 @@ html[data-print="1"] .resume-doc {
 
 .resume-slides .resume-tip { margin-top: 10px; }
 
+/* 中等窄屏：页数/体积这类次要信息让位，别挤成省略号 */
+@media (max-width: 880px) {
+  .resume-viewbar-meta { display: none; }
+}
+
 @media (max-width: 700px) {
   /* 窄屏给页面留一点边，卡片不要贴屏幕边 */
   .resume-page { padding: 4px 14px 36px; }
-  .resume-viewbar { gap: 8px; }
+  .resume-viewbar { gap: 8px; flex-wrap: wrap; }
   .resume-seg { width: 100%; }
   .resume-seg-btn { flex: 1; text-align: center; padding: 8px 10px; }
   .resume-viewbar-actions { width: 100%; }
@@ -1123,11 +1150,12 @@ html[data-resume-modal-open] { overflow: hidden; }
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  margin: 2px 0 12px;
+  margin: 2px 0 9px;
 }
 .resume-stat {
-  padding: 8px 6px 7px;
+  padding: 7px 6px 6px;
   border: 1px solid color-mix(in srgb, var(--paper-head) 16%, var(--paper-line));
+  border-top: 2.5px solid var(--cat-color, var(--paper-head));
   border-radius: 8px;
   background: color-mix(in srgb, var(--paper-head) 5%, var(--paper));
   text-align: center;
@@ -1136,7 +1164,7 @@ html[data-resume-modal-open] { overflow: hidden; }
 .resume-stat b {
   display: block;
   color: var(--paper-head);
-  font-size: 19pt;
+  font-size: 16pt;
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -1192,89 +1220,145 @@ html[data-resume-modal-open] { overflow: hidden; }
 /* 附件页单独起页时不留上一页的段间距 */
 .resume-appendix { margin-top: 0; }
 
-/* ===== 附件：统计饼图 + 图例 ===== */
+/* ===== 附件：环形图（引线直标类别） ===== */
 .resume-chart {
   display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: 0 0 10px;
-  break-inside: avoid;
-}
-.resume-pie {
-  position: relative;
-  width: 112px;
-  height: 112px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 1px 2px rgba(23, 58, 94, .18));
-}
-.resume-pie::after {
-  content: "";
-  position: absolute;
-  inset: 27px;
-  border-radius: 50%;
-  background: var(--paper);
-}
-.resume-pie-center {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  color: var(--paper-head);
-  line-height: 1;
-}
-.resume-pie-center b {
-  display: block;
-  font-size: 15pt;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-.resume-pie-center em {
-  font-size: 7.4pt;
-  font-style: normal;
-  font-weight: 700;
-  color: var(--paper-muted);
-}
-.resume-legend {
-  flex: 1;
-  min-width: 0;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 16px;
-}
-.resume-legend li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 8.6pt;
-  color: var(--paper-ink);
+  margin: 0 0 6px;
   break-inside: avoid;
 }
-.resume-legend i {
-  width: 9px;
-  height: 9px;
-  flex: 0 0 auto;
-  border-radius: 2px;
+.resume-chart svg {
+  display: block;
+  width: 100%;
+  max-width: 372pt;
+  height: auto;
 }
-.resume-legend .lg-name { font-weight: 700; }
-.resume-legend .lg-num {
-  margin-left: auto;
-  color: var(--paper-muted);
+.resume-chart .pie-name {
+  font-size: 12.4px;
   font-weight: 700;
+  letter-spacing: .01em;
+}
+.resume-chart .pie-num {
+  font-size: 10.6px;
+  font-weight: 600;
+  fill: var(--paper-muted);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+}
+.resume-chart .pie-total {
+  font-size: 22px;
+  font-weight: 800;
+  fill: var(--paper-head);
+  font-variant-numeric: tabular-nums;
+}
+.resume-chart .pie-total-unit {
+  font-size: 10.6px;
+  font-weight: 700;
+  fill: var(--paper-muted);
 }
 
 /* 全量明细：比正文更紧凑 */
 .resume-appendix > .resume-honor-group { margin-bottom: 3px; }
+.resume-appendix .resume-row { grid-template-columns: 22px 50px minmax(0, 1fr) auto; }
+.resume-appendix .resume-row-no {
+  color: var(--paper-faint);
+  font-size: 7.6pt;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
 .resume-appendix > .resume-honor-group > .resume-honor-title { padding: 1px 7px; margin-bottom: 2px; }
-.resume-appendix .resume-row { padding: 0.9px 0; }
+.resume-appendix .resume-row { padding: 0.7px 0; }
 .resume-appendix .resume-row-main { font-size: 8.8pt; line-height: 1.36; }
 .resume-appendix .resume-row-main small { font-size: 7.8pt; line-height: 1.38; }
 .resume-appendix .resume-row-date { font-size: 7.8pt; }
 .resume-appendix .resume-row-tag { font-size: 8pt; }
+
+/* --------------------------------------------------------------------------
+   操作条：标准版 / 完整版切换
+   -------------------------------------------------------------------------- */
+.resume-version {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--rf-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rf-muted) 8%, transparent);
+}
+.resume-version-btn {
+  appearance: none;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rf-muted);
+  font: inherit;
+  font-size: .74rem;
+  font-weight: 650;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease;
+}
+.resume-version-btn:hover { color: var(--rf-accent); }
+.resume-version-btn.is-active {
+  background: color-mix(in srgb, var(--rf-accent) 20%, transparent);
+  color: var(--rf-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rf-accent) 34%, transparent);
+}
+.resume-version-btn:focus-visible { outline: 2px solid var(--rf-accent); outline-offset: 1px; }
+
+/* --------------------------------------------------------------------------
+   每页页脚：姓名 · 学校 年级 · 邮箱 · 手机（单页被转发出去也能认人）
+   -------------------------------------------------------------------------- */
+/* 选择器带上 .resume-sheet，压过主题里的 html[data-theme] footer 颜色 */
+.resume-sheet .resume-page-foot {
+  flex: 0 0 auto;
+  padding: 1.8mm 12mm 0 0;
+  margin-top: 1.4mm;
+  border-top: 1px solid var(--paper-line);
+  color: var(--paper-muted);
+  font-size: 7.1pt;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.resume-sheet-num { bottom: 4.4mm; }
+
+@media print {
+  .resume-page-foot { break-inside: avoid; page-break-inside: avoid; }
+}
+
+.resume-page-foot a,
+.resume-foot-meta a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 0.4pt solid color-mix(in srgb, var(--paper-muted) 55%, transparent);
+}
+
+.resume-page-foot a:hover,
+.resume-foot-meta a:hover { color: var(--rf-accent); }
+
+/* 页脚里的「个人主页」小标签 */
+.resume-page-foot .resume-foot-chip {
+  display: inline-block;
+  margin: 0 1.2mm;
+  padding: 0 1.5mm;
+  border: 0.5pt solid color-mix(in srgb, var(--paper-muted) 45%, transparent);
+  border-radius: 999px;
+  font-size: 6.3pt;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1.55;
+  vertical-align: 0.3pt;
+}
+
+.resume-note .resume-note-tail {
+  display: block;
+  margin-top: 3px;
+  font-size: 7.6pt;
+  color: var(--paper-faint);
+}

@@ -1,4 +1,14 @@
 {
+  "v1.1.2": [
+    "生成 scripts/make-webp.py，为 images/ 下 png/jpg 批量产出同名 .webp（长边 1400、q80），配合 site.js 的改写逻辑，消除此前每次加载都请求不存在的 .webp 造成的 404。",
+    "_config.yml：collections 的 teaching/publications/portfolio/talks 改为 output:false；exclude 增加 15 个模板示例页、_posts/_talks/_teaching/_portfolio/_publications、talkmap 与示例 PDF；assets/js/main.min.js（4.4MB，已无引用）不再部署。注意 _pages/markdown.md 实为研学页（/activities/），已加注释避免误排除。",
+    "站内 HTML 页面由 51 个收敛到 19 个，sitemap 由 41 条收敛到 15 条。",
+    "refine.css：照片网格改为 repeat(2, minmax(0,460px)) + justify-content:start，缩略图 460×259、16:9 裁切，桌面最多两列、≤640px 单列，左边缘与正文对齐。",
+    "resume.css：纸张下边距 11mm→8.6mm、正文底部 3mm→1.8mm、页脚 margin-top 2mm→1.4mm、上边距 15mm→12.5mm；实测标准版第 1 页正文末行到页脚 31pt（改前重叠）。",
+    "resume.js：overflow() 增加「末块底边 vs 正文内容区底边」判断，避免末块 margin-bottom 未被 scrollHeight 计入导致的压字。",
+    "build-resume-pdf.sh：端口改为内核分配，修掉 PORT 停在 0 导致反复报「未找到 data-resume-ready」的问题。",
+    "页脚「管理」字号 10px→11px 并提亮；_config.yml 默认描述从模板占位改成真实简介；首页兜底文案「四（2）班」改为「五年级」。"
+  ],
   "v1.1.1": [
     "新增完整版 A4 PDF（/files/resume-jinchen-chen-full.pdf）：标准两页 + 附件页（4 张统计卡、conic 饼图、按分类全量明细），分页由 data-page-break=\"before\" 强制从第 3 页开始。",
     "scripts/build-resume-pdf.sh 支持 FULL=1，写出 fullFile/fullPages/fullBytes/fullGeneratedAt，不覆盖标准版的 generatedAt。",

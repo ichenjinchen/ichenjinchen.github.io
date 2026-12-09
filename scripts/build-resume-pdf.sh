@@ -11,9 +11,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SITE_DIR="${SITE_DIR:-$ROOT/_site}"
 PORT="${PORT:-0}"
 if [[ "$PORT" == "0" ]]; then
-  for candidate in $(seq 4500 4600); do
-    if ! lsof -iTCP:"$candidate" -sTCP:LISTEN >/dev/null 2>&1; then PORT="$candidate"; break; fi
-  done
+  # 让内核直接分配空闲端口。逐个探测 /dev/tcp 的写法在本机会一直判定"可用"，
+  # PORT 停在 0，Chrome 抓不到页面，最终报"未找到 data-resume-ready"。
+  PORT="$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')"
 fi
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 FULL="${FULL:-0}"
@@ -45,6 +45,10 @@ for _ in $(seq 1 40); do
   if curl -sf "http://127.0.0.1:$PORT/resume/" >/dev/null; then break; fi
   sleep 0.25
 done
+curl -sf "http://127.0.0.1:$PORT/resume/" >/dev/null || {
+  echo "静态服务器没起来（端口 $PORT），先看 $SERVER_LOG" >&2
+  exit 1
+}
 
 echo "==> 等待简历渲染完成"
 WORK="$(mktemp -d -t resume-pdf.XXXXXX)"
@@ -148,6 +152,14 @@ if [[ ! -s "$OUT" ]]; then
   echo "PDF 生成失败" >&2
   cat "$SERVER_LOG" >&2
   exit 1
+fi
+
+# Chrome 打印会把照片原样内嵌（PNG 不压缩），按实际显示尺寸重采样成 JPEG：文字层与矢量完全不动
+if python3 "$ROOT/scripts/compress-pdf.py" "$OUT" "$OUT.opt" --dpi 300 --quality 88 2>/dev/null; then
+  mv "$OUT.opt" "$OUT"
+else
+  rm -f "$OUT.opt"
+  echo "!! 体积优化失败，保留原始 PDF" >&2
 fi
 
 PAGES="$(python3 - "$OUT" <<'PY'

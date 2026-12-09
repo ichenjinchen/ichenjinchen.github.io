@@ -61,35 +61,10 @@
         margin-bottom: 4px;
     }
 
-    /* 图片容器（自适应排版） */
+    /* 照片墙的排版、尺寸、裁切统一交给 refine.css（等宽 4:3 方格），
+       这里只保留外边距，避免两处样式互相打架把缩略图撑得大小不一 */
     .timeline-img-container {
-        display: flex;
-        /* gap: 10px; */
-        flex-wrap: wrap;
-        margin-left: 10px;
-        margin-right: 10px;
-    }
-
-    /* 图片样式（兼容pub-img-content类） */
-    .timeline-img-container .pub-img-content {
-        width: calc(50% - 5px);
-        max-width: 400px;
-        height: auto;
-        border-radius: 4px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    }
-
-    /* 单张图片占比100% */
-    .timeline-img-container .pub-img-content:only-child {
-        width: 100%;
-        max-width: 800px;
-    }
-
-    /* 响应式适配 */
-    @media (max-width: 768px) {
-        .timeline-img-container .pub-img-content {
-            width: 100%;
-        }
+        margin: 14px 0 0;
     }
 </style>
 

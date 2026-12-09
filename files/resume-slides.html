@@ -69,9 +69,17 @@ body{
 .pg-head .bar{width:46px;height:5px;background:var(--gold);border-radius:3px;margin:0 2px 9px}
 .pg-sub{font-size:16px;color:var(--muted);margin:14px 0 4px}
 .pg-body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;margin-top:10px}
-.pg-foot{position:absolute;left:72px;right:72px;bottom:22px;display:flex;justify-content:space-between;
+.pg-foot{position:absolute;left:72px;right:72px;bottom:22px;display:grid;
+  grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;
   font-size:13px;color:#93A0B2;letter-spacing:.04em}
 .pg-foot b{color:var(--blue);font-weight:700}
+.pg-foot .pf-no{text-align:right}
+.pg-site{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.site-chip{font-size:11px;font-weight:700;letter-spacing:.08em;color:#93A0B2;
+  padding:2px 9px;border:1px solid rgba(147,160,178,.5);border-radius:999px}
+.pg-site a{color:#93A0B2;text-decoration:none;border-bottom:1px solid rgba(147,160,178,.45)}
+.pg-site a:hover{color:var(--gold);border-bottom-color:rgba(217,154,54,.6)}
+.qr-url a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(217,154,54,.5)}
 
 /* 通用小部件 */
 .tag{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;
@@ -125,8 +133,23 @@ body{
 .hl .hl-lvl{font-size:13.5px;font-weight:800;color:#fff;background:var(--gold);border-radius:6px;
   padding:3px 11px;flex:0 0 auto;white-space:nowrap;letter-spacing:.02em}
 .hl .hl-name{font-size:13.5px;line-height:1.35;color:#EBF1F8;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.cover-contact{margin-top:26px;display:flex;flex-direction:column;gap:13px}
-.ci{display:flex;align-items:center;gap:13px;font-size:16px;color:#C4D3E6}
+/* 精选条数自适应：7–8 条收一档，9–10 条再收一档（单行标题，防止顶破 720px 封面） */
+.cover-highlights.is-mid{gap:8px 12px}
+.cover-highlights.is-mid .hl{padding:6px 11px;border-radius:8px}
+.cover-highlights.is-mid .hl .hl-lvl{font-size:12.5px;padding:2px 9px}
+.cover-highlights.is-mid .hl .hl-name{font-size:12.5px;line-height:1.3}
+.hl-stack:has(.is-mid){margin-top:18px}
+
+.cover-highlights.is-dense{gap:6px 10px}
+.cover-highlights.is-dense .hl{padding:5px 10px;border-radius:7px;gap:7px}
+.cover-highlights.is-dense .hl .hl-lvl{font-size:11.5px;padding:2px 8px;border-radius:5px}
+.cover-highlights.is-dense .hl .hl-name{font-size:11.8px;line-height:1.25;-webkit-line-clamp:1}
+.hl-stack:has(.is-dense){margin-top:14px}
+.hl-stack:has(.is-dense) ~ .cover-contact{margin-top:18px}
+
+.cover-contact{margin-top:26px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px}
+.cover-contact .ci-site a{color:#E8C27E;text-decoration:none;border-bottom:1px dashed rgba(232,194,126,.5)}
+.ci{display:flex;align-items:center;gap:9px;font-size:15px;color:#C4D3E6;white-space:nowrap}
 .ci .ico{width:19px;height:19px;color:var(--gold)}
 .cover-qr{margin-top:24px;display:flex;align-items:center;gap:18px}
 .cover-qr img{width:80px;height:80px;border-radius:11px;background:#fff;padding:7px}
@@ -206,7 +229,7 @@ body{
 .count-badge{display:flex;align-items:baseline;gap:10px}
 .count-badge .n{font-size:52px;font-weight:900;color:var(--gold);line-height:1;font-variant-numeric:tabular-nums}
 .count-badge .t{font-size:16px;color:var(--muted);font-weight:600}
-.math-grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:18px;align-content:center}
+.math-grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:12px 16px;align-content:center}
 .mcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 22px;
   display:flex;flex-direction:column;justify-content:center;gap:14px;box-shadow:0 4px 14px rgba(14,39,66,.05);position:relative;overflow:hidden}
 .mcard.key{background:linear-gradient(155deg,var(--navy),var(--navy-2));border-color:var(--navy);color:#fff}
@@ -347,8 +370,8 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
   background:linear-gradient(180deg,#fff 0%,#F8FAFD 100%);
   box-shadow:0 1px 2px rgba(16,38,62,.05),0 14px 28px -20px rgba(16,38,62,.5);
 }
-.mcard{border-radius:14px;padding:22px 20px;gap:12px}
-.mcard .mname{font-size:22px;line-height:1.35;color:#16324F}
+.mcard{border-radius:14px;padding:18px 18px;gap:9px}
+.mcard .mname{font-size:20px;line-height:1.3;color:#16324F}
 .mcard .mdate{font-size:15px;color:#77849A}
 .mcard.key{background:linear-gradient(150deg,#14375C 0%,#1B4670 62%,#1E4E7C 100%);border-color:#12304F;
   box-shadow:0 20px 36px -24px rgba(11,30,52,.85)}
@@ -628,6 +651,7 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
   /* ---------- 页面骨架 ---------- */
   var ICON_PHONE = '<svg class="ico" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg>';
   var ICON_MAIL = '<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>';
+  var ICON_SITE = '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18"/></svg>';
   var QR_URL = "ichenjinchen.ai2x.site";
 
   function page(opts) {
@@ -639,7 +663,10 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
       (opts.badge ? '<div style="flex:1"></div><div class="count-badge"><span class="n">' + esc(opts.badge.n) + '</span><span class="t">' + esc(opts.badge.t) + '</span></div>' : "") +
       '</div>' +
       '<div class="pg-body">' + opts.body + '</div>' +
-      '<div class="pg-foot"><span class="pf-name"></span><span class="pf-no"></span></div>' +
+      '<div class="pg-foot"><span class="pf-name"></span>' +
+      '<span class="pg-site"><span class="site-chip">个人主页</span>' +
+      '<a href="https://ichenjinchen.ai2x.site">https://ichenjinchen.ai2x.site</a></span>' +
+      '<span class="pf-no"></span></div>' +
       '</div></section>';
   }
 
@@ -676,11 +703,19 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
     var slides = [];
 
     /* S1 封面 */
-    var coverAwards = awards.slice().sort(function (a, b) {
+    /* 封面「封面精选」：只认后台勾了「精选」的那几条，跨分类混排、不按类别分组；
+       一条都没勾时退回原来的自动挑法（置顶 → 含金量 → 日期），保证封面不会空。 */
+    var featuredRows = awards.filter(function (row) {
+      return row.is_featured === true && row.is_visible !== false && row.is_published !== false;
+    });
+    // 有精选才铺到 10 条；没有精选时沿用原来的 6 条兜底，避免默认封面被塞满
+    var coverAwards = (featuredRows.length ? featuredRows : awards).slice().sort(function (a, b) {
       return (Number(b.is_pinned) - Number(a.is_pinned)) ||
         (awardWeight(b) - awardWeight(a)) ||
         dateKey(b).localeCompare(dateKey(a));
-    }).slice(0, 6);
+    }).slice(0, featuredRows.length ? 10 : 6);
+    /* 条数越多排得越紧：≤6 常规两行、7–8 收一档、9–10 再收一档并压成单行标题，保证不顶破封面 */
+    var hlDensity = coverAwards.length >= 9 ? " is-dense" : (coverAwards.length >= 7 ? " is-mid" : "");
 
     var highlights = coverAwards.map(function (row) {
       return '<div class="hl"><span class="hl-lvl">' + esc(resultOf(row) || row.level || "获奖") + '</span>' +
@@ -690,9 +725,11 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
     var coverMeta = [p.school, p.grade, duty].filter(Boolean)
       .map(function (item) { return esc(item); }).join('<span class="sep">|</span>');
 
+    /* 电话 / 邮箱 / 主页挤在一行，把纵向空间让给封面精选 */
     var contacts = [
       p.phone ? '<div class="ci">' + ICON_PHONE + esc(formatPhone(p.phone)) + '</div>' : "",
-      p.email ? '<div class="ci">' + ICON_MAIL + esc(p.email) + '</div>' : ""
+      p.email ? '<div class="ci">' + ICON_MAIL + esc(p.email) + '</div>' : "",
+      '<div class="ci ci-site">' + ICON_SITE + '<a href="https://' + QR_URL + '">' + QR_URL + '</a></div>'
     ].filter(Boolean).join("");
 
     slides.push({
@@ -707,10 +744,10 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
         (englishName ? '<div class="cover-en">' + esc(englishName) + '</div>' : "") +
         '<div class="cover-line"></div>' +
         '<div class="cover-school">' + coverMeta + '</div>' +
-        '<div class="hl-stack"><div class="cover-highlights">' + highlights + '</div></div>' +
+        '<div class="hl-stack"><div class="cover-highlights' + hlDensity + '" data-n="' + coverAwards.length + '">' + highlights + '</div></div>' +
         '<div class="cover-contact">' + contacts + '</div>' +
         '<div class="cover-qr"><img src="/images/qr-home.png" alt="个人主页二维码">' +
-        '<span>扫码访问个人主页<br><b class="qr-url">' + QR_URL + '</b></span></div>' +
+        '<span>扫码打开个人主页</span></div>' +
         '</div>' +
         (coverPhoto
           ? '<div class="cover-right"><figure class="cover-photo"><img src="' + esc(coverPhoto) + '" alt="' + esc(name) + '"></figure></div>'
@@ -820,7 +857,7 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
 
     /* S4 数学 */
     var mathRows = awardsOf("mathematics");
-    var mathCards = mathRows.slice(0, 7).map(function (row, i) {
+    var mathCards = mathRows.slice(0, 8).map(function (row, i) {
       var isKey = row.is_pinned && i < 2;
       return '<div class="mcard' + (isKey ? " key" : "") + '">' +
         (isKey ? '<span class="starcorner star">★</span>' : "") +
@@ -837,8 +874,10 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
         title: "数学思维",
         badge: { n: mathRows.length + " 项", t: "竞赛奖项" },
         body: '<div class="math-grid">' + mathCards +
-          '<div class="mcard more-card"><img src="/images/qr-home.png" alt="个人主页二维码">' +
-          '<div class="more-tx">扫码查看全部奖项<br><b style="font-size:11px;font-weight:600;color:#3D6194">' + QR_URL + '</b></div></div>' +
+          /* 8 张卡正好铺满 4×2；再塞二维码卡会顶出第三行，所以满 8 张时省略（封面与页脚都还有主页入口） */
+          (mathRows.length > 7 ? "" :
+            '<div class="mcard more-card"><img src="/images/qr-home.png" alt="个人主页二维码">' +
+            '<div class="more-tx">扫码查看全部奖项<br><b style="font-size:11px;font-weight:600;color:#3D6194">' + QR_URL + '</b></div></div>') +
           '</div>'
       })
     });
@@ -991,7 +1030,7 @@ body{background:radial-gradient(120% 120% at 50% 0%,#F4F6F9 0%,#E9EDF3 62%,#E4E9
         '<div class="end-contact">' + contacts + '</div>' +
         '</div>' +
         '<div class="end-right"><div class="qr-card"><img src="/images/qr-home.png" alt="个人主页二维码">' +
-        '<p>扫码访问个人主页<br><b class="qr-url">' + QR_URL + '</b></p></div></div>' +
+        '<p>扫码访问个人主页<br><b class="qr-url"><a href="https://' + QR_URL + '">https://' + QR_URL + '</a></b></p></div></div>' +
         '</div>' +
         '<div class="end-cert"><span>以上荣誉均有证书原件佐证</span><span>' + esc(updatedLabel) + '</span></div>' +
         '</section>'

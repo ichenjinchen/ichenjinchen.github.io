@@ -118,6 +118,14 @@ if [[ ! -s "$OUT" ]]; then
   exit 1
 fi
 
+# 幻灯片里的配图是整页大图，Chrome 会存成超大 PNG；按显示尺寸重采样成 JPEG，肉眼无差
+if python3 "$ROOT/scripts/compress-pdf.py" "$OUT" "$OUT.opt" --dpi 220 --quality 86 2>/dev/null; then
+  mv "$OUT.opt" "$OUT"
+else
+  rm -f "$OUT.opt"
+  echo "!! 体积优化失败，保留原始 PDF" >&2
+fi
+
 PAGES="$(python3 - "$OUT" <<'PY'
 import sys
 try:

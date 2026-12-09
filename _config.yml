@@ -12,11 +12,11 @@ site_theme               : "mint" # The available themes options are "default", 
 title                    : "陈瑾辰(Jason)"
 nav_title                : "陈瑾辰"
 # Update the version and Shanghai-local release timestamp together for each site release.
-site_version             : "v1.1.1"
-release_date             : "2026-12-10 12:00:00 +08:00"
+site_version             : "v1.1.2"
+release_date             : "2026-12-10 19:00:00 +08:00"
 title_separator          : "-"
 name                     : &name "Jinchen CHEN"
-description              : &description "Your Name's academic portfolio"   # Update this with a general description of your site, this is the default if not overridden by a page
+description              : &description "陈瑾辰（Jason）的个人主页：上海浦东明珠小学五年级学生，2027 届小升初，数学、信息学与英语竞赛获奖记录、研学实践与简历。"   # 站点默认描述，页面可覆盖
 #url                      : https://academicpages.github.io # The base hostname & protocol for your site e.g. "https://[your GitHub username].github.io",
                                                           # or if you already have some other page hosted on Github then use "https://[your GitHub username].github.io/[Your Repo Name]"
 url                      : ""
@@ -186,8 +186,39 @@ exclude:
   - .jekyll-assets-cache
   - .sass-cache
   - assets/js/_main.js
+  - assets/js/main.min.js
   - assets/js/plugins
   - assets/js/vendor
+  # academicpages 模板自带的演示页与演示集合，与本站点无关，不再构建（源文件保留）
+  - _pages/archive-layout-with-content.md
+  - _pages/category-archive.html
+  - _pages/collection-archive.html
+  - _pages/comprehensive.md.bak
+  - _pages/cv-json.md
+  # 注意：_pages/markdown.md 是「研学实践」页（permalink /activities/），不要排除
+  - _pages/non-menu-page.md
+  - _pages/page-archive.html
+  - _pages/portfolio.html
+  - _pages/publications.html
+  - _pages/sitemap.md
+  - _pages/tag-archive.html
+  - _pages/talkmap.html
+  - _pages/talks.html
+  - _pages/year-archive.html
+  - _pages/teaching.html
+  # academicpages 自带的示例 PDF（paper/slides），与本简历无关
+  - files/paper1.pdf
+  - files/paper2.pdf
+  - files/paper3.pdf
+  - files/slides1.pdf
+  - files/slides2.pdf
+  - files/slides3.pdf
+  - _portfolio
+  - _posts
+  - _publications
+  - _talks
+  - _teaching
+  - talkmap
   - CHANGELOG
   - Capfile
   - config
@@ -232,19 +263,16 @@ kramdown:
 
 
 # These settings control the types of collections used by the template
+# 演示用的 4 个集合统一关掉输出：站点只保留荣誉 / 研学 / 简历三块真实内容
 collections:
   teaching:
-    output: true
-    permalink: /:collection/:path/
+    output: false
   publications:
-    output: true
-    permalink: /:collection/:path/
+    output: false
   portfolio:
-    output: true
-    permalink: /:collection/:path/
+    output: false
   talks:
-    output: true
-    permalink: /:collection/:path/
+    output: false
 
 
 # These settings control how pages and collections are included in the site

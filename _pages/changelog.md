@@ -10,11 +10,25 @@ sitemap: true
   <p class="db-page-intro">这个站点每次上线的改动都记在这里，最新的在最上面。</p>
   <p class="db-admin-note" data-admin-note hidden>当前显示维护细节（仅管理员可见的条目）。</p>
 
-  <article class="db-release is-latest" data-release="v1.1.1">
+  <article class="db-release is-latest" data-release="v1.1.2">
+    <header class="db-release-head">
+      <span class="db-release-version">v1.1.2</span>
+      <time datetime="2026-12-10">2026-12-10</time>
+      <span class="db-release-badge">最新</span>
+    </header>
+    <ul>
+      <li>研学照片改为等宽 16:9 方格：桌面一行最多两张、手机一行一张，尺寸统一不再参差，点击可放大看原图。</li>
+      <li>A4 简历页脚整体下移并收紧留白，第一页多显示一行奖项，正文和页脚横线不再重叠。</li>
+      <li>全站图片补上 WebP 版本，首页与研学页的图片传输体积减少约 2.9 MB。</li>
+      <li>清理模板遗留的示例页与示例 PDF（Talks / Teaching / Blog / Portfolio 等），站点地图只保留真实页面。</li>
+      <li>补齐站点默认描述、页脚「管理」字号与后台页签样式等细节。</li>
+    </ul>
+  </article>
+
+  <article class="db-release" data-release="v1.1.1">
     <header class="db-release-head">
       <span class="db-release-version">v1.1.1</span>
       <time datetime="2026-12-10">2026-12-10</time>
-      <span class="db-release-badge">最新</span>
     </header>
     <ul>
       <li>简历页新增「完整版 PDF」：前两页仍是标准简历，第三页起附获奖统计饼图与全部奖项明细，两个版本都能直接下载。</li>

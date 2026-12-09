@@ -32,7 +32,12 @@ if (app) {
     profileSections: [],
     categories: [],
     awards: [],
-    activities: []
+    activities: [],
+    awardFilter: "all",
+    awardCollapsed: {},
+    activityFilter: "all",
+    activityCollapsed: {},
+    featuredFlag: false
   };
 
   const status = (message, type = "info") => {
@@ -278,6 +283,15 @@ if (app) {
       再刷新本页，这里就会出现勾选项。</p>`;
   }
 
+  function hasFeaturedFlag() {
+    return Boolean(state.featuredFlag);
+  }
+  function featuredFlagHint() {
+    return `<p class="db-form-hint db-field-full">「封面精选」需要在数据库加一个字段：到 Supabase 的 SQL Editor 执行
+      <code>alter table public.awards add column if not exists is_featured boolean not null default false;</code>
+      再刷新本页，这里就会出现勾选项。</p>`;
+  }
+
   function resumeSummaryRow() {
     return state.profileSections.find((row) => row.section_key === "resume_summary") || null;
   }
@@ -390,7 +404,7 @@ if (app) {
     ${uploader({ name: "image_url", label: "右侧配图（首页身份卡照片）", kind: "sections", values: record.image_url ? [record.image_url] : [], hint: "只保留一张；上传到 Supabase 存储后点保存生效", multiple: false })}
     ${field("或粘贴图片链接（可选）", "image_url_text", /^https?:\/\//i.test(record.image_url || "") ? record.image_url : "", "text", 'placeholder="https://..."')}
     ${checkbox("显示", "is_visible", record.is_visible !== false)}
-    ${hasResumeFlag("profile") ? checkbox("上简历（A4 / PDF）", "show_in_resume", record.show_in_resume !== false) : resumeFlagHint("profile")}
+    ${hasResumeFlag("profile") ? checkboxHinted("激活（进简历 / 幻灯片）", "show_in_resume", record.show_in_resume !== false, "关掉 = 这一段不进简历和幻灯片（后台与首页仍保留）。") : resumeFlagHint("profile")}
     ${markdownField("Markdown 内容", "body_markdown", record.body_markdown || "")}
     ${markdownField("Markdown 内容（英文）", "body_markdown_en", record.body_markdown_en || "")}
     </div>
@@ -468,8 +482,82 @@ if (app) {
     `;
   }
 
+  // 荣誉按分类分组：顶部一排分类标签切换，下面每个分类一个可折叠的表
+  function awardGroups() {
+    const rows = state.awards.slice();
+    const categories = state.categories
+      .filter((row) => row.content_type === "award")
+      .sort((a, b) => (a.sort_order ?? 1000) - (b.sort_order ?? 1000));
+    const known = new Set(categories.map((row) => row.id));
+    const groups = categories.map((category) => ({
+      key: category.id,
+      name: category.name,
+      rows: rows.filter((row) => row.category_id === category.id)
+    }));
+    const orphans = rows.filter((row) => !known.has(row.category_id));
+    if (orphans.length) groups.push({ key: "none", name: "未分类", rows: orphans });
+    groups.forEach((group) => group.rows.sort((a, b) => (b.is_pinned - a.is_pinned) || String(b.sort_date || "").localeCompare(String(a.sort_date || ""))));
+    return groups.filter((group) => group.rows.length);
+  }
+
+  function awardRow(row) {
+    const visible = row.is_published !== false;
+    const featured = hasFeaturedFlag() && row.is_featured === true;
+    return `<tr data-row-type="award" data-row-id="${escapeHtml(row.id)}"><td data-label="日期">${escapeHtml(row.display_date)}</td><td data-label="名称">${escapeHtml(row.title)}<br><small>${escapeHtml(row.result)}</small></td><td data-label="分类">${escapeHtml(categoryName(row.category_id))}</td><td data-label="公网可见">${visible ? '<span class="db-mini-badge" data-state="on">是</span>' : '<span class="db-mini-badge" data-state="off">草稿</span>'}</td><td data-label="主简历">${!visible ? '<span class="db-mini-badge" data-state="off">—</span>' : row.is_pinned ? '<span class="db-mini-badge" data-state="on">是</span>' : '<span class="db-mini-badge" data-state="off">否</span>'}</td><td data-label="金标">${hasGoldFlag() && row.highlight ? '<span class="db-mini-badge db-mini-badge--gold">是</span>' : '<span class="db-mini-badge" data-state="off">否</span>'}</td><td data-label="封面精选">${!visible ? '<span class="db-mini-badge" data-state="off">—</span>' : featured ? '<span class="db-mini-badge db-mini-badge--feat">是</span>' : '<span class="db-mini-badge" data-state="off">否</span>'}</td><td data-label="证明">${proofCount(row) || "—"}</td><td data-label="线下">${row.is_offline ? "是" : "否"}</td><td class="db-row-actions" data-label="操作"><button class="btn btn--small" type="button" data-edit="award" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-toggle-pin="award" data-id="${escapeHtml(row.id)}">${row.is_pinned ? "取消推荐" : "主简历推荐"}</button> <button class="btn btn--small" type="button" data-delete="award" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`;
+  }
+
+  // 未发布 = 草稿，上面两层（主简历推荐 / 封面精选）直接失效，置灰不可点
+  function syncPublishLock(scope = app) {
+    scope.querySelectorAll('form[data-form="award"]').forEach((form) => {
+      const publish = form.querySelector('input[name="is_published"]');
+      if (!publish) return;
+      const locked = !publish.checked;
+      form.querySelectorAll('[data-tier-lock="publish"]').forEach((wrap) => {
+        wrap.classList.toggle("is-locked", locked);
+        wrap.querySelectorAll("input[type=checkbox]").forEach((input) => {
+          input.tabIndex = locked ? -1 : 0;
+          input.setAttribute("aria-disabled", locked ? "true" : "false");
+        });
+      });
+    });
+  }
+
   function awardPanel() {
     const record = state.editing.award || {};
+    const groups = awardGroups();
+    const total = groups.reduce((sum, group) => sum + group.rows.length, 0);
+    const current = state.awardFilter || "all";
+    const draftLock = record.is_published === false ? "is-locked" : "";
+    const visible = current === "all" ? groups : groups.filter((group) => group.key === current);
+
+    const chips = [
+      `<button type="button" class="db-chip ${current === "all" ? "is-active" : ""}" data-award-filter="all">全部<em>${total}</em></button>`,
+      ...groups.map((group) => `<button type="button" class="db-chip ${current === group.key ? "is-active" : ""}" data-award-filter="${escapeHtml(group.key)}">${escapeHtml(group.name)}<em>${group.rows.length}</em></button>`)
+    ].join("");
+
+    const sections = visible.map((group) => {
+      // “全部”视图默认折叠成分类概览，点开才展开明细；单分类视图恒定展开
+      const collapsed = current === "all" && state.awardCollapsed[group.key] !== false;
+      const liveCount = group.rows.filter((row) => row.is_published !== false).length;
+      const onResume = group.rows.filter((row) => row.is_pinned).length;
+      const featuredCount = hasFeaturedFlag() ? group.rows.filter((row) => row.is_featured === true).length : 0;
+      return `
+        <section class="db-award-group${collapsed ? " is-collapsed" : ""}" data-award-group="${escapeHtml(group.key)}">
+          <button type="button" class="db-award-head" data-award-toggle="${escapeHtml(group.key)}" aria-expanded="${collapsed ? "false" : "true"}">
+            <span class="db-award-dot"></span>
+            <span class="db-award-name">${escapeHtml(group.name)}</span>
+            <span class="db-award-count">${group.rows.length} 条 · 可见 ${liveCount} · 主简历 ${onResume}${hasFeaturedFlag() ? ` · 封面精选 ${featuredCount}` : ""}</span>
+            <span class="db-award-caret" aria-hidden="true"></span>
+          </button>
+          <div class="db-award-body" ${collapsed ? "hidden" : ""}>
+            <table class="db-admin-table db-admin-table-cards">
+              <thead><tr><th>日期</th><th>名称</th><th>分类</th><th>公网可见</th><th>主简历</th><th>金标</th><th>封面精选</th><th>证明</th><th>线下</th><th>操作</th></tr></thead>
+              <tbody>${group.rows.map(awardRow).join("")}</tbody>
+            </table>
+          </div>
+        </section>`;
+    }).join("");
+
     return `
       ${editorHeader("award", "荣誉奖项")}
       <form data-form="award" ${state.editing.award ? "" : "hidden"}>
@@ -485,15 +573,32 @@ if (app) {
           ${field("等级（英文）", "level_en", record.level_en || "")}
           ${field("置顶顺序", "pin_order", record.pin_order ?? 1000, "number")}
           ${field("普通排序", "sort_order", record.sort_order ?? 1000, "number")}
-          ${checkbox("置顶", "is_pinned", record.is_pinned)}
-          ${checkbox("线下", "is_offline", record.is_offline)}
-          ${checkbox("发布到站点", "is_published", record.is_published !== false)}
-          ${checkbox("在列表显示", "is_visible", record.is_visible !== false)}
-          ${hasResumeFlag("award") ? checkbox("上简历（A4 / PDF）", "show_in_resume", record.show_in_resume !== false) : resumeFlagHint("award")}
+          <h3 class="db-form-section-title db-field-full">第 1 层 · 公网可见</h3>
+          ${checkboxHinted("发布（公网可见）", "is_published", record.is_published !== false,
+        "不勾 = 这条只是草稿：网站列表、荣誉页、A4 简历、幻灯片、完整版 PDF 全都看不到，只在后台留着；确定不要了可以直接删。勾上才进入下面两层。")}
+
+          <h3 class="db-form-section-title db-field-full">第 2 层 · 主简历推荐（标准版 A4 / PPT）</h3>
+          <span data-tier-lock="publish" class="${draftLock}">
+          ${checkboxHinted("主简历推荐", "is_pinned", record.is_pinned,
+        "勾上 = 进标准版 A4 和幻灯片分类页，并在同类里排最前（标准版每类最多 10 条）。不勾 = 只出现在「荣誉」列表页和完整版 PDF 里，标准版和幻灯片不显示。想让某条稳上标准简历，就勾这里。")}
+          </span>
+
+          <h3 class="db-form-section-title db-field-full">第 3 层 · 封面精选（PPT 封面）</h3>
+          <span data-tier-lock="publish" class="${draftLock}">
+          ${hasFeaturedFlag()
+        ? checkboxHinted("封面精选", "is_featured", record.is_featured === true,
+          "再往上挑一层：只出现在幻灯片封面那一排，跨分类混排，建议全站留 3–10 条。只影响封面，不动分类页和 A4 的顺序；PPT 封面最多排 10 条，超了按置顶 → 含金量 → 日期取前 10。")
+        : featuredFlagHint()}
+          </span>
+
+          <h3 class="db-form-section-title db-field-full">标注（只影响长相，不影响去留）</h3>
+          ${checkboxHinted("线下", "is_offline", record.is_offline,
+        "只加一个「线下」小标签（线下考试、线下赛区、线下评审…），不改排序、不改去留。没有线下含义的别勾。")}
           ${hasGoldFlag()
-        ? checkboxHinted("简历里显示金色标签", "highlight", record.highlight === true,
-          "勾上 = 这条在 A4 / PDF 简历右侧显示为金色底标签，用来突出高含金量奖项；只建议给 国际 / 全国 的 一等奖、特等奖、金奖、冠军 勾选。等级考试（六级、五级、二级）、Pass 类证书请保持不勾，它们会显示成普通蓝字。")
+        ? checkboxHinted("金标", "highlight", record.highlight === true,
+          "勾上 = 标准版 A4 / PDF 里这条右侧显示金色底标签，用来突出高含金量。建议只给国际 / 全国的一等奖、特等奖、金奖、冠军勾；等级考试（六级、五级、二级）和 Pass 别勾。")
         : goldFlagHint()}
+
           ${textarea("补充描述", "description", record.description || "")}
           ${textarea("补充描述（英文，留空自动用中文）", "description_en", record.description_en || "")}
           <h3 class="db-form-section-title db-field-full">获奖证明</h3>
@@ -509,14 +614,70 @@ if (app) {
         </div>
         <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存</button><button class="btn btn--inverse" type="button" data-cancel="award">取消</button></div>
       </form>
-      <table class="db-admin-table db-admin-table-cards"><thead><tr><th>日期</th><th>名称</th><th>分类</th><th>简历</th><th>金标</th><th>证明</th><th>置顶</th><th>线下</th><th>状态</th><th>操作</th></tr></thead><tbody>
-        ${state.awards.sort((a, b) => (b.is_pinned - a.is_pinned) || String(b.sort_date || "").localeCompare(String(a.sort_date || ""))).map((row) => `<tr data-row-type="award" data-row-id="${escapeHtml(row.id)}"><td data-label="日期">${escapeHtml(row.display_date)}</td><td data-label="名称">${escapeHtml(row.title)}<br><small>${escapeHtml(row.result)}</small></td><td data-label="分类">${escapeHtml(categoryName(row.category_id))}</td><td data-label="简历">${hasResumeFlag("award") && row.show_in_resume !== false ? '<span class="db-mini-badge" data-state="on">是</span>' : '<span class="db-mini-badge" data-state="off">否</span>'}</td><td data-label="金标">${hasGoldFlag() && row.highlight ? '<span class="db-mini-badge db-mini-badge--gold">是</span>' : '<span class="db-mini-badge" data-state="off">否</span>'}</td><td data-label="证明">${proofCount(row) || "—"}</td><td data-label="置顶">${row.is_pinned ? "是" : "否"}</td><td data-label="线下">${row.is_offline ? "是" : "否"}</td><td data-label="状态">${publishBadge(row)}</td><td class="db-row-actions" data-label="操作"><button class="btn btn--small" type="button" data-edit="award" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-toggle-pin="award" data-id="${escapeHtml(row.id)}">${row.is_pinned ? "取消置顶" : "置顶"}</button> <button class="btn btn--small" type="button" data-delete="award" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
-      </tbody></table>
+      <div class="db-chipbar" role="tablist" aria-label="按分类筛选荣誉">${chips}</div>
+      <div class="db-award-groups">${sections || '<p class="db-empty">这个分类下还没有荣誉。</p>'}</div>
     `;
+  }
+
+  // 活动与荣誉同一套：顶部药丸切换分类，下面每类一个可折叠的分组表
+  function activityGroups() {
+    const rows = state.activities.slice();
+    const categories = state.categories
+      .filter((row) => row.content_type === "activity")
+      .sort((a, b) => (a.sort_order ?? 1000) - (b.sort_order ?? 1000));
+    const known = new Set(categories.map((row) => row.id));
+    const groups = categories.map((category) => ({
+      key: category.id,
+      name: category.name,
+      rows: rows.filter((row) => row.category_id === category.id)
+    }));
+    const orphans = rows.filter((row) => !known.has(row.category_id));
+    if (orphans.length) groups.push({ key: "none", name: "未分类", rows: orphans });
+    groups.forEach((group) => group.rows.sort((a, b) => (b.is_pinned - a.is_pinned) || String(b.sort_date || "").localeCompare(String(a.sort_date || ""))));
+    return groups.filter((group) => group.rows.length);
+  }
+
+  function activityRow(row) {
+    return `<tr data-row-type="activity" data-row-id="${escapeHtml(row.id)}"><td data-label="日期">${escapeHtml(row.display_date)}</td><td data-label="活动">${escapeHtml(row.title)}${hasResumeFlag("activity") && row.show_in_resume !== false ? '<span class="db-mini-badge">简历</span>' : ""}</td><td data-label="照片">${(row.image_paths || []).length || "—"}</td><td data-label="置顶">${row.is_pinned ? '<span class="db-mini-badge" data-state="on">是</span>' : '<span class="db-mini-badge" data-state="off">否</span>'}</td><td data-label="线下">${row.is_offline ? "是" : "否"}</td><td data-label="状态">${publishBadge(row)}</td><td class="db-row-actions" data-label="操作"><button class="btn btn--small" type="button" data-edit="activity" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-toggle-pin="activity" data-id="${escapeHtml(row.id)}">${row.is_pinned ? "取消置顶" : "置顶"}</button> <button class="btn btn--small" type="button" data-delete="activity" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`;
   }
 
   function activityPanel() {
     const record = state.editing.activity || {};
+    const groups = activityGroups();
+    const total = groups.reduce((sum, group) => sum + group.rows.length, 0);
+    const current = state.activityFilter || "all";
+    const multi = groups.length > 1;
+    const visible = multi && current !== "all" ? groups.filter((group) => group.key === current) : groups;
+
+    const chips = multi
+      ? `<div class="db-chipbar" role="tablist" aria-label="按分类筛选活动">${[
+        `<button type="button" class="db-chip ${current === "all" ? "is-active" : ""}" data-activity-filter="all">全部<em>${total}</em></button>`,
+        ...groups.map((group) => `<button type="button" class="db-chip ${current === group.key ? "is-active" : ""}" data-activity-filter="${escapeHtml(group.key)}">${escapeHtml(group.name)}<em>${group.rows.length}</em></button>`)
+      ].join("")}</div>`
+      : "";
+
+    const sections = visible.map((group) => {
+      // 多分类时“全部”视图默认收成概览；只有一个分类就直接展开
+      const collapsed = multi && current === "all" && state.activityCollapsed[group.key] !== false;
+      const liveCount = group.rows.filter((row) => row.is_published !== false).length;
+      const pinned = group.rows.filter((row) => row.is_pinned).length;
+      return `
+        <section class="db-award-group${collapsed ? " is-collapsed" : ""}" data-activity-group="${escapeHtml(group.key)}">
+          <button type="button" class="db-award-head" data-activity-toggle="${escapeHtml(group.key)}" aria-expanded="${collapsed ? "false" : "true"}">
+            <span class="db-award-dot"></span>
+            <span class="db-award-name">${escapeHtml(group.name)}</span>
+            <span class="db-award-count">${group.rows.length} 条 · 可见 ${liveCount} · 置顶 ${pinned}</span>
+            <span class="db-award-caret" aria-hidden="true"></span>
+          </button>
+          <div class="db-award-body" ${collapsed ? "hidden" : ""}>
+            <table class="db-admin-table db-admin-table-cards">
+              <thead><tr><th>日期</th><th>活动</th><th>照片</th><th>置顶</th><th>线下</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>${group.rows.map(activityRow).join("")}</tbody>
+            </table>
+          </div>
+        </section>`;
+    }).join("");
+
     return `
       ${editorHeader("activity", "活动经历")}
       <form data-form="activity" ${state.editing.activity ? "" : "hidden"}>
@@ -528,11 +689,18 @@ if (app) {
           ${field("活动名称（英文）", "title_en", record.title_en || "")}
           ${field("置顶顺序", "pin_order", record.pin_order ?? 1000, "number")}
           ${field("普通排序", "sort_order", record.sort_order ?? 1000, "number")}
-          ${checkbox("置顶", "is_pinned", record.is_pinned)}
-          ${checkbox("线下", "is_offline", record.is_offline)}
-          ${checkbox("发布到站点", "is_published", record.is_published !== false)}
-          ${checkbox("在列表显示", "is_visible", record.is_visible !== false)}
-          ${hasResumeFlag("activity") ? checkbox("上简历（A4 / PDF）", "show_in_resume", record.show_in_resume !== false) : resumeFlagHint("activity")}
+          ${checkboxHinted("置顶", "is_pinned", record.is_pinned,
+        "勾上 = 在研学与实践里排最前，简历的「研学与实践」区最多列 6 条，置顶的优先占用。")}
+          ${checkboxHinted("线下", "is_offline", record.is_offline,
+        "只加一个「线下」小标签（线下研学、线下活动），不改变排序。")}
+          ${checkboxHinted("发布到站点", "is_published", record.is_published !== false,
+        "勾上 = 对公网可见（列表页、简历、幻灯片都会取）；取消 = 存成草稿，后台可见、前台不出现。")}
+          ${checkboxHinted("在列表显示", "is_visible", record.is_visible !== false,
+        "控制是否出现在「研学」列表页；关掉只影响列表页，不影响简历和幻灯片。")}
+          ${hasResumeFlag("activity")
+        ? checkboxHinted("激活（进简历 / 幻灯片）", "show_in_resume", record.show_in_resume !== false,
+          "这条有没有资格进入正式输出（A4 简历、幻灯片）。取消 = 只在后台和列表页保留，简历与幻灯片都不出现。")
+        : resumeFlagHint("activity")}
           ${textarea("活动描述", "description", record.description || "")}
           ${textarea("活动描述（英文，留空自动用中文）", "description_en", record.description_en || "")}
           ${uploader({
@@ -546,9 +714,8 @@ if (app) {
         </div>
         <div class="db-form-actions"><button class="btn btn--primary" type="submit">保存</button><button class="btn btn--inverse" type="button" data-cancel="activity">取消</button></div>
       </form>
-      <table class="db-admin-table db-admin-table-cards"><thead><tr><th>日期</th><th>活动</th><th>分类</th><th>照片</th><th>置顶</th><th>线下</th><th>状态</th><th>操作</th></tr></thead><tbody>
-        ${state.activities.sort((a, b) => (b.is_pinned - a.is_pinned) || String(b.sort_date || "").localeCompare(String(a.sort_date || ""))).map((row) => `<tr data-row-type="activity" data-row-id="${escapeHtml(row.id)}"><td data-label="日期">${escapeHtml(row.display_date)}</td><td data-label="活动">${escapeHtml(row.title)}${hasResumeFlag("activity") && row.show_in_resume !== false ? '<span class="db-mini-badge">简历</span>' : ""}</td><td data-label="分类">${escapeHtml(categoryName(row.category_id))}</td><td data-label="照片">${(row.image_paths || []).length || "—"}</td><td data-label="置顶">${row.is_pinned ? "是" : "否"}</td><td data-label="线下">${row.is_offline ? "是" : "否"}</td><td data-label="状态">${publishBadge(row)}</td><td class="db-row-actions" data-label="操作"><button class="btn btn--small" type="button" data-edit="activity" data-id="${escapeHtml(row.id)}">编辑</button> <button class="btn btn--small" type="button" data-toggle-pin="activity" data-id="${escapeHtml(row.id)}">${row.is_pinned ? "取消置顶" : "置顶"}</button> <button class="btn btn--small" type="button" data-delete="activity" data-id="${escapeHtml(row.id)}">删除</button></td></tr>`).join("")}
-      </tbody></table>
+      ${chips}
+      <div class="db-award-groups">${sections || '<p class="db-empty">还没有活动记录。</p>'}</div>
     `;
   }
 
@@ -708,9 +875,16 @@ if (app) {
       <div class="db-admin-toolbar"><strong>管理员：${escapeHtml(user.email || "")}</strong><button class="btn btn--inverse" type="button" data-signout>退出登录</button></div>
       ${pdfCard()}
       ${pdfModal()}
-      <nav class="db-admin-tabs" aria-label="内容管理">
-        ${[["profile", "个人描述"], ["award", "荣誉"], ["activity", "活动"], ["category", "分类"]].map(([key, label]) => `<button type="button" class="${state.tab === key ? "is-active" : ""}" data-tab="${key}">${label}</button>`).join("")}
-      </nav>
+      <div class="db-admin-tabbar">
+        <nav class="db-admin-tabs" aria-label="内容管理">
+          ${[
+            ["profile", "个人描述", state.profileSections.length],
+            ["award", "荣誉", state.awards.length],
+            ["activity", "活动", state.activities.length],
+            ["category", "分类", state.categories.length]
+          ].map(([key, label, count]) => `<button type="button" class="${state.tab === key ? "is-active" : ""}" data-tab="${key}"${state.tab === key ? ' aria-current="page"' : ""}>${label}<span class="db-tab-count">${count}</span></button>`).join("")}
+        </nav>
+      </div>
       <section class="db-admin-panel" data-panel="profile" ${state.tab === "profile" ? "" : "hidden"}>${profilePanel()}</section>
       <section class="db-admin-panel" data-panel="award" ${state.tab === "award" ? "" : "hidden"}>${awardPanel()}</section>
       <section class="db-admin-panel" data-panel="activity" ${state.tab === "activity" ? "" : "hidden"}>${activityPanel()}</section>
@@ -741,6 +915,8 @@ if (app) {
     });
     const goldProbe = await supabase.from("awards").select("highlight").limit(1);
     state.goldFlag = !goldProbe.error;
+    const featuredProbe = await supabase.from("awards").select("is_featured").limit(1);
+    state.featuredFlag = !featuredProbe.error;
     state.siteProfile = siteProfile.data || {};
     state.profileSections = sections.data || [];
     state.categories = categories.data || [];
@@ -816,6 +992,7 @@ if (app) {
       return;
     }
     renderDashboard(user);
+    syncPublishLock();
   }
 
   async function refreshAfterWrite() {
@@ -833,10 +1010,19 @@ if (app) {
       payload.is_offline = data.has("is_offline");
       payload.is_published = data.has("is_published");
     }
-    if (hasResumeFlag(type)) payload.show_in_resume = data.has("show_in_resume");
+    // 三层开关定稿后，show_in_resume / is_visible 不再单独暴露：
+    // 荣誉的去留完全由「公网可见 → 主简历推荐 → 封面精选」三层决定，
+    // 这两个旧字段统一写成 true，避免库里出现“可见但没激活”这种互相矛盾的组合。
+    if (type === "award") {
+      payload.is_visible = true;
+      if (hasResumeFlag(type)) payload.show_in_resume = true;
+      else delete payload.show_in_resume;
+    } else if (hasResumeFlag(type)) payload.show_in_resume = data.has("show_in_resume");
     else delete payload.show_in_resume;
     if (type === "award" && hasGoldFlag()) payload.highlight = data.has("highlight");
     else delete payload.highlight;
+    if (type === "award" && hasFeaturedFlag()) payload.is_featured = data.has("is_featured");
+    else delete payload.is_featured;
     if (type === "award") {
       payload.certificate_paths = (payload.certificate_paths || "")
         .split("\n").map((value) => value.trim()).filter(Boolean);
@@ -950,6 +1136,34 @@ if (app) {
           editor.querySelectorAll("[data-md-mode-set]").forEach((btn) => btn.classList.toggle("is-active", btn === target));
           schedulePreview(editor);
         }
+      } else if (target.dataset.awardFilter) {
+        state.awardFilter = target.dataset.awardFilter;
+        await refreshDashboard();
+      } else if (target.dataset.awardToggle) {
+        const key = target.dataset.awardToggle;
+        const collapsed = state.awardCollapsed[key] === false;
+        state.awardCollapsed[key] = collapsed;
+        const group = target.closest(".db-award-group");
+        if (group) {
+          group.classList.toggle("is-collapsed", collapsed);
+          const body = group.querySelector(".db-award-body");
+          if (body) body.hidden = collapsed;
+        }
+        target.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      } else if (target.dataset.activityFilter) {
+        state.activityFilter = target.dataset.activityFilter;
+        await refreshDashboard();
+      } else if (target.dataset.activityToggle) {
+        const key = target.dataset.activityToggle;
+        const collapsed = state.activityCollapsed[key] === false;
+        state.activityCollapsed[key] = collapsed;
+        const group = target.closest(".db-award-group");
+        if (group) {
+          group.classList.toggle("is-collapsed", collapsed);
+          const body = group.querySelector(".db-award-body");
+          if (body) body.hidden = collapsed;
+        }
+        target.setAttribute("aria-expanded", collapsed ? "false" : "true");
       } else if (target.dataset.tab) {
         state.tab = target.dataset.tab;
         await refreshDashboard();
@@ -1018,6 +1232,7 @@ if (app) {
 
   app.addEventListener("change", (event) => {
     if (event.target.matches("[data-upload-input]")) handleUploadInput(event.target);
+    if (event.target.matches('form[data-form="award"] input[name="is_published"]')) syncPublishLock();
   });
 
   app.addEventListener("dragover", (event) => {

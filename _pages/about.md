@@ -12,7 +12,7 @@ redirect_from:
 
 <div data-profile-fallback>
 <div data-language-content="zh">
-陈瑾辰生于2016年，就读于上海市浦东新区明珠小学A区四（2）班，<span class="text-blue">少先队员、中队长、数学课代表、英语课代表、美术课代表</span>，入学以来始终<span class="text-blue">学科全优</span>，具备扎实的学习功底和良好的学习习惯。
+陈瑾辰生于2016年，就读于上海市浦东新区明珠小学A区五年级，<span class="text-blue">少先队员、中队长、数学课代表、英语课代表、美术课代表</span>，入学以来始终<span class="text-blue">学科全优</span>，具备扎实的学习功底和良好的学习习惯。
 
 他对数学与算法兴趣浓厚、钻研能力突出，自学小学奥数，已掌握<span class="text-blue">部分初高中数学知识</span>（含排列组合、一元二次方程、三角函数、概率论等），并在各类数学竞赛中获奖。英语上，他自学完成<span class="text-blue">《新概念英语》一、二册，小托福850分</span>，综合能力强，担任英语课代表，协助老师带动同学进步。
 
