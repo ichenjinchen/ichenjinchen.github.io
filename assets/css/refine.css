@@ -4012,7 +4012,15 @@ body > .db-content-status.db-admin-toast.is-visible { transform: translate(0, 0)
 /* --------------------------------------------------------------------------
    40. 页脚「管理」入口：默认几乎隐形，悬停才显形
    -------------------------------------------------------------------------- */
+/* 这一行是 flex，默认 stretch 会让小号「管理」贴着上沿 */
+.db-footer-meta {
+  align-items: center;
+}
+
 .db-footer-admin {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
   margin-left: 6px;
   padding-left: 6px;
   font-size: 10px;
